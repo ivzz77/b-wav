@@ -11,6 +11,7 @@ class ClawRenderPool extends RenderObjectPool:
 
 @onready var _renderer := BulletRenderer.new($Projectiles)
 @onready var _templates: Array[Sprite2D] = [$Claw1, $Claw2, $Claw3]
+@onready var laser := KatLaser.new(_renderer, $Beam)
 
 var _pattern := KatPrimary.build_pattern()
 var _tick := 0
@@ -22,10 +23,24 @@ func _ready() -> void:
 
 
 func cast(angle: float) -> void:
-	var time_sec := float(_tick) / Engine.physics_ticks_per_second
-	_renderer.add_command_pool(_pattern, time_sec, global_position, angle)
+	_renderer.add_command_pool(_pattern, time_sec(), global_position, angle)
+
+
+func time_sec() -> float:
+	return float(_tick) / Engine.physics_ticks_per_second
+
+
+func start_laser(target: Vector2) -> void:
+	laser.start(global_position, target, time_sec())
+	_renderer.draw(time_sec())
+
+
+func stop_laser() -> void:
+	laser.cancel(time_sec())
+	_renderer.draw(time_sec())
 
 
 func advance() -> void:
 	_tick += 1
-	_renderer.draw(float(_tick) / Engine.physics_ticks_per_second)
+	laser.advance(global_position, time_sec())
+	_renderer.draw(time_sec())
