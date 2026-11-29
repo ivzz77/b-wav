@@ -10,7 +10,12 @@ magical's rewrite of the month old vfx branch...
 https://github.com/user-attachments/assets/31afa4dc-13c7-475d-876c-c6dfd2a41ff4
 
 ## networking
-* only packet so far being sent is for movement and bullets
+* only packet so far being sent is for movement and bullets.
+* our implementation is based off of [GGPO](https://www.ggpo.net/), which basically does:
+    * client side prediction on the local player
+    * resimulate the world given the opponent's inputs once we recieve them, and we speculate that they maintain the same inputs
+    while waiting for the next batch
+
 * formatting goes like
 ```cpp
 struct movement_packet {

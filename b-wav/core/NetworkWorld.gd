@@ -42,8 +42,6 @@ const QUANT = 127
 const NONE = Vector3i.ZERO
 
 var transport: PacketPeer
-var local_id: int = 0
-var remote_id: int = 1
 
 ## Ticks between pressing a key and it applying, each tick of delay
 ## removes a tick of rollback
@@ -198,7 +196,7 @@ func set_local_input(direction: Vector2, actions: int) -> void:
 func input(id: int, t: int) -> Vector3i:
 	if id == local_id: return _local.get(t, NONE)
 	elif _remote.has(t): return _remote[t]
-		
+
 	var guess: Vector3i = _remote.get(remote_confirmed, NONE)
 	_predicted[t] = guess
 	return guess
@@ -258,7 +256,7 @@ func _on_post_tick():
 
 ## Hash of current world that everyone must agree on
 func state_hash() -> int:
-	query_bullets(_pos, _rot, _type, _age)
+	query_bullets(_pos, _rot, _type, _age, 0x2)
 	var a = mini(local_id, remote_id)
 	var b = maxi(local_id, remote_id)
 	return hash([ _pos, _rot, _type, _age, get_character_position(a), get_character_position(b) ])
@@ -293,7 +291,7 @@ func _send() -> void:
 
 	# emulate net loss
 	if debug_loss > 0.0 and _rng.randf() < debug_loss:
-		pass
+		return
 	else:
 		var delay = debug_latency_frames + _rng.randi_range(0, debug_jitter_frames)
 		_outgoing.append([ _frame + delay, buf.data_array ])
@@ -322,7 +320,7 @@ func _recieve() -> void:
 		var their_tick = buf.get_32()
 		var their_ack = buf.get_32()
 		var hash_value = buf.get_u32()
-		
+
 		# they see us at about their_ack - input_delay
 		remote_tick = maxi(remote_tick, their_tick)
 		_acked = maxi(_acked, their_ack)

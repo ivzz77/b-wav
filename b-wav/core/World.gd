@@ -29,6 +29,10 @@ var _count_stamp: int = -1
 var _counts: Dictionary[int, int] = {}
 var _counts_dirty: bool = false
 
+# Used to identify which is who
+var local_id: int = 0
+var remote_id: int = 1
+
 # Returns the "effective tick" that we'll write into
 func _stamp() -> int:
 	return _tick + 1 if _in_step else _tick
@@ -237,19 +241,22 @@ func set_character_velocity(id: int, velocity: Vector2i) -> void:
 
 ## Outputs all bullet positions in [param out_pos], rotations in [param out_rot],
 ## types in [param out_type], and ages in [param out_age] for this current tick.
+## [param mask] can either be 0x0 (client), 0x1 (peer), 0x2 (both).
 ## Note: [param out_pos] stores XY per bullet
 ## Returns true if this operation was successful, returns false otherwise.
-func query_bullets(out_pos: PackedInt32Array, out_rot: PackedFloat32Array, out_type: PackedInt32Array, out_age: PackedInt32Array) -> bool:
+func query_bullets(out_pos: PackedInt32Array, out_rot: PackedFloat32Array, out_type: PackedInt32Array, out_age: PackedInt32Array, mask: int = 0x2) -> bool:
 	out_pos.clear()
 	out_rot.clear()
 	out_type.clear()
 	out_age.clear()
-
+	
+	var fallback = mask == 0x2
 	for obj in _attack_array.query(_tick):
 		var attack = obj as AttackData.AttackInstance
-		attack.rollback(_tick, out_pos, out_rot, out_type, out_age)
+		if (fallback or attack.owner == mask): attack.rollback(_tick, out_pos, out_rot, out_type, out_age)
 
 	for obj in _bullet_array.query(_tick):
 		var attack = obj as BulletInstance
-		attack.rollback(_tick, out_pos, out_rot, out_type, out_age)
+		if (fallback or attack.owner == mask): attack.rollback(_tick, out_pos, out_rot, out_type, out_age)
+	
 	return true

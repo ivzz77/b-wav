@@ -26,7 +26,7 @@ func add_object_pool(kind: int, rect: Sprite2D, reserve: int = 256) -> void:
 
 ## Query current state of the world
 func draw() -> void:
-	world.query_bullets(_pos, _rot, _type, _age)
+	world.query_bullets(_pos, _rot, _type, _age, 0x2)
 	for i in range(_type.size()):
 		var pool: RenderObjectPool = object_pools.get(_type[i], null)
 		if pool == null: continue

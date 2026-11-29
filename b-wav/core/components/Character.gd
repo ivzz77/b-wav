@@ -56,7 +56,7 @@ func velocity_of(i: Vector3i) -> Vector2i:
 
 ## Ran on simulation, per tick lol
 func tick(_t: int, _world: PhysicsEngine) -> void:
-	_world.query_bullets(_pos, _rot, _type, _age)
+	_world.query_bullets(_pos, _rot, _type, _age, 1 - id)
 	
 	var pos = Vector2(_world.get_character_position(id))
 	var who = -1
@@ -68,7 +68,6 @@ func tick(_t: int, _world: PhysicsEngine) -> void:
 	
 	if who != -1 and not _was_hit:
 		_world.character_collided_bullet.emit(id, _type[who])
-		print("lol")
 	_was_hit = who != -1
 
 ## Sets the velocity of the player on tick [param t], with

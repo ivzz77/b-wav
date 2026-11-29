@@ -111,18 +111,7 @@ var tick: int:
 
 ## Outputs all bullet positions in [param out_pos], rotations in [param out_rot],
 ## types in [param out_type], and ages in [param out_age] for this current tick.
+## [param mask] can either be 0x0 (client), 0x1 (peer), 0x2 (both).
 ## Note: [param out_pos] stores XY per bullet
 ## Returns true if this operation was successful, returns false otherwise.
-@abstract func query_bullets(out_pos: PackedInt32Array, out_rot: PackedFloat32Array, out_type: PackedInt32Array, out_age: PackedInt32Array) -> bool
-
-## Get a bullet's current pose (rotation and orientation) this tick. Will return
-## the most recent pose of a despawned bullet and nonsense data for a destroyed
-## bullet. Components [Vector3i.x] and [Vector3i.y] are x- and y-position, and
-## [Vector3i.z] is rotation in degrees.
-#@abstract func get_bullet_pose(bullet_token: int) -> Vector3i
-
-## Get a bullet's predicted pose in the next tick. [color=gold]Warning:
-## this method is speculative. An entity may be despawned before the next tick,
-## or may move differently than predicted. Use only for visual smoothing
-## (lerping).[/color]
-#@abstract func get_bullet_future_pose(bullet_token: int) -> Vector3i
+@abstract func query_bullets(out_pos: PackedInt32Array, out_rot: PackedFloat32Array, out_type: PackedInt32Array, out_age: PackedInt32Array, mask: int = 0x2) -> bool

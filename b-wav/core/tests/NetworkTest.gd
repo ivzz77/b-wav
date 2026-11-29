@@ -43,11 +43,6 @@ var _my_code: TextEdit
 var _their_code: TextEdit
 var _hud: Label
 
-var _pos = PackedInt32Array()
-var _rot = PackedFloat32Array()
-var _type = PackedInt32Array()
-var _age = PackedInt32Array()
-
 func _register_patterns() -> void:
 	# ok maybe i shouldve done this a little cleaner /shrug
 	var builder = TestWorld.new()
@@ -68,6 +63,9 @@ func _register_patterns() -> void:
 			return Vector3(p.x, p.y, heading))
 	AttackData.register_attack(SHOT, shot.commit())
 
+func _on_player_hit(who: int, kind: int) -> void:
+	if who == world.local_id: hits += 1
+
 func _ready() -> void:
 	_register_patterns()
 
@@ -81,6 +79,7 @@ func _ready() -> void:
 	world.signal_ready.connect(_on_signal_ready)
 	world.connected.connect(_on_connected)
 	world.session_started.connect(_on_session_started)
+	world.character_collided_bullet.connect(_on_player_hit)
 
 	renderer = BulletRenderer.new(self, world)
 	renderer.add_object_pool(Kind.CIRCLE, circle_sprite)
@@ -150,7 +149,7 @@ func _build_ui() -> void:
 	_my_code.custom_minimum_size = Vector2(520, 70)
 	_my_code.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_ui.add_child(_my_code)
-	_add_button(_ui, "Copy my code", func(): DisplayServer.clipboard_set(_my_code.text))
+	_add_button(_ui, "Copy my codes...", func(): DisplayServer.clipboard_set(_my_code.text))
 
 	_their_code = TextEdit.new()
 	_their_code.placeholder_text = "Paste the other player's code here"
@@ -229,21 +228,6 @@ func _physics_process(_delta: float) -> void:
 	var local: Array = input_source.call()
 	world.set_local_input(local[0], local[1])
 	world.update()
-	if world.started:
-		_check_hits()
-
-func _check_hits() -> void:
-	world.query_bullets(_pos, _rot, _type, _age)
-	var p = Vector2(world.get_character_position(world.local_id))
-	var hit = false
-	for i in range(_type.size()):
-		# reeeeee
-		var r: float = PLAYER_RADIUS + BulletData.BULLET_RADIUS.get(_type[i], 8.0)
-		if p.distance_squared_to(Vector2(_pos[i * 2], _pos[i * 2 + 1])) <= r * r:
-			hit = true
-			break
-	if hit and not _was_hit: hits += 1
-	_was_hit = hit
 
 func _process(_delta: float) -> void:
 	renderer.draw()
@@ -257,6 +241,6 @@ func _process(_delta: float) -> void:
 	if not world.started:
 		_hud.text = "not connected" if not world.is_connected_to_peer() else "connected, waiting for the other player"
 		return
-	_hud.text = "tick %d   bullets %d   you are player %d   hits %d\nrollbacks %d (%d ticks)   stalls %d   predicting %d   hash checks %d   desyncs %d" % [
-		world.get_tick(), _type.size(), world.local_id, hits, world.rollbacks, world.resimulated_ticks,
+	_hud.text = "tick %d   you are player %d   hits %d\nrollbacks %d (%d ticks)   stalls %d   predicting %d   hash checks %d   desyncs %d" % [
+		world.get_tick(), world.local_id, hits, world.rollbacks, world.resimulated_ticks,
 		world.stalls, world.get_tick() - world.remote_confirmed, world.hash_checks, world.desyncs]

@@ -185,7 +185,7 @@ func _physics_process(_delta: float) -> void:
 	_forget_old_inputs()
 
 func _snapshot() -> Array:
-	world.query_bullets(_pos, _rot, _type, _age)
+	world.query_bullets(_pos, _rot, _type, _age, 0x2)
 	return [ _pos.duplicate(), _type.duplicate(), _age.duplicate(), world.get_character_position(PLAYER_ID) ]
 
 func _stress_rollback() -> void:
