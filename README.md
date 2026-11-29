@@ -7,6 +7,8 @@ magical's rewrite of the month old vfx branch...
 * physics engine implementation is in [World]
 * uses the [webrtc extension](https://github.com/godotengine/webrtc-native/releases/tag/1.2.2-stable) to work in godot, and assumes that you have the [windows export template](https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_windows.html) to build the game
 
+https://github.com/user-attachments/assets/31afa4dc-13c7-475d-876c-c6dfd2a41ff4
+
 ## networking
 * only packet so far being sent is for movement and bullets
 * formatting goes like
