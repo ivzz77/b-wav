@@ -36,10 +36,10 @@ class BulletResult:
 	var kind: BulletKind.BulletKind
 	var end: float
 	
-	func _init(bullet: BulletProxy, _position: Vector4, _start: float) -> void:
+	func _init(bullet: BulletProxy, _position: Vector4, _start: float, cast_end: float = INF) -> void:
 		self.position = _position
 		self.start = bullet.start + _start
-		self.end = bullet.end + _start
+		self.end = minf(bullet.end + _start, cast_end)
 		self.kind = bullet.kind
 
 var max_particles: Dictionary[BulletKind.BulletKind, int] = {}
@@ -130,6 +130,8 @@ func query_bullets(timer: float) -> Array[BulletResult]:
 	# This command pool must have been committed first
 	# in order to function!
 	assert(_committed)
+	if timer < start or timer >= end:
+		return []
 	
 	var t = timer - start
 	var block = int(t * COMMAND_POOL_BLOCKS / length)
@@ -161,6 +163,6 @@ func query_bullets(timer: float) -> Array[BulletResult]:
 			local_trs.z * cos_theta - local_trs.w * sin_theta,
 			local_trs.w * cos_theta + local_trs.z * sin_theta)
 		
-		result.append(BulletResult.new(interval, final_position, start))
+		result.append(BulletResult.new(interval, final_position, start, end))
 	
 	return result

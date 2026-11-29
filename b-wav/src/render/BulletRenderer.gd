@@ -16,9 +16,11 @@ func add_object_pool(name: BulletKind.BulletKind, rect: Sprite2D) -> void:
 	object_pools[name] = RenderObjectPool.new(rect, self.parent)
 	object_pools[name].try_allocate(256)
 
-func add_command_pool(command_pool: BulletCommandPool, timer: float, position: Vector2, theta: float) -> void:
+func add_command_pool(command_pool: BulletCommandPool, timer: float, position: Vector2, theta: float) -> BulletCommandPool:
 	assert(command_pool._committed)
-	active_command_pools.insert(timer, timer + command_pool.length, command_pool.duplicate(timer, position, theta))
+	var cast := command_pool.duplicate(timer, position, theta)
+	active_command_pools.insert(timer, timer + command_pool.length, cast)
+	return cast
 
 func draw(timer: float) -> void:
 	for cmd_pool in active_command_pools.advance(timer):
