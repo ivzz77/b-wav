@@ -11,6 +11,12 @@ const PLAYER_RADIUS = 6.0
 ## a piecewise function determining the path of the player.
 ## implementation by magical :3
 
+enum Action { FOCUSING = 1, ATTACKING = 2 }
+
+var base_speed = 800.0 / 60.0
+var attack_multiplier = 0.5
+var focus_multiplier = 0.333
+
 var despawned_at = 0x7fffffff
 var spawned_at = 0
 var kind = 0
@@ -40,6 +46,13 @@ static var _pos = PackedInt32Array()
 static var _rot = PackedFloat32Array()
 static var _type = PackedInt32Array()
 static var _age = PackedInt32Array()
+
+## Turns an input into a character velocity
+func velocity_of(i: Vector3i) -> Vector2i:
+	var multiplier = 1.0
+	if (i.z & Action.ATTACKING) != 0: multiplier = attack_multiplier
+	if (i.z & Action.FOCUSING) != 0: multiplier = focus_multiplier
+	return Vector2i((Vector2(i.x, i.y) / 127 * base_speed * multiplier).round())
 
 ## Ran on simulation, per tick lol
 func tick(_t: int, _world: PhysicsEngine) -> void:

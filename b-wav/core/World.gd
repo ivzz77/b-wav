@@ -5,6 +5,7 @@ const FLAG_DYNAMIC_BULLET = 1 << 62
 const MAX_ROLLBACK = 64
 const NEVER = 0x7fffffff
 const LOCAL_BITS = 20
+const TPS = 60
 
 ## Implementation of the physics engine, processing motion and collisions.
 ## The physics engine is responsible for all entity motion and collision
