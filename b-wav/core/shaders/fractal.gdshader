@@ -7,7 +7,7 @@ shader_type canvas_item;
 #define PI 3.14159265358979323846
 
 // ao
-const int ambient_occlusion_steps = 3;
+const int ambient_occlusion_steps = 4;
 const float ambient_occlusion_radius = 0.8;
 const float ambient_occlusion_darkness = 1.6;
 
@@ -44,7 +44,7 @@ const vec3 light2_color = vec3(0.55);
 
 // rendering
 const int iterations = 3;
-const int max_steps = 100;
+const int max_steps = 20;
 const float ambient_light = 0.06;
 const float max_distance = 40.0;
 const float surface_distance = 0.00008 * 3.0;
@@ -58,7 +58,7 @@ const float refraction_intensity = 1.0;
 const float refraction_sharpness = 8.0;
 
 const float zoom_speed = 0.12; // x3 zooms per second
-const float world_scale = 3.0; // 1 fractal unit = 3 world units
+const float world_scale = 5.0; // 1 fractal unit = 3 world units
 const vec3 dive_center = vec3(1.0); // where the tunnels cross, the sponge is self similar around here
 const float camera_back = 2.4; // how far behind the crossing the camera sits (world units)
 

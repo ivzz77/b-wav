@@ -13,6 +13,9 @@ const SHOT = 100
 const PLAYER_RADIUS = 6.0
 const UDP_PORTS = [7000, 7001]
 
+const SMOOTH_HALF_LIFE = 0.08
+const SNAP_DISTANCE = 200.0
+
 enum Mode { WEBRTC, UDP_HOST, UDP_CLIENT }
 
 @export var mode: Mode = Mode.WEBRTC
@@ -34,6 +37,7 @@ var hits = 0
 var input_source: Callable
 
 var _udp: PacketPeerUDP
+var _offsets = [ Vector2.ZERO, Vector2.ZERO ]
 var _schedule: Dictionary[int, Array] = {}
 var _was_hit = false
 
@@ -66,6 +70,10 @@ func _register_patterns() -> void:
 func _on_player_hit(who: int, kind: int) -> void:
 	if who == world.local_id: hits += 1
 
+func _on_corrected(id: int, delta: Vector2i) -> void:
+	_offsets[id] += Vector2(delta)
+	if _offsets[id].length() > SNAP_DISTANCE: _offsets[id] = Vector2.ZERO
+	
 func _ready() -> void:
 	_register_patterns()
 
@@ -80,6 +88,7 @@ func _ready() -> void:
 	world.connected.connect(_on_connected)
 	world.session_started.connect(_on_session_started)
 	world.character_collided_bullet.connect(_on_player_hit)
+	world.corrected.connect(_on_corrected)
 
 	renderer = BulletRenderer.new(self, world)
 	renderer.add_object_pool(Kind.CIRCLE, circle_sprite)
@@ -229,15 +238,19 @@ func _physics_process(_delta: float) -> void:
 	world.set_local_input(local[0], local[1])
 	world.update()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	renderer.draw()
+	
+	# for thy player interpolator
+	var decay = pow(0.5, delta / SMOOTH_HALF_LIFE)
 	for id in range(mini(player_sprites.size(), 2)):
 		if player_sprites[id] == null: continue
+		_offsets[id] *= decay
 
 		var sprite = player_sprites[id] as Sprite2D
 		var current_pos = world.get_character_position(id)
 		var their_pos = world.get_character_position(1 - id)
-		sprite.global_position = Vector2(current_pos)
+		sprite.global_position = Vector2(current_pos) + _offsets[id]
 		sprite.flip_h = current_pos.x > their_pos.x
 
 		var tint = Color.RED if id == world.local_id and _was_hit else Color.WHITE

@@ -34,6 +34,10 @@ signal session_started()
 ## Emitted for every player every step (also during resimulation)
 signal player_actions(player: int, actions: int, previous: int)
 
+## Emitted after a rollback for every character that moved, [param delta]
+## is old minus new position. Visual smoothing only, so don't use this as actual position info!!
+signal corrected(id: int, delta: Vector2i)
+
 const MAX_PREDICTION = 12
 const MAX_INPUTS_PER_PACKET = 64
 const MSG_INPUTS = 0x0
@@ -240,6 +244,11 @@ func _resimulate() -> void:
 	var from = _pending - 1
 	_pending = NEVER
 	if from >= target: return
+
+	# Where everyone was before we fixed history
+	var before = {}
+	for id in _characters: before[id] = get_character_position(id)
+
 	if not rollback(from):
 		desyncs += 1
 		push_error("desync")
@@ -250,6 +259,10 @@ func _resimulate() -> void:
 		simulate()
 	rollbacks += 1
 	resimulated_ticks += delta
+
+	for id in before:
+		var d = before[id] - get_character_position(id)
+		if d != Vector2i.ZERO: corrected.emit(id, d)
 
 func _on_post_tick():
 	_hashes[get_tick()] = state_hash()
