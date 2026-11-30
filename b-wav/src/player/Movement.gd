@@ -16,6 +16,7 @@ enum MovementEnum {
 
 var _last_position: Vector2 = Vector2(0, 0)
 var _last_timer: float = 0.0
+var _speed_scale := 1.0
 
 var border_size: Vector2 = Vector2(1920, 1080)
 var hitbox_size: Vector2 = Vector2.ONE * 100.0
@@ -28,12 +29,13 @@ func _init(position: Vector2) -> void:
 
 # Checks if we need to change the movement enum at all
 # If so, we update the position with respect to that time
-func update(input: MovementEnum, timer: float) -> void:
-	if state == input: return
+func update(input: MovementEnum, timer: float, speed_scale: float = 1.0) -> void:
+	if state == input and _speed_scale == speed_scale: return
 	
 	_last_position = query_position(timer)
 	_last_timer = timer
 	state = input
+	_speed_scale = speed_scale
 
 # Gets the current position of the player given
 # the current state
@@ -43,7 +45,7 @@ func query_position(timer: float) -> Vector2:
 	if (state & MovementEnum.ATTACKING) != 0: multiplier = ATTACK_SPEED_MULTIPLIER
 	if (state & MovementEnum.FOCUSING) != 0: multiplier = ATTACK_FOCUSING_MULTIPLIER
 	
-	var speed = base_speed * multiplier
+	var speed = base_speed * multiplier * _speed_scale
 	var wish_direction = Vector2.ZERO
 	
 	# Yeah...
