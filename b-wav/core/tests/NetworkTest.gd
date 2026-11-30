@@ -62,7 +62,7 @@ func _register_patterns() -> void:
 		var direction = Vector2.from_angle(i * TAU / 12.0)
 		var velocity = direction * 600 / TPS
 		var heading = rad_to_deg(direction.angle())
-		shot.summon(Kind.SMALL, TestWorld.ticks(1.5), func(t: int) -> Vector3:
+		shot.summon(Kind.SMALL, TestWorld.ticks(5.0), func(t: int) -> Vector3:
 			var p = direction * 30 + velocity * t
 			return Vector3(p.x, p.y, heading))
 	AttackData.register_attack(SHOT, shot.commit())
@@ -257,6 +257,9 @@ func _process(delta: float) -> void:
 		if id != world.local_id: tint = Color(0.6, 0.8, 1.0)
 
 		sprite.modulate = tint
+	
+	$Border.material.set_shader_parameter("position_a", world.get_character_position(0));
+	$Border.material.set_shader_parameter("position_b", world.get_character_position(1));
 
 	if not world.started:
 		_hud.text = "not connected" if not world.is_connected_to_peer() else "connected, waiting for the other player"
