@@ -1,11 +1,11 @@
 class_name KatLaser
 extends RefCounted
 
-const DURATION := 1.2
-const HALF_ARC := PI / 3.0
-const FADE_IN := 0.3
+const FADE_IN := 0.7
 const FADE_OUT := 0.1
-const LIFETIME := FADE_IN + DURATION + FADE_OUT
+const TURN_ACCELERATION := deg_to_rad(390.0)
+const MAX_TURN_SPEED := deg_to_rad(135.0)
+const COAST_TIME := 1.25
 
 class BeamRenderPool extends RenderObjectPool:
 	func draw_bullet(bullet: BulletCommandPool.BulletResult, timer: float) -> void:
@@ -13,52 +13,49 @@ class BeamRenderPool extends RenderObjectPool:
 			try_allocate(_capacity)
 		super.draw_bullet(bullet, timer)
 		var beam := _pool[_cursor - 1]
-		beam.scale = _original_scale
 		var fade_start := bullet.end - FADE_OUT
 		var brightness := smoothstep(0.0, FADE_IN, minf(timer, fade_start) - bullet.start)
-		beam.modulate.a = brightness * (1.0 - smoothstep(fade_start, bullet.end, timer))
+		var remaining := 1.0 - smoothstep(fade_start, bullet.end, timer)
+		beam.scale = Vector2(_original_scale.x, _original_scale.y * remaining)
+		beam.modulate.a = brightness * remaining
 
 var _renderer: BulletRenderer
 var _pattern := BulletCommandPool.new()
 var _cast: BulletCommandPool
-var _aim_angle: float
-var _fading: Array[BulletCommandPool] = []
+var _angular_velocity := 0.0
 var _size: Vector2
 
 
-func _init(renderer: BulletRenderer, template: Sprite2D) -> void:
+func _init(renderer: BulletRenderer, template: Sprite2D, max_hold_time: float) -> void:
 	_renderer = renderer
 	_size = template.texture.get_size() * template.scale
-	renderer.object_pools[BulletKind.BulletKind.LASER] = BeamRenderPool.new(template, renderer.parent)
+	if not renderer.object_pools.has(BulletKind.BulletKind.LASER):
+		renderer.object_pools[BulletKind.BulletKind.LASER] = BeamRenderPool.new(template, renderer.parent)
 	var beam := Piecewise.new(func(_t: float) -> Vector4: return Piecewise.transform(Vector2.ZERO, Vector2.RIGHT))
-	_pattern.summon(BulletKind.BulletKind.LASER, LIFETIME, beam).commit()
+	_pattern.summon(BulletKind.BulletKind.LASER, max_hold_time + FADE_OUT, beam).commit()
 
 
 func start(origin: Vector2, target: Vector2, time: float) -> void:
 	cancel(time)
-	_aim_angle = origin.angle_to_point(target)
-	_cast = _renderer.add_command_pool(_pattern, time, origin, _aim_angle - HALF_ARC)
-	_cast.end = time + LIFETIME
+	_angular_velocity = 0.0
+	_cast = _renderer.add_command_pool(_pattern, time, origin, origin.angle_to_point(target))
 
 
-func advance(origin: Vector2, time: float) -> void:
-	if _cast != null:
-		_cast.position = origin
-		var progress := clampf((time - _cast.start - FADE_IN) / DURATION, 0.0, 1.0)
-		_cast.theta = _aim_angle + lerpf(-HALF_ARC, HALF_ARC, progress)
-		if time >= _cast.end - FADE_OUT:
-			cancel(time)
-	for i in range(_fading.size() - 1, -1, -1):
-		if time >= _fading[i].end:
-			_fading.remove_at(i)
-		else:
-			_fading[i].position = origin
+func advance(brush_motion: Vector2, delta: float) -> void:
+	if _cast == null:
+		return
+	var previous_speed := _angular_velocity
+	if brush_motion.is_zero_approx():
+		_angular_velocity = move_toward(_angular_velocity, 0.0, MAX_TURN_SPEED * delta / COAST_TIME)
+	else:
+		var sideways := Vector2.from_angle(_cast.theta).cross(brush_motion)
+		_angular_velocity = clampf(_angular_velocity + sideways * TURN_ACCELERATION * delta, -MAX_TURN_SPEED, MAX_TURN_SPEED)
+	_cast.theta += (previous_speed + _angular_velocity) * 0.5 * delta
 
 
 func cancel(time: float) -> void:
 	if _cast != null:
 		_cast.end = minf(_cast.end, time + FADE_OUT)
-		_fading.append(_cast)
 		_cast = null
 
 
