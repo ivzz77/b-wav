@@ -20,6 +20,10 @@ func _init(_parent: Node2D, _world: World) -> void:
 	world = _world
 	
 	# Add the object pools
+	var glow = AttackDatabase.prepare_sprite(preload("res://assets/glow.png"))
+	glow.modulate = Color(220.0 / 255.0, 110.0 / 255.0, 165.0 / 255.0, 1.0)
+	add_object_pool(-1, glow)
+
 	for kind in BulletData._sprite_registry:
 		add_object_pool(kind, BulletData.get_sprite(kind))
 
@@ -31,9 +35,11 @@ func add_object_pool(kind: int, rect: Sprite2D, reserve: int = 256) -> void:
 ## Query current state of the world
 func draw() -> void:
 	world.query_bullets(_pos, _rot, _type, _age, 0x2)
+	var glow_pool: RenderObjectPool = object_pools.get(-1, null)
 	for i in range(_type.size()):
 		var pool: RenderObjectPool = object_pools.get(_type[i], null)
 		if pool == null: continue
+		glow_pool.draw_bullet(_pos[i * 2], _pos[i * 2 + 1], _rot[i], _age[i])
 		pool.draw_bullet(_pos[i * 2], _pos[i * 2 + 1], _rot[i], _age[i])
 
 	# Finalize the object pools!!
