@@ -233,14 +233,22 @@ func _process(_delta: float) -> void:
 	renderer.draw()
 	for id in range(mini(player_sprites.size(), 2)):
 		if player_sprites[id] == null: continue
-		player_sprites[id].global_position = Vector2(world.get_character_position(id))
+
+		var sprite = player_sprites[id] as Sprite2D
+		var current_pos = world.get_character_position(id)
+		var their_pos = world.get_character_position(1 - id)
+		sprite.global_position = Vector2(current_pos)
+		sprite.flip_h = current_pos.x > their_pos.x
+
 		var tint = Color.RED if id == world.local_id and _was_hit else Color.WHITE
 		if id != world.local_id: tint = Color(0.6, 0.8, 1.0)
-		player_sprites[id].modulate = tint
+
+		sprite.modulate = tint
 
 	if not world.started:
 		_hud.text = "not connected" if not world.is_connected_to_peer() else "connected, waiting for the other player"
 		return
+
 	_hud.text = "tick %d   you are player %d   hits %d\nrollbacks %d (%d ticks)   stalls %d   predicting %d   hash checks %d   desyncs %d" % [
 		world.get_tick(), world.local_id, hits, world.rollbacks, world.resimulated_ticks,
 		world.stalls, world.get_tick() - world.remote_confirmed, world.hash_checks, world.desyncs]

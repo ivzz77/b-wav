@@ -18,6 +18,10 @@ var _age = PackedInt32Array()
 func _init(_parent: Node2D, _world: World) -> void:
 	parent = _parent
 	world = _world
+	
+	# Add the object pools
+	for kind in BulletData._sprite_registry:
+		add_object_pool(kind, BulletData.get_sprite(kind))
 
 ## Attach a sprite to some specific kind of bullet
 func add_object_pool(kind: int, rect: Sprite2D, reserve: int = 256) -> void:
