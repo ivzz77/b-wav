@@ -143,7 +143,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch = true
-stretch_shrink = 2
 
 [node name="ViewportFrame" type="SubViewport" parent="CanvasLayer/SubViewportContainer" unique_id=434638133]
 disable_3d = true
@@ -154,7 +153,7 @@ positional_shadow_atlas_quad_1 = 0
 positional_shadow_atlas_quad_2 = 0
 positional_shadow_atlas_quad_3 = 0
 oversampling = false
-size = Vector2i(640, 360)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="Background" type="ColorRect" parent="CanvasLayer/SubViewportContainer/ViewportFrame" unique_id=245898891]
