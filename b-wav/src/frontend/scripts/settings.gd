@@ -1,14 +1,13 @@
 extends Menu
 
-@onready var previous_menu: Menu = $"../Main"
-
 @onready var master_vol_slider: HSlider = $"VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/MasterVolume/HSlider"
 @onready var music_vol_slider: HSlider = $"VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/MusicVolume/HSlider"
 @onready var sfx_vol_slider: HSlider = $"VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/SFXVolume/HSlider"
 @onready var back_button: Button = $VBoxContainer/PanelContainer2/MarginContainer/BackButton
 
 func _ready() -> void:
-	master_vol_slider.value = 80.0
+	previous_menu = $"../Main"
+	master_vol_slider.value = 100.0
 
 # Game Settings Controllers
 func _on_master_volume_value_changed(value: float) -> void:
