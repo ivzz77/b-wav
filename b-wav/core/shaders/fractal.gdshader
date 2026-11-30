@@ -7,9 +7,9 @@ shader_type canvas_item;
 #define PI 3.14159265358979323846
 
 // ao
-const int ambient_occlusion_steps = 4;
+const int ambient_occlusion_steps = 2;
 const float ambient_occlusion_radius = 0.8;
-const float ambient_occlusion_darkness = 1.6;
+const float ambient_occlusion_darkness = 1.0;
 
 const float vignette_strength = 0.2;
 const float vignette_radius = 0.925;
@@ -20,7 +20,7 @@ const vec3 glow_color = vec3(1.0);
 const float glow_threshold = 40.0;
 const float glow_falloff = 1.505;
 const bool super_glow = false;
-const bool glow = true;
+const bool glow = false;
 
 // fog
 const vec3 fog_color = vec3(0.0);
@@ -43,24 +43,24 @@ const vec3 light1_color = vec3(1.0);
 const vec3 light2_color = vec3(0.55);
 
 // rendering
-const int iterations = 3;
-const int max_steps = 20;
-const float ambient_light = 0.06;
-const float max_distance = 40.0;
+const int iterations = 4;
+uniform int max_steps = 20;
+uniform float ambient_light = 0.06;
+uniform float max_distance = 40.0;
 const float surface_distance = 0.00008 * 3.0;
 const float raystep_multiplier = 1.0 * 0.9;
 
-const vec3 palette_color1 = vec3(0.95);
-const vec3 palette_color2 = vec3(0.03);
-const vec3 bg_color = vec3(0.0);
+uniform vec3 palette_color1 = vec3(0.95);
+uniform vec3 palette_color2 = vec3(0.03);
+uniform vec3 bg_color = vec3(0.0);
 
-const float refraction_intensity = 1.0;
-const float refraction_sharpness = 8.0;
+uniform float refraction_intensity = 1.0;
+uniform float refraction_sharpness = 8.0;
 
-const float zoom_speed = 0.12; // x3 zooms per second
-const float world_scale = 5.0; // 1 fractal unit = 3 world units
-const vec3 dive_center = vec3(1.0); // where the tunnels cross, the sponge is self similar around here
-const float camera_back = 2.4; // how far behind the crossing the camera sits (world units)
+uniform float zoom_speed = 0.12; // x3 zooms per second
+uniform float world_scale = 5.0; // 1 fractal unit = 3 world units
+uniform vec3 dive_center = vec3(1.0); // where the tunnels cross, the sponge is self similar around here
+uniform float camera_back = 2.4; // how far behind the crossing the camera sits (world units)
 
 // menger sponge sdf :d
 vec2 map(vec3 q) {
@@ -73,8 +73,9 @@ vec2 map(vec3 q) {
 	float trap = 0.0;
 
 	for (int i = 0; i <= iterations; i++) {
-		vec3 a = abs(mod(p * s, 2.0) - 1.0); // menger sponge DE
-		float cross_dist = min(max(a.x, a.y), min(max(a.y, a.z), max(a.z, a.x)));
+		vec3 a = abs(fract(p * s * 0.5) * 2.0 - 1.0);
+		//vec3 a = abs(mod(p * s, 2.0) - 1.0); // menger sponge DE
+		float cross_dist = max(min(a.x, a.y), min(max(a.x, a.y), a.z));
 
 		float w = 1.0;
 		if (i == 0) w = 1.0 - f;
@@ -101,43 +102,17 @@ vec3 ray_marcher(vec3 ro, vec3 rd) {
 	float total_marches = 0.0;
 
 	for (int i = 0; i < max_steps; i++) {
-		vec2 data = map(ro + rd * dfo);
-		float point_distance = data.y;
-		orbit_trap = data.x;
+		float point_distance = map(ro + rd * dfo).y; // only distance here
 		total_marches += 1.0;
 		if (abs(point_distance) < surface_distance * (1.0 + dfo * 4.0) || dfo > max_distance) break;
 		dfo += point_distance * raystep_multiplier;
 	}
 
+	// grab the orbit trap once at the hit instead of every step
+	if (dfo <= max_distance) { orbit_trap = map(ro + rd * dfo).x; }
 	if (super_glow && dfo < max_distance) { total_marches = float(max_steps); }
 
 	return vec3(dfo > max_distance ? 0.0 : orbit_trap, dfo, total_marches);
-}
-
-// taken from the shadertoy renderer
-float soft_shadow(vec3 p, vec3 light_pos, float k) {
-	vec3 rd = normalize(light_pos - p);
-	float max_t = length(light_pos - p);
-	float res = 1.0;
-	float ph = 1e20;
-	float t = surface_distance + self_shadow_bias;
-
-	for (int i = 0; i < shadow_steps; i++) {
-		float h = map(p + rd * t).y;
-		if (h < surface_distance) {
-			return 0.0;
-		}
-		
-		float y = h * h / (2.0 * ph);
-		float d = sqrt(max(h * h - y * y, 0.0));
-		res = min(res, k * d / max(0.0001, t - y));
-		ph = h;
-		t += max(h, min_step_size);
-		if (t >= max_t) {
-			break;
-		}
-	}
-	return clamp(res, 0.0, 1.0);
 }
 
 // taken from the shadertoy renderer
@@ -145,9 +120,7 @@ vec3 get_light(vec3 p, vec3 rd, vec3 ro, vec3 light_pos, vec3 light_color, vec3 
 	vec3 to_light = normalize(light_pos - p);
 	float light = light_intensity * clamp(dot(to_light, normal), 0.0, 1.0);
 	light /= 1.0 + 0.15 * dot(light_pos - p, light_pos - p); // falloff so the tunnel gets dark ahead
-
-	float shadow = soft_shadow(p + normal * self_shadow_bias, light_pos, shadow_softness);
-	light *= max(shadow, shadow_darkness);
+	light *= shadow_darkness;
 
 	vec3 reflection = reflect(to_light, normal);
 	float specular = pow(max(dot(reflection, rd), 0.0), refraction_sharpness);
@@ -156,14 +129,16 @@ vec3 get_light(vec3 p, vec3 rd, vec3 ro, vec3 light_pos, vec3 light_color, vec3 
 	return max(light_color * light, ambient_light);
 }
 
-// difference between pts. samples make a cross pattern
+// difference between pts method instead, the one w/ reduced taps
 vec3 calculate_normal(vec3 p) {
-	float h = 0.001;
-	return normalize(vec3(
-		map(p + vec3(h, 0.0, 0.0)).y - map(p - vec3(h, 0.0, 0.0)).y,
-		map(p + vec3(0.0, h, 0.0)).y - map(p - vec3(0.0, h, 0.0)).y,
-		map(p + vec3(0.0, 0.0, h)).y - map(p - vec3(0.0, 0.0, h)).y
-	));
+	float h = 0.001 * 0.5773;
+	vec2 e = vec2(1.0, -1.0);
+	return normalize(
+		e.xyy * map(p + e.xyy * h).y +
+		e.yyx * map(p + e.yyx * h).y +
+		e.yxy * map(p + e.yxy * h).y +
+		e.xxx * map(p + e.xxx * h).y
+	);
 }
 
 // yea ik im doing the naive check the geo method but im not doing
@@ -260,7 +235,8 @@ void fragment() {
 
 	// camera sits in the tunnel that leads to dive_center. that line is empty at every scale,
 	// so the camera never clips into the sponge
-	vec3 pos = dive_center * world_scale - vec3(0.0, 0.0, camera_back * TIME * zoom_speed);
+	float period = 2.0 * world_scale / pow(3.0, -0.95);
+	vec3 pos = dive_center * world_scale - vec3(0.0, 0.0, mod(camera_back * TIME * zoom_speed, period));
 
 	vec3 col = render(pos, rd, uv);
 	col = col * 0.5 / (2.5 + col);
