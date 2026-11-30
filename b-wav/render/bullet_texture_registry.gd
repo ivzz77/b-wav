@@ -16,7 +16,6 @@ class_name BulletTextureRegistry
 # the same int is used to index into the mesh array
 # need only make the lookup once & use a local "ENUM" to refer to that 
 
-@onready var kat: CharacterLogic = %Kat
 
 # list of meshes for each 
 static var textures : Array[BulletTexture]
@@ -37,17 +36,6 @@ func init():
 	#	the null bullet at 0th
 	
 	# register the unique bullet texture meshes here
-<<<<<<< HEAD
-	print(kat.claw_spr, "  size: ", kat.claw_spr.size())
-	#return
-	
-	register_bullet("CLAW1", kat.claw_spr[1])
-	register_bullet("CLAW2", kat.claw_spr[2])
-	register_bullet("CLAW3", kat.claw_spr[3])
-	register_bullet("CLAW4", kat.claw_spr[4])
-	register_bullet("CLAW5", kat.claw_spr[5])
-	kat._ready2()
-=======
 	
 	
 	# should be agnostic to exact names of nodes tbh
@@ -65,8 +53,7 @@ func init():
 	register_bullet("CLAW3", Kat.claw_spr[3])
 	register_bullet("CLAW4", Kat.claw_spr[4])
 	register_bullet("CLAW5", Kat.claw_spr[5])
->>>>>>> 0b94c50be55ee07a552fc66d673b05d6bb777bd4
-	
+
 	#	other bullets go here
 	
 	
