@@ -19,6 +19,8 @@ extends Node
 # the same int is used to index into the mesh array
 # need only make the lookup once & use a local "ENUM" to refer to that 
 
+@onready var kat: CharacterLogic = %Kat
+
 # list of meshes for each 
 static var textures : Array[BulletTexture]
 static var indices : Dictionary[StringName, int]
@@ -40,15 +42,15 @@ func init():
 	
 	
 	# register the unique bullet texture meshes here
-	print(%Kat.claw_spr, "  size: ", %Kat.claw_spr.size())
+	print(kat.claw_spr, "  size: ", kat.claw_spr.size())
 	#return
 	
-	register_bullet("CLAW1", %Kat.claw_spr[1])
-	register_bullet("CLAW2", %Kat.claw_spr[2])
-	register_bullet("CLAW3", %Kat.claw_spr[3])
-	register_bullet("CLAW4", %Kat.claw_spr[4])
-	register_bullet("CLAW5", %Kat.claw_spr[5])
-	%Kat._ready2()
+	register_bullet("CLAW1", kat.claw_spr[1])
+	register_bullet("CLAW2", kat.claw_spr[2])
+	register_bullet("CLAW3", kat.claw_spr[3])
+	register_bullet("CLAW4", kat.claw_spr[4])
+	register_bullet("CLAW5", kat.claw_spr[5])
+	kat._ready2()
 	
 	#	other bullets go here
 	
