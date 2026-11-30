@@ -6,56 +6,34 @@
 [ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://core/shaders/rings.gdshader" id="3_gpc4n"]
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/heart.png" id="4_gpc4n"]
 [ext_resource type="Texture2D" uid="uid://d7df64n3pei8" path="res://assets/glow.png" id="4_r3wt4"]
+[ext_resource type="Texture2D" uid="uid://wcko874hecwn" path="res://assets/cloak.png" id="5_nrdfo"]
 [ext_resource type="Texture2D" uid="uid://db3uhnjv4li7g" path="res://assets/wide_bullet.png" id="5_r3wt4"]
-[ext_resource type="Shader" uid="uid://burh6jycn4cvc" path="res://core/shaders/fractal.gdshader" id="6_uvo4r"]
+[ext_resource type="Script" uid="uid://vkyodxguewks" path="res://core/shaders/rotate.gd" id="6_rc2tn"]
+[ext_resource type="Texture2D" uid="uid://3ir7qu6jit6t" path="res://assets/highlight.png" id="6_um13p"]
 [ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://core/shaders/border.gdshader" id="9_r3wt4"]
+[ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="12_rc2tn"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uvo4r"]
 shader = ExtResource("3_gpc4n")
 shader_parameter/radius = 20.0
 shader_parameter/ring = 600.0
 shader_parameter/size = 800.0
-shader_parameter/blur = 5.0
+shader_parameter/blur = 20.0
+shader_parameter/thickness = 5.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gpc4n"]
 shader = ExtResource("9_r3wt4")
-shader_parameter/ant_color_1 = Color(0.91764706, 0.91764706, 1, 1)
-shader_parameter/ant_color_2 = Color(0, 0, 0, 0)
+shader_parameter/ant_color_1 = Color(1, 1, 1, 1)
+shader_parameter/ant_color_2 = Color(0.63529414, 0.4, 0.62352943, 0)
 shader_parameter/rect_size = Vector2(1920, 1080)
-shader_parameter/dash_count = 20.0
+shader_parameter/dash_count = 60.0
 shader_parameter/dash_ratio = 0.5
-shader_parameter/ant_width = 12.0
+shader_parameter/ant_width = 10.0
 shader_parameter/ant_speed = 1.0
-shader_parameter/close_radius = 200.0
-shader_parameter/pad_radius = 100.0
+shader_parameter/close_radius = 100.0
+shader_parameter/pad_radius = 50.0
 shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
-shader = ExtResource("6_uvo4r")
-shader_parameter/max_steps = 24
-shader_parameter/ambient_light = 0.06
-shader_parameter/max_distance = 40.0
-shader_parameter/palette_color1 = Vector3(0.95, 0.95, 0.95)
-shader_parameter/palette_color2 = Vector3(0.03, 0.03, 0.03)
-shader_parameter/bg_color = Vector3(0, 0, 0)
-shader_parameter/refraction_intensity = 1.0
-shader_parameter/refraction_sharpness = 8.0
-shader_parameter/zoom_speed = 0.12
-shader_parameter/world_scale = 5.0
-shader_parameter/dive_center = Vector3(1, 1, 1)
-shader_parameter/camera_back = 2.4
-
-[sub_resource type="GDScript" id="GDScript_r3wt4"]
-script/source = "extends ColorRect
-
-func _ready() -> void:
-	get_viewport().size_changed.connect(_on_size_changed)
-	_on_size_changed()
-
-func _on_size_changed() -> void:
-	size = get_viewport_rect().size
-"
 
 [node name="Game" type="Node2D" unique_id=1584513348 node_paths=PackedStringArray("circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
 script = ExtResource("1_36d77")
@@ -91,6 +69,37 @@ offset_right = 200.0
 offset_bottom = 200.0
 texture = ExtResource("4_r3wt4")
 
+[node name="Magic" type="TextureRect" parent="Kat" unique_id=1107615352]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("5_nrdfo")
+script = ExtResource("6_rc2tn")
+speed = 30.0
+
+[node name="Halo2" type="TextureRect" parent="Kat" unique_id=2078498981]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_um13p")
+
 [node name="Kat2" type="Sprite2D" parent="." unique_id=741013992]
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
@@ -103,7 +112,7 @@ offset_top = -400.0
 offset_right = 400.0
 offset_bottom = 400.0
 
-[node name="Glow" type="TextureRect" parent="Kat2" unique_id=243932859]
+[node name="Glow" type="TextureRect" parent="Kat2" unique_id=348869273]
 modulate = Color(0.8627451, 0.43137255, 0.64705884, 1)
 z_index = -1
 offset_left = -200.0
@@ -111,6 +120,37 @@ offset_top = -200.0
 offset_right = 200.0
 offset_bottom = 200.0
 texture = ExtResource("4_r3wt4")
+
+[node name="Magic" type="TextureRect" parent="Kat2" unique_id=1845692228]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("5_nrdfo")
+script = ExtResource("6_rc2tn")
+speed = 30.0
+
+[node name="Halo2" type="TextureRect" parent="Kat2" unique_id=1886250150]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_um13p")
 
 [node name="Circle" type="Sprite2D" parent="." unique_id=851644527]
 texture = ExtResource("3_a6lh4")
@@ -132,38 +172,4 @@ offset_top = -500.0
 offset_right = 920.0
 offset_bottom = 500.0
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1420629322]
-layer = -10
-
-[node name="SubViewportContainer" type="SubViewportContainer" parent="CanvasLayer" unique_id=619983738]
-z_index = -5
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-stretch = true
-
-[node name="ViewportFrame" type="SubViewport" parent="CanvasLayer/SubViewportContainer" unique_id=434638133]
-disable_3d = true
-handle_input_locally = false
-positional_shadow_atlas_16_bits = false
-positional_shadow_atlas_quad_0 = 0
-positional_shadow_atlas_quad_1 = 0
-positional_shadow_atlas_quad_2 = 0
-positional_shadow_atlas_quad_3 = 0
-oversampling = false
-size = Vector2i(1280, 720)
-render_target_update_mode = 4
-
-[node name="Background" type="ColorRect" parent="CanvasLayer/SubViewportContainer/ViewportFrame" unique_id=245898891]
-z_index = -2
-material = SubResource("ShaderMaterial_cdfhm")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(2, 2)
-color = Color(0.18431373, 0.08627451, 0.12156863, 1)
-script = SubResource("GDScript_r3wt4")
+[node name="BackgroundLayer" parent="." unique_id=114194041 instance=ExtResource("12_rc2tn")]

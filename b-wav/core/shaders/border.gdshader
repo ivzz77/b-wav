@@ -5,12 +5,12 @@ shader_type canvas_item;
 uniform vec4 ant_color_1: source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 ant_color_2: source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec2 rect_size = vec2(1920.0, 1080.0);
-uniform float dash_count = 20.0;
+uniform float dash_count = 60.0;
 uniform float dash_ratio: hint_range(0.0, 1.0) = 0.5;
 uniform float ant_width = 12.0;
 uniform float ant_speed = 1.0;
-uniform float close_radius = 200.0;
-uniform float pad_radius = 100.0;
+uniform float close_radius = 100.0;
+uniform float pad_radius = 50.0;
 
 uniform vec2 position_a;
 uniform vec2 position_b;

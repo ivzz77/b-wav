@@ -4,14 +4,15 @@ uniform float radius = 20.0;
 uniform float ring = 100.0;
 uniform float size = 400.0f;
 uniform float blur = 7.0;
+uniform float thickness = 30.0f;
 
 const vec3 outline_color = vec3(220.0 / 255.0, 110.0 / 255.0, 165.0 / 255.0);
 
-float dashed_ring(vec2 uv, float R, float thickness, float dashCount, float dashRatio, float aa) {
+float dashed_ring(vec2 uv, float R, float T, float dashCount, float dashRatio, float aa) {
 	float r = length(uv);
 
 	// ring mask using radial distance and smoothstep edges
-	float halfThick = thickness * 0.5;
+	float halfThick = T * 0.5;
 	float outerEdge = 1.0 - smoothstep(R + halfThick - aa, R + halfThick + aa, r);
 	float innerEdge = smoothstep(R - halfThick - aa, R - halfThick + aa, r);
 	float ringMask = outerEdge * innerEdge;
@@ -41,7 +42,9 @@ void fragment() {
 	// R < radius : full
 	// radius < R < radius + blur : smoothstep to 0.0
 	float delta = 1.0 - smoothstep(radius, radius + blur, R);
-	float deltaRing = dashed_ring(relative_uv * 2.0, ring / size, 10.0 / size, 12, 0.5, 5.0 / size);
+	float breathe = abs(sin(TIME * 2.0)) * 0.5 + 0.5;
+	float effThickness = thickness * breathe;
+	float deltaRing = dashed_ring(relative_uv * 2.0, ring / size, effThickness / size, 8.0, 0.625, 20.0 / size) * breathe;
 	delta = max(delta, deltaRing);
 	
 	vec3 color = mix(vec3(235.0, 235.0, 255.0) / 255.0, outline_color, min(smoothstep(radius, radius + blur, R) * 10.0, 1.0));

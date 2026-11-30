@@ -4,7 +4,7 @@ const CAPACITY = 128
 const MASK = CAPACITY - 1
 const PRUNE_MIN_AMOUNT = 5
 
-const PLAYER_RADIUS = 6.0
+const PLAYER_RADIUS = 10.0
 
 ## Character, basic linear velocity character solver.
 ## As such, it makes it stupidly easy to just create
@@ -23,6 +23,8 @@ var kind = 0
 var id = -1
 
 # ring buffer of velocity changes, oldest at _head
+var border_size = (Vector2(1840, 1000) / 2.0) - (Vector2.ONE * PLAYER_RADIUS)
+
 var _ticks = PackedInt64Array()
 var _velocities: Array[Vector2i] = []
 var _head = 0
@@ -84,11 +86,16 @@ func set_velocity(t: int, v: Vector2i) -> void:
 	_velocities[s] = v
 	_count += 1
 
+# Utility to move wrt the border
+func _move_constrain(pos: Vector2, delta: Vector2) -> Vector2i:
+	var next_pos = pos + delta
+	return Vector2i(next_pos.clamp(-border_size, border_size))
+
 # Gets rid of the oldest element in the ring buffer and that'll be our
 # initial position + velocity to step from 
 func _remove_oldest() -> void:
 	var s = _head
-	_last_position += _last_velocity * (_ticks[s] - _last_timestep)
+	_last_position = _move_constrain(_last_position, _last_velocity * (_ticks[s] - _last_timestep))
 	_last_timestep = _ticks[s]
 	_last_velocity = _velocities[s]
 	_head = (_head + 1) & MASK
@@ -120,8 +127,8 @@ func get_position(t: int) -> Vector2i:
 		if _ticks[s] > t: break
 		
 		# integrate
-		pos += vel * (_ticks[s] - last)
+		pos = _move_constrain(pos, vel * (_ticks[s] - last))
 		last = _ticks[s]
 		vel = _velocities[s]
-
-	return pos + vel * (t - last)
+	
+	return _move_constrain(pos, vel * (t - last))
