@@ -33,25 +33,26 @@ func _init(gameLogic: GameLogic, type: AbilityDefinition, parent: Character) -> 
 	gameLogic.ability_created.emit(_token, type)
 
 	# bind to event signals
-	_game.character_input_changed.connect(
-		func(character_token: int, input: GameLogic.InputType,
-				state: GameLogic.InputState, delta_us: int):
-			if character_token == parent.token and input == type.input:
-				_input_changed(state, delta_us)
-	)
+	_game.character_input_changed.connect(_on_character_input)
 	_physics.post_tick.connect(post_tick)
 
 
-func _input_changed(state: GameLogic.InputState, delta_us: int) -> void:
+func _on_character_input(character_token: int, input: GameLogic.InputType,
+		state: GameLogic.InputState, delta_us: int, power: int = GameLogic.UNRATED_POWER) -> void:
+	if character_token == _parent.token and input == Token.extract_index(_token):
+		_input_changed(state, delta_us, power)
+
+
+func _input_changed(state: GameLogic.InputState, delta_us: int, power: int) -> void:
 	if state == GameLogic.InputState.PRESSED:
-		pressed(delta_us)
+		pressed(delta_us, power)
 	elif state == GameLogic.InputState.RELEASED:
 		released(delta_us)
 	else:
 		push_warning("Unhandled input state %s" % str(state))
 
 
-@abstract func pressed(delta_us: int) -> void
+@abstract func pressed(delta_us: int, power: int = GameLogic.UNRATED_POWER) -> void
 
 
 @abstract func released(delta_us: int) -> void

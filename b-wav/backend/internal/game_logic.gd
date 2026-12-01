@@ -47,6 +47,11 @@ enum InputState {
 const TICK_RATE_HZ := 60
 ## For ratios, the value which means 100%
 const RATIO_MAX := 100_000
+## Use the ability's base power when = -1
+const UNRATED_POWER := -1
+
+## Simulation ticks
+var tick_rate_hz: int = TICK_RATE_HZ
 
 
 ## A physics engine proxy injected before [method initialize] for the game logic
@@ -78,7 +83,7 @@ var _dataStore: DataStore
 ## the action and this tick, which can be at most the time between two
 ## consecutive ticks.
 signal character_input_changed(
-	character_token: int, input: InputType, state: InputState, delta_us: int
+	character_token: int, input: InputType, state: InputState, delta_us: int, power: int
 )
 
 ## Emit when a character's health should change.

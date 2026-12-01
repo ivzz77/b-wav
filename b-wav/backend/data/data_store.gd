@@ -77,9 +77,9 @@ func get_value(token: int, index: int = 0) -> int:
 	assert(index >= 0)
 
 	var key := _get_index(token)
-	assert(_var_map[key+1] < index, "Out of bounds error")
+	assert(index < _var_map[key+1], "Out of bounds error")
 
-	var offset := _var_map[index+2]
+	var offset := _var_map[key+2] + index
 	return _buffer[offset + _segment]
 
 
@@ -88,9 +88,9 @@ func set_value(token: int, value: int, index: int = 0) -> void:
 	assert(index >= 0)
 
 	var key := _get_index(token)
-	assert(_var_map[key+1] < index, "Out of bounds error")
+	assert(index < _var_map[key+1], "Out of bounds error")
 
-	var offset := _var_map[index+2]
+	var offset := _var_map[key+2] + index
 	_buffer[offset + _segment] = value
 
 
@@ -141,7 +141,7 @@ func step() -> void:
 
 	_segment = new_segment
 	# the old data left behind increases history, up to maximum
-	_history += min(1, MAX_ROLLBACK)
+	_history = mini(_history + 1, MAX_ROLLBACK)
 
 
 ## Rolls back to a previous tick.

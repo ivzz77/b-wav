@@ -17,19 +17,19 @@ var cooldown: int:
 func _init(gameLogic: GameLogic, type: AbilityDefinition, parent: Character) -> void:
 	super(gameLogic, type, parent)
 
-	max_cooldown = DEFAULT_COOLDOWN_S * _game.PHYSICS_RATE_HZ
+	max_cooldown = DEFAULT_COOLDOWN_S * _game.tick_rate_hz
 
 	_cooldown_v = _data.declare()
 
 
 ## Override with what this ability should actually do
-@abstract func act(delta_us) -> void
+@abstract func act(delta_us: int, power: int = GameLogic.UNRATED_POWER) -> void
 
 
-func pressed(delta_us: int) -> void:
+func pressed(delta_us: int, power: int = GameLogic.UNRATED_POWER) -> void:
 	if cooldown == 0:
 		reset_cooldown()
-		act(delta_us)
+		act(delta_us, power)
 
 
 @warning_ignore("unused_parameter")
@@ -56,4 +56,4 @@ func set_cooldown(new_cooldown: int) -> void:
 
 
 func reset_cooldown() -> void:
-	_data.set_value(_cooldown_v, max_cooldown)
+	cooldown = max_cooldown
