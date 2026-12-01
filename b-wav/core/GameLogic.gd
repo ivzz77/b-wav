@@ -9,7 +9,7 @@ const PlayerType = AttackDatabase.PlayerType
 const TPS = World.TPS
 const NONE = Vector3i.ZERO
 
-enum Mode { LOCAL, UDP_HOST, UDP_CLIENT }
+enum Mode { LOCAL, UDP_HOST, UDP_CLIENT, WEBRTC }
 
 # [ up, left, down, right, focus, attack, special ]
 const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_SPACE, KEY_E ]
@@ -99,7 +99,10 @@ func _make_world() -> World:
 	net.debug_jitter_frames = net.debug_latency_frames / 4
 	net.debug_loss = debug_loss
 	net.player_actions.connect(_on_player_actions)
-
+	
+	# ok we wont do udp stuff here LOL LOL !! LOL
+	if mode == Mode.WEBRTC: return net
+	
 	var id = 0 if mode == Mode.UDP_HOST else 1
 	net.local_id = id
 	net.remote_id = 1 - id

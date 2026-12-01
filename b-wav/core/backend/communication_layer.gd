@@ -31,15 +31,10 @@ extends Node
 ## should not expect to receive this same data format.
 
 ## Emitted when a new character is created.
-signal character_created(token: int, type: CharacterType)
+signal character_created(token: int, type: int)
 
 ## Emitted when a character changes its health.
 signal character_health_changed(token: int, health: int)
-
-# TODO: use an enum for movement state.
-## Emitted when a character changes its movement state (such as regular, focused,
-## stunned)
-signal character_movement_mode_changed(token: int, state: int)
 
 ## Emitted when an entity is removed from the world. The entity should no longer
 ## be visible and create a destruction effect if it has one. The entity will no
