@@ -16,7 +16,6 @@ class_name BulletTextureRegistry
 # the same int is used to index into the mesh array
 # need only make the lookup once & use a local "ENUM" to refer to that 
 
-
 # list of meshes for each 
 static var textures : Array[BulletTexture]
 static var indices : Dictionary[StringName, int]
@@ -53,7 +52,7 @@ func init():
 	register_bullet("CLAW3", Kat.claw_spr[3])
 	register_bullet("CLAW4", Kat.claw_spr[4])
 	register_bullet("CLAW5", Kat.claw_spr[5])
-
+	
 	#	other bullets go here
 	
 	
@@ -95,6 +94,5 @@ func register_bullet(name_ : StringName, sprite : Sprite2D):
 	
 	textures.append(btex)
 	indices[name_] = _next_index()
-	
 	
 	
