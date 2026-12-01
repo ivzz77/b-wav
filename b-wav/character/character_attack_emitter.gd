@@ -8,23 +8,24 @@ class ClawRenderPool extends RenderObjectPool:
 		if _cursor + 1 == _capacity:
 			try_allocate(_capacity)
 		super.draw_bullet(bullet, timer)
+		_pool[_cursor - 1].show()
 		if timer > bullet.end - FADE_TIME:
 			_pool[_cursor - 1].modulate.a = 1.0
 
 @onready var _renderer := BulletRenderer.new($Projectiles)
-@onready var _templates: Array[Sprite2D] = [$Claw1, $Claw2, $Claw3]
+@onready var _templates: Array[Sprite2D] = $Kat.claw_spr
 @onready var catseye := KatCatseye.new($Catseye, KatLaser.new(_renderer, $Beam, KatCatseye.LIFETIME))
 @onready var _brush: KatBrushStroke = $BrushStroke
 
-var _pattern := KatPrimary.build_pattern()
 var _tick := 0
 
 
 func _ready() -> void:
 	_brush.loop_closed.connect(_on_loop_closed)
 	catseye.hit.connect(hit.emit)
-	for row in _templates.size():
-		_renderer.object_pools[KatPrimary.CLAW_KINDS[row]] = ClawRenderPool.new(_templates[row], $Projectiles)
+	for level in range(1, _templates.size()):
+		var kind := KatPrimary.CLAW_KINDS[level - 1]
+		_renderer.object_pools[kind] = ClawRenderPool.new(_templates[level], $Projectiles)
 
 
 func _on_loop_closed(center: Vector2) -> void:
@@ -48,8 +49,8 @@ func check_hit(character: Object, center: Vector2, radius: float, invulnerable :
 	return not invulnerable and catseye.check_hit(character, center, radius, time_sec())
 
 
-func cast(angle: float) -> void:
-	_renderer.add_command_pool(_pattern, time_sec(), global_position, angle)
+func cast(angle: float, power: int = KatPrimary.DEFAULT_POWER) -> void:
+	_renderer.add_command_pool(KatPrimary.build_pattern(power), time_sec(), global_position, angle)
 
 
 func time_sec() -> float:
