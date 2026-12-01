@@ -1,6 +1,8 @@
 extends Menu
 
 @onready var previous_menu: Menu = $"../Main"
+@onready var character_select_menu: Menu = $"../CharacterSelectMenu"
+@onready var quick_play_menu: Menu = $"../QuickPlayMenu"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -13,18 +15,19 @@ func _process(delta: float) -> void:
 
 
 func _on_local_play_pressed() -> void:
-	pass # Replace with function body.
+	#Signals.menu_transition.emit(character_select_menu)
+	#EDIT BACK IN ONCE HAVE TWO OR MORE CHARACTERS
+	Signals.match_start.emit()
 
+func _on_quick_play_pressed() -> void:
+	Signals.quick_play_search.emit()
+	Signals.menu_transition.emit(quick_play_menu)
 
-func _on_online_multiplayer_pressed() -> void:
+func _on_server_pressed() -> void:
 	pass # Replace with function body.
 
 
 func _on_tutorial_pressed() -> void:
-	pass # Replace with function body.
-
-
-func _on_server_pressed() -> void:
 	pass # Replace with function body.
 
 

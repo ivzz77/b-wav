@@ -24,7 +24,6 @@ func _on_play_pressed() -> void:
 	Signals.menu_transition.emit(play_menu)
 	#Signal to menu manager to transition to play menu
 
-
 func _on_options_pressed() -> void:
 	Signals.menu_transition.emit(settings_menu)
 	#Signal to menu manager to transition to settings menu

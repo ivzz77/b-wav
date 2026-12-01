@@ -55,9 +55,9 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 5
 
-[node name="OnlineMultiplayer" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer2" unique_id=838304519]
+[node name="QuickPlay" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer2" unique_id=838304519]
 layout_mode = 2
-text = "Online Multiplayer"
+text = "Quick Play"
 
 [node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/PlayArea/GridContainer" unique_id=1042091794]
 layout_mode = 2
@@ -97,7 +97,7 @@ layout_mode = 2
 text = "BACK"
 
 [connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer/LocalPlay" to="." method="_on_local_play_pressed"]
-[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer2/OnlineMultiplayer" to="." method="_on_online_multiplayer_pressed"]
+[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer2/QuickPlay" to="." method="_on_quick_play_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer3/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer4/Server" to="." method="_on_server_pressed"]
 [connection signal="pressed" from="VBoxContainer/BackButtonArea/BackButtonMargin/BackButton" to="." method="_on_back_button_pressed"]

@@ -96,4 +96,3 @@ func register_bullet(name_ : StringName, sprite : Sprite2D):
 	indices[name_] = _next_index()
 	
 	
-	
