@@ -49,10 +49,8 @@ func _on_select_button_pressed() -> void:
 	#Should only work when abled, so don't have to double check if player made a selection
 	if characters_selected < num_players:
 		#Set corresponding character to player
-		characters_selected += 1
-	
-	if characters_selected == num_players:
+		characters_selected += 1	
+	elif characters_selected == num_players:
 		Signals.match_start.emit()
-		return
 	
 	
