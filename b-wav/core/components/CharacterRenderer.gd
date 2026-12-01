@@ -108,7 +108,7 @@ func draw(delta: float) -> void:
 		_offsets[id] *= decay
 		var current_pos = world.get_character_position(id)
 		var their_pos = world.get_character_position(1 - id)
-		sprite.global_position = Vector2(current_pos) + _offsets[id]
+		sprite.position = Vector2(current_pos) + _offsets[id]
 		sprite.flip_h = current_pos.x > their_pos.x
 
 		# hurt plays from when hitstop started yay

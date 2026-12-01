@@ -23,10 +23,7 @@ const HISTORY = MAX_ROLLBACK + 1
 ## moves forward, [member ingame_tick] is game time and stops during hitstop.
 ## Characters, attacks, bullets, timers are on game time so yeah
 ## implementation by magical
-
-## Emitted after a step that actually moved game time (so not during hitstop).
-## Spawn scheduled stuff from here, not from [signal post_tick]!
-signal post_game_tick()
+## backend design created by beam, also added some of my own stuff to :3
 
 # Used to identify our main objects easily
 var _bullet_array: IntervalArray = IntervalArray.new()

@@ -38,11 +38,16 @@ var net: NetworkWorld
 var bullets: BulletRenderer
 var characters: CharacterRenderer
 
+static var _shake: float = 0.0
 var _udp: PacketPeerUDP
 var _hud: Label
 
 var _inputs = [ NONE, NONE ]
 var _previous = [ 0, 0 ]
+
+static func _on_character_collide(_v: int, _b: int) -> void:
+	# ok ill just
+	_shake = 8.0
 
 ## Some utilities
 static func _read_keys(keys: Array) -> Vector3i:
@@ -74,6 +79,7 @@ func _ready() -> void:
 	bullets.add_object_pool(Kind.SMALL, small_sprite)
 	bullets.add_object_pool(Kind.WIDE, wide_sprite)
 	characters = CharacterRenderer.new(world, player_sprites)
+	world.character_collided_bullet.connect(_on_character_collide)
 
 	_hud = Label.new()
 	_hud.top_level = true
@@ -118,9 +124,9 @@ func _make_world() -> World:
 func _spawn_players() -> void:
 	var types = [ p1_type, p2_type ]
 	for id in [0, 1]:
-		var start = Vector2i(global_position) + Vector2i(0, 300 if id == 0 else -300)
+		var start = Vector2i(0, 300 if id == 0 else -300)
 		if id < player_sprites.size() and player_sprites[id] != null:
-			start = Vector2i(player_sprites[id].global_position)
+			start = Vector2i(player_sprites[id].position)
 		world.spawn_character(types[id], id, start)
 
 func _register_patterns() -> void:
@@ -166,9 +172,14 @@ func _physics_process(_delta: float) -> void:
 		net.set_local_input(Vector2(p1.x, p1.y) / NetworkWorld.QUANT, p1.z)
 		net.update()
 
+func _draw_shake(delta: float) -> void:
+	_shake *= exp(-8 * delta)
+	$Camera2D.global_position = _shake * Vector2(randf() - 0.5, randf() - 0.5) * 20
+
 func _process(delta: float) -> void:
 	bullets.draw()
 	characters.draw(delta)
+	_draw_shake(delta)
 
 	if has_node("Border"):
 		$Border.material.set_shader_parameter("position_a", world.get_character_position(0))

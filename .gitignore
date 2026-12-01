@@ -2,6 +2,7 @@
 ~*.dll
 b-wav/addons/*
 b-wav/build/*
+b-wav/web-build/*
 
 # Godot 4+ specific ignores
 .godot/

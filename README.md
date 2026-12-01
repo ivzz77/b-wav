@@ -7,7 +7,7 @@ magical's rewrite of the month old vfx branch...
 * physics engine implementation is in [World]
 * uses the [webrtc extension](https://github.com/godotengine/webrtc-native/releases/tag/1.2.2-stable) to work in godot, and assumes that you have the [windows export template](https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_windows.html) to build the game
 
-*30% packet loss, 50ms latency*   
+*30% packet loss, 50ms latency*
 
 https://github.com/user-attachments/assets/edc721a9-a3bc-4009-b4e4-5aac792c9cff
 
@@ -44,8 +44,10 @@ struct input_packet {
 ## changes
 * added more functionality to the physics engine abstract class
     * so, added spawn_attack (optimized collection of bullets, best for already predetermined paths)
+    * i also added create_timer, a timer object that has a callback function. helps alot w/ timing based logic
     * spawn_bullet (general path, bullets whose state depends on the previous physics state)
     * query_bullets (used to get bullet positions in bulk)
+    * there is now a delineation between network ticks and ingame ticks (this is to support hitstop on hit, cuz damn that feels awesome)
 * also didn't really have any use for getting positions of individual bullets (because of the bulk operation), so that's omitted from the physics engine
 
 ## findings
@@ -55,7 +57,6 @@ struct input_packet {
     * added query
 
 ## todos
-* implement the rest of the game logic + communication layer stuff, need to hook up the backend from merge-test though.
 * reuse the capsule vs capsule tests for swept collision, currently only doing discrete checks in the testing suite.
 
 https://github.com/user-attachments/assets/57448dd7-1bf4-4a2a-adda-fbdd340cb2ed

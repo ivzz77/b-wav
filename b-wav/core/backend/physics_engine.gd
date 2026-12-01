@@ -62,6 +62,9 @@ signal post_tick()
 var tick: int:
 	get = get_tick
 
+## Emitted after a step that actually moved game time (so not during hitstop).
+## Spawn scheduled stuff from here, not from [signal post_tick]!
+signal post_game_tick()
 
 ## Returns the current tick (the tick most recently simulated).
 @abstract func get_tick() -> int
