@@ -9,13 +9,16 @@ extends Resource
 # scalar for default speed of  bullet
 var speed : int
 var radius : int
+var lifetime_ticks: int
+var power_level: int = GameLogic.UNRATED_POWER
 
 # same int to index into BulletTextureRegistry mesh,
 # same int field that bullet entity has
 var sprite : int
 
 
-func _init(s : int, r : int, spr : int):
+func _init(s : int, r : int, spr : int, lifetime: int = -1):
 	speed = s
 	radius = r
 	sprite = spr
+	lifetime_ticks = lifetime

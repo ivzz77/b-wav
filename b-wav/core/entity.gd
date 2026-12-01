@@ -1,5 +1,7 @@
 @abstract class_name Entity
 extends Object
+
+const UNITS_PER_PIXEL := 128
 # tbh is that even necessary
 # yeah ig....
 

@@ -26,7 +26,7 @@ var _history := 0
 # insert into var map, return new token
 func _make_entity(offset: int, size: int) -> int:
 	var index := _var_map.size()
-	var token := Token.make_token(index)
+	var token: int = Token.make_token(index)
 
 	_var_map.resize(index + 3)
 	_var_map[index] = Token.extract_nonce(token)
@@ -66,7 +66,7 @@ func declare_array(size: int, default_values: int = 0) -> int:
 
 # get the index of this token, checking if it exists in _var_map
 func _get_index(token: int) -> int:
-	var index := Token.extract_index(token)
+	var index: int = Token.extract_index(token)
 	assert(index+2 < _var_map.size() and Token.has_nonce(token, _var_map[index]),
 			"Data token is stale")
 	return index
