@@ -1,8 +1,11 @@
 extends Menu
 
+@onready var previous_menu: Menu = $"../Main"
+@onready var character_select_menu: Menu = $"../CharacterSelectMenu"
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	previous_menu = $"../Main"
+	pass
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -11,7 +14,7 @@ func _process(delta: float) -> void:
 
 
 func _on_local_play_pressed() -> void:
-	pass # Replace with function body.
+	Signals.menu_transition.emit(character_select_menu)
 
 
 func _on_online_multiplayer_pressed() -> void:

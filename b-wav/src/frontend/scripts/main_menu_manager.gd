@@ -4,6 +4,7 @@ extends Control
 @onready var settings_menu:Control = $Settings
 @onready var credits_menu:Control = $CreditsMenu
 @onready var play_menu: Menu = $PlayMenu
+@onready var character_select_menu: Menu = $CharacterSelectMenu
 @onready var stats_menu: Menu = $StatsMenu
 
 
@@ -16,6 +17,7 @@ func _ready() -> void:
 	settings_menu.visible = false
 	credits_menu.visible = false
 	play_menu.visible = false
+	character_select_menu.visible = false
 	
 	#Attach signals
 	Signals.menu_transition.connect(_next_menu_pressed)
