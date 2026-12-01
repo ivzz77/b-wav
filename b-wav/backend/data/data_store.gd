@@ -33,7 +33,7 @@ func _make_entity(offset: int, size: int) -> int:
 	_var_map[index + 1] = size
 	_var_map[index + 2] = offset
 
-	return Token.make_token(index)
+	return token
 
 
 ## Declare a new variable to use during simulated time. Returns a token to

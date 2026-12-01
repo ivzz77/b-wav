@@ -3,6 +3,13 @@ extends Node2D
 
 signal hit(character: Object, damage: int)
 
+class PreviewPrimary extends KatPrimary:
+	signal fired(angle: float, power: int)
+	var aim_angle: float
+
+	func act(_delta_us: int, power: int = GameLogic.UNRATED_POWER) -> void:
+		fired.emit(aim_angle, power)
+
 class ClawRenderPool extends RenderObjectPool:
 	func draw_bullet(bullet: BulletCommandPool.BulletResult, timer: float) -> void:
 		if _cursor + 1 == _capacity:
@@ -18,9 +25,16 @@ class ClawRenderPool extends RenderObjectPool:
 @onready var _brush: KatBrushStroke = $BrushStroke
 
 var _tick := 0
+var _primary: PreviewPrimary
 
 
 func _ready() -> void:
+	var game := GameLogic.new()
+	game.tick_rate_hz = Engine.physics_ticks_per_second
+	game._dataStore = DataStore.new()
+	_primary = PreviewPrimary.new(game, $Kat.def.abilities[0], null)
+	game.data.declare_end()
+	_primary.fired.connect(_draw_claws)
 	_brush.loop_closed.connect(_on_loop_closed)
 	catseye.hit.connect(hit.emit)
 	for level in range(1, _templates.size()):
@@ -50,6 +64,11 @@ func check_hit(character: Object, center: Vector2, radius: float, invulnerable :
 
 
 func cast(angle: float, power: int = KatPrimary.DEFAULT_POWER) -> void:
+	_primary.aim_angle = angle
+	_primary.pressed(0, power)
+
+
+func _draw_claws(angle: float, power: int) -> void:
 	_renderer.add_command_pool(KatPrimary.build_pattern(power), time_sec(), global_position, angle)
 
 
@@ -78,6 +97,7 @@ func advance_after_movement(displacement: Vector2, base_speed: float) -> void:
 
 func advance(brush_motion: Vector2 = Vector2.ZERO) -> void:
 	_tick += 1
+	_primary.post_tick()
 	catseye.advance(time_sec(), brush_motion, 1.0 / Engine.physics_ticks_per_second)
 	_renderer.draw(time_sec())
 	_brush.advance(global_position, time_sec())

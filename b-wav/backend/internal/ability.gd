@@ -32,9 +32,9 @@ func _init(gameLogic: GameLogic, type: AbilityDefinition, parent: Character) -> 
 	# create entity
 	gameLogic.ability_created.emit(_token, type)
 
-	# bind to event signals
-	_game.character_input_changed.connect(_on_character_input)
-	_physics.post_tick.connect(post_tick)
+	if parent != null:
+		_game.character_input_changed.connect(_on_character_input)
+		_physics.post_tick.connect(post_tick)
 
 
 func _on_character_input(character_token: int, input: GameLogic.InputType,
