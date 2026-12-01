@@ -78,7 +78,7 @@ func _ready() -> void:
 	
 
 	#	spawn the 2 kat characters & push to list
-	const SPAWN_OFFSET : int = 100
+	const SPAWN_OFFSET : int = 60000
 	characters.append( Character.new(Kat.def, Vector2i(-SPAWN_OFFSET, 0) ))
 	characters.append( Character.new(Kat.def, Vector2i(SPAWN_OFFSET, 0) ))
 	
@@ -89,11 +89,15 @@ func _ready() -> void:
 	# add the representative character sprites as nodes to renderer
 	#	 the origin node2D in scenetree should not be modified !!
 	renderer.comms_init(%Origin)
-	
-	
-	
-	
-	_isready = true
+	Signals.match_start.connect(_set_match_active.bind(true))
+	Signals.match_end.connect(_set_match_active.bind(false))
+	_set_match_active(false)
+
+
+func _set_match_active(active: bool) -> void:
+	_isready = active
+	%Origin.visible = active
+	$PlayerCamera.enabled = active
 
 
 

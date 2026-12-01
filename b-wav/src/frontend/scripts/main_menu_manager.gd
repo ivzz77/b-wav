@@ -43,7 +43,7 @@ func _next_menu_pressed(next_menu:Menu) -> void:
 
 func _prepare_match() -> void:
 	currentMenu._switched_from()
-	#Turn off current menu's music
+	$AudioStreamPlayer.stop()
 	
 	#To prepare for next menu being the stats menu
 	currentMenu = stats_menu
@@ -52,6 +52,7 @@ func _prepare_match() -> void:
 
 	
 func _end_of_match() -> void:
+	$AudioStreamPlayer.play()
 	currentMenu._switched_to()
 
 #When button of menu pressed, don't want it to directly trigger transition there, instead send signals to menu_manager to handle
