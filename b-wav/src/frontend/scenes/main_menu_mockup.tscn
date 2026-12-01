@@ -436,24 +436,21 @@ visible = false
 layout_mode = 1
 
 [node name="CharacterSelectMenu" parent="." unique_id=900492717 instance=ExtResource("7_coe1k")]
+visible = false
 layout_mode = 1
 
 [node name="QuickPlayMenu" parent="." unique_id=1540701044 instance=ExtResource("8_umhik")]
+visible = false
 layout_mode = 1
 offset_right = 0.0
 offset_bottom = 0.0
 
 [node name="ServerMenu" parent="." unique_id=1853371069 instance=ExtResource("9_px2nw")]
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-grow_horizontal = 1
-grow_vertical = 1
+visible = false
+layout_mode = 1
 
 [node name="StatsMenu" parent="." unique_id=682444827 instance=ExtResource("8_f7c32")]
+visible = false
 layout_mode = 0
 
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Play" to="Main" method="_on_play_pressed"]
