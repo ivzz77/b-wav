@@ -115,3 +115,19 @@ var tick: int:
 ## Note: [param out_pos] stores XY per bullet
 ## Returns true if this operation was successful, returns false otherwise.
 @abstract func query_bullets(out_pos: PackedInt32Array, out_rot: PackedFloat32Array, out_type: PackedInt32Array, out_age: PackedInt32Array, mask: int = 0x2) -> bool
+
+## Check if a character [param id]'s timer in [param kind] from [0..6] is available. 
+@abstract func get_character_available(id: int, kind: int) -> bool
+
+## Returns character [param id]'s invincibility timer 
+@abstract func get_character_invincibility(id: int) -> int
+
+## Gets the character's entire state enum. Mostly will be used for internal book-keeping
+@abstract func get_character_state(id: int) -> int
+
+## Gets the character's health
+@abstract func get_character_health(id: int) -> int
+
+## Sets a character's cooldown on timer [param kind] for [param duration] * 4 ticks.
+## I do the x4 so we can still encapsulate long delays
+@abstract func set_character_timer(id: int, kind: int, duration: int) -> void

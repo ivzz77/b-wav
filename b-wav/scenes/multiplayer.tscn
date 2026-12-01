@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bp50uxvi5k74m"]
 
-[ext_resource type="Script" uid="uid://hf45bdmiijgh" path="res://core/tests/NetworkTest.gd" id="1_36d77"]
+[ext_resource type="Script" uid="uid://bu6324i7pi7d7" path="res://core/GameLogic.gd" id="1_dtvy1"]
 [ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/kat.png" id="2_uvo4r"]
 [ext_resource type="Texture2D" uid="uid://i6esvftb8mjj" path="res://assets/bullet.png" id="3_a6lh4"]
 [ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://core/shaders/rings.gdshader" id="3_gpc4n"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://db3uhnjv4li7g" path="res://assets/wide_bullet.png" id="5_r3wt4"]
 [ext_resource type="Script" uid="uid://vkyodxguewks" path="res://core/shaders/rotate.gd" id="6_rc2tn"]
 [ext_resource type="Texture2D" uid="uid://3ir7qu6jit6t" path="res://assets/highlight.png" id="6_um13p"]
+[ext_resource type="Texture2D" uid="uid://cqa8hf1t6218e" path="res://assets/attacked.png" id="8_dtvy1"]
 [ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://core/shaders/border.gdshader" id="9_r3wt4"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="12_rc2tn"]
 
@@ -36,9 +37,7 @@ shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
 
 [node name="Game" type="Node2D" unique_id=1584513348 node_paths=PackedStringArray("circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
-script = ExtResource("1_36d77")
-input_delay = 0
-debug_latency_ms = 50
+script = ExtResource("1_dtvy1")
 circle_sprite = NodePath("Circle")
 heart_sprite = NodePath("Heart")
 small_sprite = NodePath("Small")
@@ -100,6 +99,19 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_um13p")
 
+[node name="HitVfx" type="TextureRect" parent="Kat" unique_id=100461689]
+self_modulate = Color(1, 1, 1, 0)
+z_index = -1
+anchors_preset = -1
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1776.0
+offset_bottom = 864.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_dtvy1")
+flip_h = true
+
 [node name="Kat2" type="Sprite2D" parent="." unique_id=741013992]
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
@@ -151,6 +163,19 @@ offset_bottom = -160.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_um13p")
+
+[node name="HitVfx" type="TextureRect" parent="Kat2" unique_id=985674134]
+self_modulate = Color(1, 1, 1, 0)
+z_index = -1
+anchors_preset = -1
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1776.0
+offset_bottom = 864.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_dtvy1")
+flip_h = true
 
 [node name="Circle" type="Sprite2D" parent="." unique_id=851644527]
 texture = ExtResource("3_a6lh4")

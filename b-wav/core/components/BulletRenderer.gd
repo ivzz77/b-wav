@@ -20,7 +20,8 @@ func _init(_parent: Node2D, _world: World) -> void:
 	world = _world
 	
 	# Add the object pools
-	var glow = AttackDatabase.prepare_sprite(preload("res://assets/glow.png"))
+	var glow = Sprite2D.new()
+	glow.texture = preload("res://assets/glow.png")
 	glow.modulate = Color(220.0 / 255.0, 110.0 / 255.0, 165.0 / 255.0, 1.0)
 	add_object_pool(-1, glow)
 

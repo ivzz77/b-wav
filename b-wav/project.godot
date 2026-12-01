@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="b-wav"
-run/main_scene="uid://bp50uxvi5k74m"
+run/main_scene="uid://dfyapwnvm1sc7"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://bk81ffyvvcqmy"
 

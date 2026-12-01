@@ -1,6 +1,6 @@
-class_name AttackData
+class_name PatternData
 
-class AttackInstance:
+class PatternInstance:
 	## Interface for the component which processes attack data.
 	##
 	## AttackInstance is responsible for all bullets inside of the attack. Bullets MUST have
@@ -48,15 +48,15 @@ class AttackInstance:
 	var _committed: bool = false
 
 	# Delays the creation of the next bullet
-	func wait(ticks: int) -> AttackInstance:
+	func wait(ticks: int) -> PatternInstance:
 		_wait_delay += ticks
 		return self
 
 	## Adds a bullet into the command list. [param path] is a pure function
 	## func(t: int) -> Vector3 giving local (x, y, rotation in degrees), where
 	## t is ticks since this bullet was summoned
-	func summon(kind: int, lifetime: int, path: Callable) -> AttackInstance:
-		assert(not _committed, "AttackInstance.summon(): already committed")
+	func summon(kind: int, lifetime: int, path: Callable) -> PatternInstance:
+		assert(not _committed, "already committed")
 		interval_list.append(BulletProxy.new(kind, _wait_delay, _wait_delay + lifetime, path))
 		return self
 
@@ -64,8 +64,8 @@ class AttackInstance:
 		if length <= 0: return 0
 		return clampi(t * COMMAND_POOL_BLOCKS / length, 0, COMMAND_POOL_BLOCKS - 1)
 
-	func commit() -> AttackInstance:
-		assert(not _committed, "AttackInstance.commit(): already committed")
+	func commit() -> PatternInstance:
+		assert(not _committed, "already committed")
 		length = 0
 		for proxy in interval_list:
 			length = maxi(length, proxy.end)
@@ -132,10 +132,10 @@ class AttackInstance:
 		else: _despawned[id] = tick
 
 	## Creates the attack by [param owner] with transform [param pose]. [param pose] represents XYR (R in degrees, XY in pixels)
-	func instantiate(_owner: int, _pose: Vector3i) -> AttackInstance:
+	func instantiate(_owner: int, _pose: Vector3i) -> PatternInstance:
 		assert(_committed, "AttackInstance.instantiate(): commit() first")
 
-		var clone = AttackInstance.new()
+		var clone = PatternInstance.new()
 		clone.blocks = blocks
 		clone.interval_list = interval_list
 		clone.max_particles = max_particles
@@ -157,13 +157,12 @@ class AttackInstance:
 				restored.append(idx)
 		return restored
 
-static var _attack_registry: Dictionary[int, AttackInstance] = {}
+static var _pattern_registry: Dictionary[int, PatternInstance] = {}
 
-## Registers a new attack. [kind] is the ID referred to on the network, and [attack]
-## can either be either AttackAnalytic, or AttackDiscrete (these determine how attacks will propagate)
-static func register_attack(kind: int, attack: AttackInstance) -> void:
-	_attack_registry[kind] = attack
+## Registers a new pattern. [kind] is the ID referred to on the network, and [pattern]
+static func register_pattern(kind: int, pattern: PatternInstance) -> void:
+	_pattern_registry[kind] = pattern
 
-## Creates the attack by [owner] with transform [pose]. [pose] represents XYR (in degrees)
-static func create_attack(kind: int, owner: int, pose: Vector3i) -> AttackInstance:
-	return _attack_registry[kind].instantiate(owner, pose)
+## Creates the pattern by [owner] with transform [pose]. [pose] represents XYR (in degrees)
+static func create_pattern(kind: int, owner: int, pose: Vector3i) -> PatternInstance:
+	return _pattern_registry[kind].instantiate(owner, pose)

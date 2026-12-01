@@ -150,13 +150,16 @@ func _on_description(type: String, sdp: String) -> void:
 	_signal_desc = [ type, sdp ]
 	_signal_since = Time.get_ticks_msec()
 
-# So, some candidate joined...
+# So, some candidate joined... TCP ones basically never help a game, so skip them
+# to keep the code short
 func _on_candidate(media: String, index: int, candidate: String) -> void:
+	if candidate.to_lower().contains(" tcp "): return
 	_signal_candidates.append([ media, index, candidate ])
 
 # The stuff we will tell eachother to use
 func _apply_code(code: String) -> Error:
-	var data = JSON.parse_string(Marshalls.base64_to_utf8(code.strip_edges()))
+	var raw = Marshalls.base64_to_raw(code.strip_edges()).decompress_dynamic(65536, FileAccess.COMPRESSION_DEFLATE)
+	var data = JSON.parse_string(raw.get_string_from_utf8())
 	if typeof(data) != TYPE_DICTIONARY or not data.has("type"):
 		push_error("netcode: that code isn't valid")
 		return ERR_INVALID_DATA
@@ -178,7 +181,10 @@ func _poll_rtc() -> void:
 			# hope it goes through lol
 			_signal_sent = true
 			var payload = { "type": _signal_desc[0], "sdp": _signal_desc[1], "candidates": _signal_candidates }
-			signal_ready.emit(Marshalls.utf8_to_base64(JSON.stringify(payload)))
+
+			# SDP is super repetitive, so deflating roughly halves the code
+			var raw = JSON.stringify(payload).to_utf8_buffer()
+			signal_ready.emit(Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_DEFLATE)))
 
 	if transport == null and _channel != null and _channel.get_ready_state() == WebRTCDataChannel.STATE_OPEN:
 		transport = _channel
@@ -207,6 +213,9 @@ func input(id: int, t: int) -> Vector3i:
 
 # Applies everyone's inputs, which is in the same order on both peers
 func _apply_inputs() -> void:
+	# Nobody moves or attacks during hitstop, their inputs just wait it out
+	if is_frozen(): return
+
 	var t = get_tick() + 1
 	for id in [ mini(local_id, remote_id), maxi(local_id, remote_id) ]:
 		if not _characters.has(id): continue
@@ -272,7 +281,12 @@ func state_hash() -> int:
 	query_bullets(_pos, _rot, _type, _age, 0x2)
 	var a = mini(local_id, remote_id)
 	var b = maxi(local_id, remote_id)
-	return hash([ _pos, _rot, _type, _age, get_character_position(a), get_character_position(b) ])
+	return hash([
+		_pos, _rot, _type, _age,
+		get_character_position(a), get_character_position(b),
+		get_character_state(a), get_character_state(b),
+		get_game_tick(), get_hitstop_left(), get_hitstop_mask() # fun fax: Damn adding hitstop humbled me hella
+	])
 
 func _final_tick() -> int:
 	return mini(get_tick(), remote_confirmed)
@@ -367,7 +381,7 @@ func _check_hashes() -> void:
 			hash_checks += 1
 			if _hashes[t] != _remote_hashes[t]:
 				desyncs += 1
-				push_warning("net: desync at tick %d" % [t])
+				push_warning("desync at tick %d" % [t])
 		_remote_hashes.erase(t)
 
 ## Try cleaning up the rollback buffers per second
