@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://th37rv6a5pyy"]
+
+[ext_resource type="Script" uid="uid://cdvha2d3vtkca" path="res://src/frontend/scripts/server_menu.gd" id="1_jq5iu"]
+
+[node name="ServerMenu" type="Control" unique_id=1853371069]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jq5iu")
+metadata/_custom_type_script = "uid://bjjq3npkyl6mu"
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=352830515]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -60.0
+offset_right = 250.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=109965243]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1970266065]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "Search Servers"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="PanelContainer/VBoxContainer" unique_id=2000135218]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+placeholder_text = "Enter Server Code"
+
+[node name="BackButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=153183284]
+layout_mode = 2
+text = "BACK"
+
+[connection signal="text_changed" from="PanelContainer/VBoxContainer/LineEdit" to="." method="mock_search_text_changed_edition"]
+[connection signal="text_submitted" from="PanelContainer/VBoxContainer/LineEdit" to="." method="mock_search_enter_edition"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]

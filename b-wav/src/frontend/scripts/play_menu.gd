@@ -3,7 +3,7 @@ extends Menu
 @onready var previous_menu: Menu = $"../Main"
 @onready var character_select_menu: Menu = $"../CharacterSelectMenu"
 @onready var quick_play_menu: Menu = $"../QuickPlayMenu"
-
+@onready var server_menu: Menu = $"../ServerMenu"
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass
@@ -24,7 +24,7 @@ func _on_quick_play_pressed() -> void:
 	Signals.menu_transition.emit(quick_play_menu)
 
 func _on_server_pressed() -> void:
-	pass # Replace with function body.
+	Signals.menu_transition.emit(server_menu)
 
 
 func _on_tutorial_pressed() -> void:
