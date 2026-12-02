@@ -6,6 +6,7 @@ extends Control
 @onready var play_menu: Menu = $PlayMenu
 @onready var character_select_menu: Menu = $CharacterSelectMenu
 @onready var quick_play_menu: Menu = $QuickPlayMenu
+@onready var server_menu: Menu = $ServerMenu
 @onready var stats_menu: Menu = $StatsMenu
 
 
@@ -20,6 +21,8 @@ func _ready() -> void:
 	play_menu.visible = false
 	character_select_menu.visible = false
 	quick_play_menu.visible = false
+	server_menu.visible = false
+	stats_menu.visible = false
 	
 	#Attach signals
 	Signals.menu_transition.connect(_next_menu_pressed)

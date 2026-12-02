@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://b638db5ceur4j" path="res://src/frontend/scenes/character_select_menu.tscn" id="7_coe1k"]
 [ext_resource type="PackedScene" uid="uid://clj77gw5bd0ff" path="res://src/frontend/scenes/stats_menu.tscn" id="8_f7c32"]
 [ext_resource type="PackedScene" uid="uid://d15fpvhlcigcl" path="res://src/frontend/scenes/quick_play_menu.tscn" id="8_umhik"]
+[ext_resource type="PackedScene" uid="uid://th37rv6a5pyy" path="res://src/frontend/scenes/server_menu.tscn" id="9_px2nw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0xig"]
 corner_radius_top_left = 5
@@ -435,14 +436,21 @@ visible = false
 layout_mode = 1
 
 [node name="CharacterSelectMenu" parent="." unique_id=900492717 instance=ExtResource("7_coe1k")]
+visible = false
 layout_mode = 1
 
 [node name="QuickPlayMenu" parent="." unique_id=1540701044 instance=ExtResource("8_umhik")]
+visible = false
 layout_mode = 1
 offset_right = 0.0
 offset_bottom = 0.0
 
+[node name="ServerMenu" parent="." unique_id=1853371069 instance=ExtResource("9_px2nw")]
+visible = false
+layout_mode = 1
+
 [node name="StatsMenu" parent="." unique_id=682444827 instance=ExtResource("8_f7c32")]
+visible = false
 layout_mode = 0
 
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Play" to="Main" method="_on_play_pressed"]
