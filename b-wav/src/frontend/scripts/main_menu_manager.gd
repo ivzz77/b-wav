@@ -7,6 +7,7 @@ extends Control
 @onready var character_select_menu: Menu = $CharacterSelectMenu
 @onready var quick_play_menu: Menu = $QuickPlayMenu
 @onready var server_menu: Menu = $ServerMenu
+@onready var battle_menu: Control = $"../BattleMenu"
 @onready var stats_menu: Menu = $StatsMenu
 
 
@@ -15,13 +16,16 @@ var currentMenu:Menu
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	main_menu.visible = true
+	
 	currentMenu = main_menu
+	
 	settings_menu.visible = false
 	credits_menu.visible = false
 	play_menu.visible = false
 	character_select_menu.visible = false
 	quick_play_menu.visible = false
 	server_menu.visible = false
+	battle_menu.visible = false
 	stats_menu.visible = false
 	
 	#Attach signals
@@ -48,6 +52,7 @@ func _prepare_match() -> void:
 
 	
 func _end_of_match() -> void:
+	battle_menu.visible = false
 	$AudioStreamPlayer.play()
 	currentMenu._switched_to()
 
