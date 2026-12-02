@@ -1,5 +1,8 @@
 # Godot 4.2+ specific ignores
 ~*.dll
+b-wav/addons/*
+b-wav/build/*
+b-wav/web-build/*
 
 # Godot 4+ specific ignores
 .godot/
@@ -7,12 +10,11 @@
 
 /android/
 
-
-
 # Godot-specific ignores
 .import/
 export.cfg
 export_credentials.cfg
+*.import
 *.tmp
 
 # Imported translations (automatically generated from CSV files)
