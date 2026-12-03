@@ -9,6 +9,10 @@ static func spawn_aimed(world: World, player: int, pattern: int) -> void:
 	var angle = roundi(rad_to_deg(Vector2(q - p).angle()))
 	world.spawn_attack(pattern, player, Vector3i(p.x, p.y, angle))
 
+static func kat_claw(world: World, player: int, power: int = KatPrimary.UNRATED_POWER) -> void:
+	var level := KatPrimary.resolve_power(power)
+	spawn_aimed(world, player, BulletData.Pattern.KAT_CLAW_1 + level - 1)
+
 static func aimed(pattern: int) -> Callable:
 	return func(world: World, player: int) -> void: spawn_aimed(world, player, pattern)
 
