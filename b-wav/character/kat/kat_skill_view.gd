@@ -14,7 +14,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var t := world.get_game_tick()
 	for id in [0, 1]:
-		var kat := world.get_kat_skills(id)
+		var kat := world.get_skill_state(id) as KatCombatState
 		if kat == null:
 			continue
 		if kat.brushing(t) and kat.path.size() >= 2:

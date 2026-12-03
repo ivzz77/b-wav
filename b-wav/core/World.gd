@@ -267,6 +267,9 @@ func simulate() -> void:
 
 	_frozen_step = is_frozen()
 	_in_step = true
+	if not _frozen_step:
+		for character in _characters.values():
+			character.remember_skills(ingame_tick)
 	before_character_tick.emit()
 
 	# Hitstop! Nothing moves, only the network clock keeps going
@@ -280,6 +283,12 @@ func simulate() -> void:
 			# tick() tells us if you got hit, which freezes everyone
 			if character.tick(ingame_tick, self): hit_mask |= 1 << id
 			character.prune_before(ingame_tick - MAX_ROLLBACK)
+
+		for character: Character in _characters.values():
+			if character.despawned_at == NEVER and character.skill_state != null:
+				var start := character.get_position(ingame_tick)
+				var end := character.get_position(ingame_tick + 1)
+				character.skill_state.advance(ingame_tick + 1, end, end - start, character.base_speed)
 
 		for stray in _bullet_array.query(ingame_tick):
 			stray.advance(ingame_tick, self)
@@ -312,7 +321,7 @@ func simulate() -> void:
 ## will simulate step [code]past_tick+1[/code]. Returns false if that tick cannot
 ## be recovered.
 func rollback(past_tick: int) -> bool:
-	if past_tick > _tick or past_tick < _tick - MAX_ROLLBACK: return false
+	if past_tick < 0 or past_tick > _tick or past_tick < _tick - MAX_ROLLBACK: return false
 
 	# Everything below is in game time, so find what game time was back then
 	var past_game = ingame_tick
@@ -353,6 +362,8 @@ func rollback(past_tick: int) -> bool:
 			# Alright, respawn the player then.
 			character.despawned_at = NEVER
 			character_respawned.emit(id)
+		if past_game < ingame_tick:
+			character.restore_skills(past_game)
 		character.rollback(past_game)
 
 	# ok also just filter timers to make sure they still exist
@@ -376,11 +387,19 @@ func get_character_kind(id: int) -> int:
 	if character == null: return -1
 	return character.kind
 
+func get_skill_state(id: int) -> CharacterSkillState:
+	var character: Character = _characters.get(id)
+	return character.skill_state if character != null and character.despawned_at == NEVER else null
+
 ## Turns an input (x, y, actions) into character [param id]'s velocity
 func get_character_velocity_of(id: int, input: Vector3i) -> Vector2i:
 	var character: Character = _characters.get(id)
 	if character == null: return Vector2i.ZERO
-	return character.velocity_of(input)
+	var velocity := character.velocity_of(input)
+	if character.skill_state != null:
+		var multiplier := character.skill_state.movement_multiplier(ingame_tick, input.z)
+		return Vector2i((Vector2(velocity) * multiplier).round())
+	return velocity
 
 ## Returns character [param id]'s invincibility timer
 func get_character_invincibility(id: int) -> int:

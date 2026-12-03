@@ -220,8 +220,8 @@ func _apply_inputs() -> void:
 	for id in [ mini(local_id, remote_id), maxi(local_id, remote_id) ]:
 		if not _characters.has(id): continue
 		var now = input(id, t)
-		set_character_velocity(id, _characters[id].velocity_of(now))
 		player_actions.emit(id, now.z, input(id, t - 1).z)
+		set_character_velocity(id, get_character_velocity_of(id, now))
 
 ## Keep timers in step and simulate hte tick and send. Checks what the peer's
 ## state hash was and compared it to ours, we do not need to rollback
@@ -281,10 +281,14 @@ func state_hash() -> int:
 	query_bullets(_pos, _rot, _type, _age, 0x2)
 	var a = mini(local_id, remote_id)
 	var b = maxi(local_id, remote_id)
+	var skills_a := get_skill_state(a)
+	var skills_b := get_skill_state(b)
 	return hash([
 		_pos, _rot, _type, _age,
 		get_character_position(a), get_character_position(b),
 		get_character_state(a), get_character_state(b),
+		skills_a.hash_fields() if skills_a != null else [],
+		skills_b.hash_fields() if skills_b != null else [],
 		get_game_tick(), get_hitstop_left(), get_hitstop_mask() # fun fax: Damn adding hitstop humbled me hella
 	])
 

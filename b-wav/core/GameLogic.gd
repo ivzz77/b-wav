@@ -11,9 +11,9 @@ const NONE = Vector3i.ZERO
 
 enum Mode { LOCAL, UDP_HOST, UDP_CLIENT, WEBRTC }
 
-# [ up, left, down, right, focus, attack, special ]
-const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_SPACE, KEY_E ]
-const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P ]
+# [ up, left, down, right, focus, ring, hearts, brush, beam, claw ]
+const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_R, KEY_T, KEY_SHIFT, KEY_E, KEY_Q ]
+const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P, KEY_Y, KEY_H, KEY_N ]
 
 @export var mode: Mode = Mode.LOCAL
 @export var p1_type: AttackDatabase.PlayerType = AttackDatabase.PlayerType.KAT
@@ -31,6 +31,7 @@ const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P ]
 @export var heart_sprite: Sprite2D
 @export var small_sprite: Sprite2D
 @export var wide_sprite: Sprite2D
+@export var claw_sprites: Array[Sprite2D] = []
 @export var player_sprites: Array[Node2D] = []
 
 var world: World
@@ -50,7 +51,7 @@ static func _on_character_collide(_v: int, _b: int) -> void:
 	_shake = 8.0
 
 ## Some utilities
-static func _read_keys(keys: Array) -> Vector3i:
+static func _read_keys(keys: Array, use_mouse: bool = false) -> Vector3i:
 	var direction = Vector2.ZERO
 	if Input.is_physical_key_pressed(keys[0]): direction.y -= 1
 	if Input.is_physical_key_pressed(keys[1]): direction.x -= 1
@@ -62,6 +63,14 @@ static func _read_keys(keys: Array) -> Vector3i:
 	if Input.is_physical_key_pressed(keys[4]): actions |= Character.Action.FOCUSING
 	if Input.is_physical_key_pressed(keys[5]): actions |= PlayerButton.ATTACK
 	if Input.is_physical_key_pressed(keys[6]): actions |= PlayerButton.SPECIAL
+
+	if Input.is_physical_key_pressed(keys[7]): actions |= PlayerButton.BRUSH
+	if Input.is_physical_key_pressed(keys[8]): actions |= PlayerButton.BEAM
+	if Input.is_physical_key_pressed(keys[9]): actions |= PlayerButton.CLAW
+	if use_mouse:
+		if Input.is_action_pressed("first_atk"): actions |= PlayerButton.CLAW
+		if Input.is_action_pressed("second_atk"): actions |= PlayerButton.BEAM
+		if Input.is_action_pressed("mobility_atk"): actions |= PlayerButton.BRUSH
 
 	var q = NetworkWorld.QUANT
 	return Vector3i(roundi(direction.x * q), roundi(direction.y * q), actions)
@@ -78,7 +87,12 @@ func _ready() -> void:
 	bullets.add_object_pool(Kind.HEART, heart_sprite)
 	bullets.add_object_pool(Kind.SMALL, small_sprite)
 	bullets.add_object_pool(Kind.WIDE, wide_sprite)
+	for index in range(claw_sprites.size()):
+		bullets.add_object_pool(Kind.CLAW_1 + index, claw_sprites[index])
 	characters = CharacterRenderer.new(world, player_sprites)
+	var skill_view := KatSkillView.new()
+	skill_view.world = world
+	add_child(skill_view)
 	world.character_collided_bullet.connect(_on_character_collide)
 
 	_hud = Label.new()
@@ -135,23 +149,31 @@ func _register_patterns() -> void:
 	PatternData.register_pattern(Pattern.CIRCLE_CIRCLE, Patterns.prepare_circle_circle(8, 4, 62, 350, 1, 0.1))
 	PatternData.register_pattern(Pattern.ZIGZAG, Patterns.prepare_zigzag(6, 3, 400, 40))
 	PatternData.register_pattern(Pattern.CLAW, Patterns.prepare_claw())
+	for level in range(1, KatPrimary.POWER_LEVELS + 1):
+		PatternData.register_pattern(Pattern.KAT_CLAW_1 + level - 1, KatPrimary.build_pattern(level))
 
 func _register_attacks() -> void:
 	AttackDatabase.register_attack(PlayerType.KAT, 0b01, 24, Attacks.aimed(Pattern.CLAW))
+	AttackDatabase.register_attack(PlayerType.KAT, 0b100, KatPrimary.COOLDOWN_TICKS, Attacks.kat_claw, PlayerButton.CLAW)
 	AttackDatabase.register_attack(PlayerType.KAT, 0b10, 240, Attacks.with_follow_up(Pattern.HEARTS, Pattern.HEARTS, 30), PlayerButton.SPECIAL)
 
 func _apply_local_inputs() -> void:
 	if world.is_frozen(): return
 	for id in [0, 1]:
 		var input = _inputs[id]
-		world.set_character_velocity(id, world.get_character_velocity_of(id, input))
 		_on_player_actions(id, input.z, _previous[id])
+		world.set_character_velocity(id, world.get_character_velocity_of(id, input))
 		_previous[id] = input.z
 
 # runs inside the step for both players, so attacks roll back with everything else
 func _on_player_actions(player: int, actions: int, _previous_actions: int) -> void:
+	var skills := world.get_skill_state(player)
+	var t := world.get_game_tick()
+	if skills != null:
+		actions = skills.process_input(actions, t, world.get_character_position(player), world.get_character_position(1 - player))
+
 	var used = 0
-	for button in [ PlayerButton.ATTACK, PlayerButton.SPECIAL ]:
+	for button in [ PlayerButton.ATTACK, PlayerButton.SPECIAL, PlayerButton.CLAW ]:
 		# sonion i tracked this bug
 		if (actions & button) == 0: continue
 
@@ -160,10 +182,13 @@ func _on_player_actions(player: int, actions: int, _previous_actions: int) -> vo
 		used |= fired
 		
 		# ok lets play the attack anim!!
-		characters.play(player, "attack")
+		if skills != null:
+			skills.last_attack = t
+		else:
+			characters.play(player, "attack")
 
 func _physics_process(_delta: float) -> void:
-	var p1 = _read_keys(KEYS_P1)
+	var p1 := _read_keys(KEYS_P1, true)
 	if net == null:
 		_inputs[0] = p1
 		_inputs[1] = _read_keys(KEYS_P2)

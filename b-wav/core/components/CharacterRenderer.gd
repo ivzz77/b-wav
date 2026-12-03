@@ -135,6 +135,11 @@ func draw(delta: float) -> void:
 		sprite.self_modulate = tint
 
 func _pick_texture(id: int, game_tick: int) -> Texture2D:
+	var skills := world.get_skill_state(id)
+	if skills != null:
+		var frame := _frames(game_tick - skills.last_attack)
+		if frame >= 0 and not animations["attack"].is_finished(frame):
+			return animations["attack"].texture_at(frame)
 	if _playing.has(id):
 		var entry = _playing[id]
 		var anim: AnimationData = animations[entry[0]]

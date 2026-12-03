@@ -7,7 +7,7 @@ class_name AttackDatabase
 ## magical
 
 enum PlayerType { KAT, CRO }
-enum PlayerButton { ATTACK = 2, SPECIAL = 4 }
+enum PlayerButton { ATTACK = 2, SPECIAL = 4, BRUSH = 8, BEAM = 16, CLAW = 32 }
 
 const TIMER_COUNT = 6
 const TICKS_PER_UNIT = 4
@@ -26,6 +26,11 @@ class Attack:
 		callback = _callback
 
 static var _attacks: Dictionary[int, Array] = {}
+
+static func create_skill_state(type: int) -> CharacterSkillState:
+	if type == PlayerType.KAT:
+		return KatCombatState.new()
+	return null
 
 ## Registers an attack for [param type].
 ## [param timers] is the bitmask of timers it needs free and then locks,

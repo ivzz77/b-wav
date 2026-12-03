@@ -14,6 +14,11 @@
 [ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://core/shaders/border.gdshader" id="9_r3wt4"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="12_rc2tn"]
 
+[ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/claw_1.png" id="2_2i0yf"]
+[ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/claw_2.png" id="3_ho5vr"]
+[ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/claw_3.png" id="4_fmiyy"]
+[ext_resource type="Texture2D" uid="uid://dwskbscpehb5n" path="res://assets/icon.svg" id="5_2i0yf"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uvo4r"]
 shader = ExtResource("3_gpc4n")
 shader_parameter/radius = 20.0
@@ -36,12 +41,13 @@ shader_parameter/pad_radius = 50.0
 shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
 
-[node name="Game" type="Node2D" unique_id=1584513348 node_paths=PackedStringArray("circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+[node name="Game" type="Node2D" unique_id=1584513348 node_paths=PackedStringArray("circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "claw_sprites", "player_sprites")]
 script = ExtResource("1_dtvy1")
 circle_sprite = NodePath("Circle")
 heart_sprite = NodePath("Heart")
 small_sprite = NodePath("Small")
 wide_sprite = NodePath("WideBullet")
+claw_sprites = [NodePath("Claw1"), NodePath("Claw2"), NodePath("Claw3"), NodePath("Claw4"), NodePath("Claw5")]
 player_sprites = [NodePath("Kat"), NodePath("Kat2")]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=866401247]
@@ -189,6 +195,34 @@ texture = ExtResource("4_gpc4n")
 
 [node name="WideBullet" type="Sprite2D" parent="." unique_id=228026968]
 texture = ExtResource("5_r3wt4")
+
+[node name="Claw1" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("2_2i0yf")
+offset = Vector2(-28, 0)
+
+[node name="Claw2" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("3_ho5vr")
+offset = Vector2(-42, 0)
+
+[node name="Claw3" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("4_fmiyy")
+offset = Vector2(-56, 0)
+
+[node name="Claw4" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("5_2i0yf")
+offset = Vector2(-56, 0)
+
+[node name="Claw5" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("5_2i0yf")
+offset = Vector2(-56, 0)
 
 [node name="Border" type="ColorRect" parent="." unique_id=478955264]
 material = SubResource("ShaderMaterial_gpc4n")

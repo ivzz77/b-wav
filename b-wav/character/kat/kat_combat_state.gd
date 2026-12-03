@@ -1,5 +1,5 @@
 class_name KatCombatState
-extends Resource
+extends CharacterSkillState
 
 ## Stored properties copy into rollback
 @export_storage var buttons := 0
@@ -16,7 +16,6 @@ extends Resource
 @export_storage var angle := 0.0
 @export_storage var angular_velocity := 0.0
 @export_storage var victims := 0
-@export_storage var last_attack := -1000
 
 const EYE_LIFETIME_TICKS := 15 * World.TPS
 const EYE_SHOTS := 2
@@ -35,6 +34,28 @@ func brushing(t: int) -> bool:
 
 func firing() -> bool:
 	return beam_started >= 0 and beam_stopped < beam_started
+
+func process_input(actions: int, t: int, position: Vector2, target: Vector2) -> int:
+	var claw_was_held := (buttons & PlayerButton.CLAW) != 0
+	if apply_buttons(actions, t, position, target):
+		return actions | PlayerButton.CLAW
+	if claw_was_held:
+		return actions & ~PlayerButton.CLAW
+	return actions
+
+func movement_multiplier(t: int, actions: int) -> float:
+	if brushing(t) and (actions & Character.Action.FOCUSING) == 0:
+		return KatBrushStroke.SPEED_MULTIPLIER
+	return 1.0
+
+func is_invulnerable(t: int) -> bool:
+	return brushing(t)
+
+func try_hit_target(target_id: int, position: Vector2, radius: float, t: int) -> int:
+	return BulletData.Kind.BEAM if hit_by_beam(target_id, position, radius, t) else -1
+
+func try_hit_owner(owner_id: int, position: Vector2, radius: float, t: int) -> int:
+	return try_hit_target(owner_id, position, radius, t)
 
 ## handles button presses when no laser is active
 func apply_buttons(actions: int, t: int, position: Vector2, target: Vector2) -> bool:

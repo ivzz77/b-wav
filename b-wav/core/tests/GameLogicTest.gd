@@ -49,6 +49,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_stop()
 
 func _menu() -> void:
+	_label("P1 / LAN / WebRTC   WASD move   Space focus   Shift brush   Q / LMB claw   E / RMB beam   R ring   T hearts")
+	_label("Local P2   U focus   Y brush   N claw   H beam   O ring   P hearts")
 	_label("GameLogic test")
 	if _button("Local (WASD vs IJKL)"): _start(Mode.LOCAL)
 

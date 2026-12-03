@@ -34,6 +34,9 @@ var _ticks = PackedInt64Array()
 var _state = PackedInt64Array()
 var _velocities: Array[Vector2i] = []
 var _writes: Array[Array] = []
+var skill_state: CharacterSkillState
+var _skill_history: Array[CharacterSkillState] = []
+
 var _head = 0
 var _count = 0
 
@@ -64,6 +67,17 @@ func _init(what: int, pos: Vector2i, t: int):
 	_last_timestep = t
 	_last_state = MAX_HEALTH
 	kind = what
+	skill_state = AttackDatabase.create_skill_state(kind)
+	if skill_state != null:
+		_skill_history.resize(World.MAX_ROLLBACK + 1)
+
+func remember_skills(t: int) -> void:
+	if skill_state != null:
+		_skill_history[t % _skill_history.size()] = skill_state.snapshot()
+
+func restore_skills(t: int) -> void:
+	if skill_state != null:
+		skill_state = _skill_history[t % _skill_history.size()].snapshot()
 
 static var _pos = PackedInt32Array()
 static var _rot = PackedFloat32Array()
@@ -79,7 +93,7 @@ func velocity_of(i: Vector3i) -> Vector2i:
 
 ## Ran on simulation, per tick lol. Returns true if we got hit this tick
 ## (World uses this to start hitstop).
-func tick(t: int, world: PhysicsEngine) -> bool:
+func tick(t: int, world: World) -> bool:
 	# update state of the player
 	var state = _current()
 	if (t % 4) == 0:
@@ -89,18 +103,25 @@ func tick(t: int, world: PhysicsEngine) -> bool:
 	for w in _writes: state = set_byte(state, w[0], w[1])
 	_writes.clear()
 
-	var who = -1
-	if get_byte(state, IFRAME_BYTE) == 0:
+	var hit_kind := -1
+	if get_byte(state, IFRAME_BYTE) == 0 and (skill_state == null or not skill_state.is_invulnerable(t)):
 		# we check for collision
 		var pos = Vector2(world.get_character_position(id))
 		world.query_bullets(_pos, _rot, _type, _age, 1 - id)
 		for i in range(_type.size()):
 			var R: float = PLAYER_RADIUS + BulletData.BULLET_RADIUS.get(_type[i], 8.0)
 			if pos.distance_squared_to(Vector2(_pos[i * 2], _pos[i * 2 + 1])) <= R * R:
-				who = i
+				hit_kind = _type[i]
 				break
 
-	if who != -1:
+		if hit_kind < 0:
+			var opponent := world.get_skill_state(1 - id)
+			if opponent != null:
+				hit_kind = opponent.try_hit_target(id, pos, PLAYER_RADIUS, t)
+		if hit_kind < 0 and skill_state != null:
+			hit_kind = skill_state.try_hit_owner(id, pos, PLAYER_RADIUS, t)
+
+	if hit_kind >= 0:
 		# ok we got hit nooo (or yay)
 		state = set_byte(state, HP_BYTE, maxi(get_byte(state, HP_BYTE) - 1, 0))
 		state = set_byte(state, IFRAME_BYTE, IFRAMES)
@@ -117,8 +138,8 @@ func tick(t: int, world: PhysicsEngine) -> bool:
 	_ticks[s] = t
 	_count += 1
 
-	if who != -1: world.character_collided_bullet.emit(id, _type[who])
-	return who != -1
+	if hit_kind >= 0: world.character_collided_bullet.emit(id, hit_kind)
+	return hit_kind >= 0
 
 ## Gets the current velocity
 func _current_velocity() -> Vector2i: return _velocities[_slot(_count - 1)] if _count > 0 else _last_velocity
