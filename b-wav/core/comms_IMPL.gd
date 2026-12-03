@@ -78,7 +78,7 @@ func _ready() -> void:
 	
 
 	#	spawn the 2 kat characters & push to list
-	const SPAWN_OFFSET : int = 60000
+	const SPAWN_OFFSET : int = 0
 	characters.append( Character.new(Kat.def, Vector2i(-SPAWN_OFFSET, 0) ))
 	characters.append( Character.new(Kat.def, Vector2i(SPAWN_OFFSET, 0) ))
 	

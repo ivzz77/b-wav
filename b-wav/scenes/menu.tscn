@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dfyapwnvm1sc7"]
+
+[ext_resource type="Script" uid="uid://cywsel20q1qk3" path="res://core/tests/GameLogicTest.gd" id="1_vjb58"]
+[ext_resource type="PackedScene" uid="uid://bp50uxvi5k74m" path="res://scenes/multiplayer.tscn" id="2_con2f"]
+
+[node name="Menu" type="Node2D" unique_id=1334319141]
+script = ExtResource("1_vjb58")
+game_scene = ExtResource("2_con2f")
