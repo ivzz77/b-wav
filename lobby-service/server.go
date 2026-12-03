@@ -13,8 +13,9 @@ import (
 )
 
 type peer struct {
-	conn *websocket.Conn
-	id   int
+	conn  *websocket.Conn
+	id    int
+	lobby *lobby
 }
 
 func newPeer(conn *websocket.Conn) *peer {
@@ -25,7 +26,7 @@ func newPeer(conn *websocket.Conn) *peer {
 }
 
 type lobbyServer struct {
-	lobbies map[string]*lobby
+	lobbies lobbyMap
 }
 
 func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
