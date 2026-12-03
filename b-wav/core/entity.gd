@@ -43,6 +43,9 @@ var radius : int = 0
 # assume hitbox circular by default since its so easy....
 # hm....
 
+
+
+
 # TODO test this actually works lmao
 func intersects(other : Entity) -> bool:
 	var dist = intlength(other.pos - pos)	

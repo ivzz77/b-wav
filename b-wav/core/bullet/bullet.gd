@@ -13,6 +13,12 @@ extends Entity
 # tbh like. may as well just access these fields directly
 var active : bool = false
 
+# for rollbacking
+var despawned : bool = false
+var spawn_tick : int = -1
+var despawn_tick : int = -1
+
+
 # hm... not sure if should be entire character reference
 # who the bullet belongs to
 var owner : int
@@ -35,6 +41,11 @@ var power_level : int = -1
 # multimesh
 # doesn't matter to anything except renderer
 var sprite : int
+
+
+
+
+
 
 
 
