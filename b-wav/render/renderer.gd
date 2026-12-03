@@ -80,6 +80,7 @@ func process(delta: float) -> void:
 # take that into consideration +to_screenpos(camera) type thing
 			
 			tx_mmesh(tx).set_instance_transform(_instance_count[tx], pos)
+			_instance_count[tx] += 1
 	
 	# now make only this many visible
 	# oops need to skip 0th null sprite
