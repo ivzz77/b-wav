@@ -13,6 +13,9 @@ extends CharacterSkillState
 @export_storage var beam_origin := Vector2.ZERO
 @export_storage var beam_started := -1
 @export_storage var beam_stopped := -1
+@export_storage var last_beam_impact := -1
+@export_storage var impact_origin := Vector2.ZERO
+@export_storage var impact_angle := 0.0
 @export_storage var angle := 0.0
 @export_storage var angular_velocity := 0.0
 @export_storage var victims := 0
@@ -84,11 +87,16 @@ func apply_buttons(actions: int, t: int, position: Vector2, target: Vector2) -> 
 func stop_beam(t: int) -> void:
 	if firing():
 		beam_stopped = t
+		if victims != 0:
+			# Keep the hit visible
+			last_beam_impact = t
+			impact_origin = beam_origin
+			impact_angle = angle
 		if shots_left == 0:
 			eye_until = t
 
 func advance(t: int, position: Vector2, displacement: Vector2, base_speed: float) -> void:
-	if t >= eye_until:
+	if victims != 0 or t >= eye_until:
 		stop_beam(t)
 	if firing():
 		var motion := Vector2.ZERO
@@ -127,4 +135,5 @@ func hit_by_beam(target_id: int, position: Vector2, radius: float, t: int) -> bo
 
 func hash_fields() -> Array:
 	return [buttons, brush_until, path, bounds, loop_closed, eye_position, eye_until, shots_left,
-		beam_origin, beam_started, beam_stopped, angle, angular_velocity, victims, last_attack]
+		beam_origin, beam_started, beam_stopped, angle, angular_velocity, victims, last_attack,
+		last_beam_impact, impact_origin, impact_angle]

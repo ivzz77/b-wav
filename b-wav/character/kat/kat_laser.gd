@@ -2,6 +2,7 @@ class_name KatLaser
 
 const FADE_IN := 0.7
 const FADE_OUT := 0.1
+const IMPACT_FADE_OUT := 0.3
 const TURN_ACCELERATION := deg_to_rad(390.0)
 const MAX_TURN_SPEED := deg_to_rad(135.0)
 const COAST_TIME := 1.25
