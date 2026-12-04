@@ -1,24 +1,30 @@
 extends Node
 
-# treat this as the entry point
-# modify it as needed to test stuff
-# don't change the starting scene in the project.godot without notice
-# -ivzz77
+const BattleLogic = preload("res://core/GameLogic.gd")
+const BATTLE_SCENE := preload("res://scenes/multiplayer.tscn")
 
+@onready var menu: CanvasLayer = $Menu
+var game: BattleLogic
 
-
-# global variables that inner stuff needs to act on
-
-
-
-# init
 func _ready() -> void:
-	Engine.physics_jitter_fix = 0
-	
-	#	no idea if this is how its supposed to be used
-	#	 TODO test
-	InputMap.action_add_event("kinetic_atk", Const.MOUSE_MOTION)
-	# ensure physics ticks sync with real time
-	
-	#Want to pass over control to the Main Menu Manager (thinking similar to binding and unbinding controls)
-	#Later on will be passed back control by Menu Manager when match starts
+	Signals.local_play_requested.connect(_start_local_match)
+
+func _start_local_match() -> void:
+	if game != null:
+		return
+	menu.hide()
+	menu.process_mode = Node.PROCESS_MODE_DISABLED
+	game = BATTLE_SCENE.instantiate()
+	game.mode = BattleLogic.Mode.LOCAL
+	add_child(game)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if game == null or not event is InputEventKey:
+		return
+	if event.keycode == KEY_ESCAPE and event.pressed and not event.echo:
+		get_viewport().set_input_as_handled()
+		remove_child(game)
+		game.queue_free()
+		game = null
+		menu.process_mode = Node.PROCESS_MODE_INHERIT
+		menu.show()
