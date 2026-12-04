@@ -10,7 +10,8 @@ script = ExtResource("1_lquwl")
 
 [node name="MainMenuManager" parent="." unique_id=875885582 instance=ExtResource("5_lquwl")]
 
-[node name="BattleMenu" parent="." unique_id=166159243 instance=ExtResource("3_1bvp3")]
+[node name="BattleMenu" parent="MainMenuManager" unique_id=166159243 instance=ExtResource("3_1bvp3")]
+layout_mode = 1
 
 [node name="communication layer" type="Node" parent="." unique_id=478394094]
 script = ExtResource("2_7mycd")

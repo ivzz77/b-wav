@@ -7,7 +7,7 @@ extends Control
 @onready var character_select_menu: Menu = $CharacterSelectMenu
 @onready var quick_play_menu: Menu = $QuickPlayMenu
 @onready var server_menu: Menu = $ServerMenu
-@onready var battle_menu: Control = $"../BattleMenu"
+@onready var battle_menu: Control = $"BattleMenu"
 @onready var stats_menu: Menu = $StatsMenu
 
 
@@ -44,6 +44,7 @@ func _next_menu_pressed(next_menu:Menu) -> void:
 func _prepare_match() -> void:
 	currentMenu._switched_from()
 	$AudioStreamPlayer.stop()
+	battle_menu.visible = true
 	
 	#To prepare for next menu being the stats menu (or pause menu?)
 	currentMenu = stats_menu
