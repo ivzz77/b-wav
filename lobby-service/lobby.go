@@ -55,7 +55,7 @@ func (m *lobbyMap) Clear() {
 	m.lobbies.Clear()
 }
 
-func (m *lobbyMap) CompareAndDelete(key, old *lobby) (deleted bool) {
+func (m *lobbyMap) CompareAndDelete(key string, old *lobby) (deleted bool) {
 	return m.lobbies.CompareAndDelete(key, old)
 }
 
@@ -69,12 +69,14 @@ func (m *lobbyMap) Delete(key string) {
 
 func (m *lobbyMap) Load(key string) (l *lobby, ok bool) {
 	v, ok := m.lobbies.Load(key)
-	return v.(*lobby), ok
+	l, _ = v.(*lobby) // v is nil if the key was absent
+	return l, ok
 }
 
 func (m *lobbyMap) LoadAndDelete(key string) (l *lobby, loaded bool) {
 	v, ok := m.lobbies.LoadAndDelete(key)
-	return v.(*lobby), ok
+	l, _ = v.(*lobby) // v is nil if the key was absent
+	return l, ok
 }
 
 func (m *lobbyMap) LoadOrStore(key string, l *lobby) (actual *lobby, loaded bool) {
@@ -94,5 +96,6 @@ func (m *lobbyMap) Store(key string, l *lobby) {
 
 func (m *lobbyMap) Swap(key string, l *lobby) (old *lobby, loaded bool) {
 	v, loaded := m.lobbies.Swap(key, l)
-	return v.(*lobby), loaded
+	old, _ = v.(*lobby) // v is nil if the key was absent
+	return old, loaded
 }
