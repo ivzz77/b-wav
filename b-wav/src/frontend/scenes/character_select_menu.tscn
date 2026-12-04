@@ -29,9 +29,9 @@ columns = 2
 layout_mode = 2
 text = "KAT"
 
-[node name="Character2" type="Button" parent="VBoxContainer/CharacterArea/Characters" unique_id=145916365]
+[node name="Cro" type="Button" parent="VBoxContainer/CharacterArea/Characters" unique_id=145916365]
 layout_mode = 2
-text = "CHARACTER2"
+text = "CRO"
 
 [node name="NavigationButtonsArea" type="PanelContainer" parent="VBoxContainer" unique_id=1041546959]
 layout_mode = 2
@@ -61,6 +61,5 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 text = "SELECT"
 
-[connection signal="pressed" from="VBoxContainer/CharacterArea/Characters/Kat" to="." method="_on_kat_pressed"]
 [connection signal="pressed" from="VBoxContainer/NavigationButtonsArea/NavigationButtonsArea/MarginContainer/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/NavigationButtonsArea/NavigationButtonsArea/MarginContainer2/SelectButton" to="." method="_on_select_button_pressed"]

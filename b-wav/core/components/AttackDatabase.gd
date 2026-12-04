@@ -7,7 +7,10 @@ class_name AttackDatabase
 ## magical
 
 enum PlayerType { KAT, CRO }
-enum PlayerButton { ATTACK = 2, SPECIAL = 4, BRUSH = 8, BEAM = 16, CLAW = 32 }
+enum PlayerButton {
+	ATTACK = 2, SPECIAL = 4, BRUSH = 8, SECONDARY = 16, PRIMARY = 32,
+	BEAM = SECONDARY, CLAW = PRIMARY,
+}
 
 const TIMER_COUNT = 6
 const TICKS_PER_UNIT = 4
@@ -30,6 +33,8 @@ static var _attacks: Dictionary[int, Array] = {}
 static func create_skill_state(type: int) -> CharacterSkillState:
 	if type == PlayerType.KAT:
 		return KatCombatState.new()
+	if type == PlayerType.CRO:
+		return CroCombatState.new()
 	return null
 
 ## Registers an attack for [param type].

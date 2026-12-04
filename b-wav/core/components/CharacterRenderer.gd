@@ -128,6 +128,8 @@ func draw(delta: float) -> void:
 
 		var tint = Color.WHITE
 		if id != world.local_id: tint = remote_tint
+		if world.get_character_kind(id) == AttackDatabase.PlayerType.CRO:
+			tint *= Color(1.0, 0.52, 0.88)
 
 		# i-frames blink once we're moving again
 		var iframes = world.get_character_invincibility(id)

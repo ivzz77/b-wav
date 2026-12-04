@@ -7,4 +7,4 @@ signal menu_transition(next_menu:Menu)
 signal match_start
 signal match_end
 signal quick_play_search
-signal local_play_requested
+signal local_play_requested(p1_type: AttackDatabase.PlayerType, p2_type: AttackDatabase.PlayerType)

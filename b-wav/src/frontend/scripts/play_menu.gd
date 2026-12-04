@@ -15,7 +15,7 @@ func _process(delta: float) -> void:
 
 
 func _on_local_play_pressed() -> void:
-	Signals.local_play_requested.emit()
+	Signals.menu_transition.emit(character_select_menu)
 
 func _on_quick_play_pressed() -> void:
 	Signals.quick_play_search.emit()

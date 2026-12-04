@@ -1,44 +1,35 @@
 extends Menu
 
-@onready var play_menu: Control = $"../PlayMenu"
+@onready var play_menu: Menu = $"../PlayMenu"
+@onready var characters: GridContainer = $VBoxContainer/CharacterArea/Characters
 @onready var select_button: Button = $VBoxContainer/NavigationButtonsArea/NavigationButtonsArea/MarginContainer2/SelectButton
-#Going to want to change select button text once both plays select a character, to START
 
-var num_players:int = 2
-var characters_selected:int = 0
-var player_selected_character:bool = false
-var kat_selected:bool = false
+var confirmed: Array[AttackDatabase.PlayerType] = []
+var candidate: AttackDatabase.PlayerType
 
-# Called when the node enters the scene tree for the first time.
+
 func _ready() -> void:
-	select_button.text = "SELECT"
+	characters.get_node("Kat").pressed.connect(_choose_character.bind(AttackDatabase.PlayerType.KAT))
+	characters.get_node("Cro").pressed.connect(_choose_character.bind(AttackDatabase.PlayerType.CRO))
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	#Select Button Disabled
-	if player_selected_character == true:
-		select_button.disabled = false
-	else:
-		select_button.disabled = true
-	
-	#Select Button Text
-	if characters_selected == 2:
-		select_button.text = "START"
-	else:
-		select_button.text = "SELECT"
+func _switched_to() -> void:
+	super()
+	confirmed.clear()
+	_update_prompt()
 
 
-func _on_kat_pressed() -> void:
-	#Also check which player pressed Kat button
-	if kat_selected:
-		kat_selected = false
-		player_selected_character = false
-		#Make button change image or increase saturation, add border color based on player
-	else:
-		kat_selected = true
-		player_selected_character = true
-		#Make button change image or decrease saturation, remove border color based on player
+func _update_prompt() -> void:
+	var ready_to_start := confirmed.size() == 2
+	characters.visible = not ready_to_start
+	select_button.disabled = not ready_to_start
+	select_button.text = "START" if ready_to_start else "CHOOSE FOR P%d" % (confirmed.size() + 1)
+
+
+func _choose_character(type: AttackDatabase.PlayerType) -> void:
+	candidate = type
+	select_button.text = "CONFIRM %s FOR P%d" % [AttackDatabase.PlayerType.find_key(type), confirmed.size() + 1]
+	select_button.disabled = false
 
 
 func _on_back_button_pressed() -> void:
@@ -46,11 +37,9 @@ func _on_back_button_pressed() -> void:
 
 
 func _on_select_button_pressed() -> void:
-	#Should only work when abled, so don't have to double check if player made a selection
-	if characters_selected < num_players:
-		#Set corresponding character to player
-		characters_selected += 1	
-	elif characters_selected == num_players:
-		Signals.match_start.emit()
-	
-	
+	if confirmed.size() == 2:
+		Signals.menu_transition.emit(play_menu)
+		Signals.local_play_requested.emit(confirmed[0], confirmed[1])
+	elif not select_button.disabled:
+		confirmed.append(candidate)
+		_update_prompt()

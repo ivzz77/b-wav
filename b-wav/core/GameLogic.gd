@@ -11,7 +11,7 @@ const NONE = Vector3i.ZERO
 
 enum Mode { LOCAL, UDP_HOST, UDP_CLIENT, WEBRTC }
 
-# [ up, left, down, right, focus, ring, hearts, brush, beam, claw ]
+# [ up, left, down, right, focus, ring, hearts, brush, secondary, primary ]
 const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE, KEY_R, KEY_T, KEY_SHIFT, KEY_E, KEY_Q ]
 const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P, KEY_Y, KEY_H, KEY_N ]
 
@@ -65,11 +65,11 @@ static func _read_keys(keys: Array, use_mouse: bool = false) -> Vector3i:
 	if Input.is_physical_key_pressed(keys[6]): actions |= PlayerButton.SPECIAL
 
 	if Input.is_physical_key_pressed(keys[7]): actions |= PlayerButton.BRUSH
-	if Input.is_physical_key_pressed(keys[8]): actions |= PlayerButton.BEAM
-	if Input.is_physical_key_pressed(keys[9]): actions |= PlayerButton.CLAW
+	if Input.is_physical_key_pressed(keys[8]): actions |= PlayerButton.SECONDARY
+	if Input.is_physical_key_pressed(keys[9]): actions |= PlayerButton.PRIMARY
 	if use_mouse:
-		if Input.is_action_pressed("first_atk"): actions |= PlayerButton.CLAW
-		if Input.is_action_pressed("second_atk"): actions |= PlayerButton.BEAM
+		if Input.is_action_pressed("first_atk"): actions |= PlayerButton.PRIMARY
+		if Input.is_action_pressed("second_atk"): actions |= PlayerButton.SECONDARY
 		if Input.is_action_pressed("mobility_atk"): actions |= PlayerButton.BRUSH
 
 	var q = NetworkWorld.QUANT
@@ -151,11 +151,15 @@ func _register_patterns() -> void:
 	PatternData.register_pattern(Pattern.CLAW, Patterns.prepare_claw())
 	for level in range(1, KatPrimary.POWER_LEVELS + 1):
 		PatternData.register_pattern(Pattern.KAT_CLAW_1 + level - 1, KatPrimary.build_pattern(level))
+	PatternData.register_pattern(Pattern.CRO_LEFT_WING, CroWing.build_pattern(CroWing.WingSide.LEFT))
+	PatternData.register_pattern(Pattern.CRO_RIGHT_WING, CroWing.build_pattern(CroWing.WingSide.RIGHT))
 
 func _register_attacks() -> void:
 	AttackDatabase.register_attack(PlayerType.KAT, 0b01, 24, Attacks.aimed(Pattern.CLAW))
 	AttackDatabase.register_attack(PlayerType.KAT, 0b100, KatPrimary.COOLDOWN_TICKS, Attacks.kat_claw, PlayerButton.CLAW)
 	AttackDatabase.register_attack(PlayerType.KAT, 0b10, 240, Attacks.with_follow_up(Pattern.HEARTS, Pattern.HEARTS, 30), PlayerButton.SPECIAL)
+	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, Attacks.aimed(Pattern.CRO_LEFT_WING), PlayerButton.PRIMARY)
+	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, Attacks.aimed(Pattern.CRO_RIGHT_WING), PlayerButton.SECONDARY)
 
 func _apply_local_inputs() -> void:
 	if world.is_frozen(): return
@@ -173,7 +177,7 @@ func _on_player_actions(player: int, actions: int, _previous_actions: int) -> vo
 		actions = skills.process_input(actions, t, world.get_character_position(player), world.get_character_position(1 - player))
 
 	var used = 0
-	for button in [ PlayerButton.ATTACK, PlayerButton.SPECIAL, PlayerButton.CLAW ]:
+	for button in [ PlayerButton.ATTACK, PlayerButton.SPECIAL, PlayerButton.PRIMARY, PlayerButton.SECONDARY ]:
 		# sonion i tracked this bug
 		if (actions & button) == 0: continue
 
