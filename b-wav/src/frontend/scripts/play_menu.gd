@@ -15,9 +15,7 @@ func _process(delta: float) -> void:
 
 
 func _on_local_play_pressed() -> void:
-	#Signals.menu_transition.emit(character_select_menu)
-	#EDIT BACK IN ONCE HAVE TWO OR MORE CHARACTERS
-	Signals.match_start.emit()
+	Signals.local_play_requested.emit()
 
 func _on_quick_play_pressed() -> void:
 	Signals.quick_play_search.emit()

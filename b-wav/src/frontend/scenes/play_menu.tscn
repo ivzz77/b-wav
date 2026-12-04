@@ -33,54 +33,59 @@ horizontal_alignment = 1
 [node name="PlayArea" type="PanelContainer" parent="VBoxContainer" unique_id=1816697003]
 layout_mode = 2
 
-[node name="GridContainer" type="GridContainer" parent="VBoxContainer/PlayArea" unique_id=1403372364]
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/PlayArea" unique_id=1290431937]
 layout_mode = 2
-columns = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PlayArea/GridContainer" unique_id=772541010]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/PlayArea/VBoxContainer" unique_id=772541010]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 5
+theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 5
 
-[node name="LocalPlay" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer" unique_id=1203786209]
+[node name="LocalPlay" type="Button" parent="VBoxContainer/PlayArea/VBoxContainer/MarginContainer" unique_id=1203786209]
 layout_mode = 2
 text = "Local Play"
 
-[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/PlayArea/GridContainer" unique_id=71570724]
-layout_mode = 2
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 5
-
-[node name="QuickPlay" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer2" unique_id=838304519]
-layout_mode = 2
-text = "Quick Play"
-
-[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/PlayArea/GridContainer" unique_id=1042091794]
+[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/PlayArea/VBoxContainer" unique_id=71570724]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
 
-[node name="Tutorial" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer3" unique_id=469335802]
+[node name="QuickPlay" type="Button" parent="VBoxContainer/PlayArea/VBoxContainer/MarginContainer2" unique_id=838304519]
 layout_mode = 2
-text = "Tutorial"
+text = "Quick Play"
 
-[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/PlayArea/GridContainer" unique_id=370798115]
+[node name="MarginContainer4" type="MarginContainer" parent="VBoxContainer/PlayArea/VBoxContainer" unique_id=370798115]
 layout_mode = 2
-theme_override_constants/margin_left = 5
+theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="Server" type="Button" parent="VBoxContainer/PlayArea/GridContainer/MarginContainer4" unique_id=1405563376]
+[node name="Server" type="Button" parent="VBoxContainer/PlayArea/VBoxContainer/MarginContainer4" unique_id=1405563376]
 layout_mode = 2
 text = "Server
 "
+
+[node name="Tutorial Area" type="PanelContainer" parent="VBoxContainer" unique_id=462606414]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Tutorial Area" unique_id=289605357]
+layout_mode = 2
+
+[node name="MarginContainer3" type="MarginContainer" parent="VBoxContainer/Tutorial Area/VBoxContainer" unique_id=1795984106]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Tutorial" type="Button" parent="VBoxContainer/Tutorial Area/VBoxContainer/MarginContainer3" unique_id=1273804194]
+layout_mode = 2
+text = "Tutorial"
 
 [node name="BackButtonArea" type="PanelContainer" parent="VBoxContainer" unique_id=1291820414]
 layout_mode = 2
@@ -96,8 +101,8 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 text = "BACK"
 
-[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer/LocalPlay" to="." method="_on_local_play_pressed"]
-[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer2/QuickPlay" to="." method="_on_quick_play_pressed"]
-[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer3/Tutorial" to="." method="_on_tutorial_pressed"]
-[connection signal="pressed" from="VBoxContainer/PlayArea/GridContainer/MarginContainer4/Server" to="." method="_on_server_pressed"]
+[connection signal="pressed" from="VBoxContainer/PlayArea/VBoxContainer/MarginContainer/LocalPlay" to="." method="_on_local_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/PlayArea/VBoxContainer/MarginContainer2/QuickPlay" to="." method="_on_quick_play_pressed"]
+[connection signal="pressed" from="VBoxContainer/PlayArea/VBoxContainer/MarginContainer4/Server" to="." method="_on_server_pressed"]
+[connection signal="pressed" from="VBoxContainer/Tutorial Area/VBoxContainer/MarginContainer3/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="VBoxContainer/BackButtonArea/BackButtonMargin/BackButton" to="." method="_on_back_button_pressed"]
