@@ -158,8 +158,8 @@ func _register_attacks() -> void:
 	AttackDatabase.register_attack(PlayerType.KAT, 0b01, 24, Attacks.aimed(Pattern.CLAW))
 	AttackDatabase.register_attack(PlayerType.KAT, 0b100, KatPrimary.COOLDOWN_TICKS, Attacks.kat_claw, PlayerButton.CLAW)
 	AttackDatabase.register_attack(PlayerType.KAT, 0b10, 240, Attacks.with_follow_up(Pattern.HEARTS, Pattern.HEARTS, 30), PlayerButton.SPECIAL)
-	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, Attacks.aimed(Pattern.CRO_LEFT_WING), PlayerButton.PRIMARY)
-	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, Attacks.aimed(Pattern.CRO_RIGHT_WING), PlayerButton.SECONDARY)
+	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, CroWing.fire.bind(Pattern.CRO_LEFT_WING), PlayerButton.PRIMARY)
+	AttackDatabase.register_attack(PlayerType.CRO, CroWing.TIMER_MASK, CroWing.COOLDOWN_TICKS, CroWing.fire.bind(Pattern.CRO_RIGHT_WING), PlayerButton.SECONDARY)
 
 func _apply_local_inputs() -> void:
 	if world.is_frozen(): return
