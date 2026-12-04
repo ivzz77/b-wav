@@ -2,14 +2,13 @@ package lobbyservice
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
 
+	"github.com/ivzz77/b-wav/lobby-service/protocol"
+
 	"github.com/coder/websocket"
-	"github.com/coder/websocket/wsjson"
 )
 
 type peer struct {
@@ -38,63 +37,35 @@ func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer conn.CloseNow() // force close if we fail to do so later
 
 	// see https://go.dev/blog/context
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	// ctx, cancel := context.WithCancel(context.Background())
+	// defer cancel()
 
-	peer := newPeer(conn)
+	// TODO: add a peerState struct to hold the state of the peer
+	// follow the state design pattern
+	// three states: unauthenticated, noLobby, inLobby
+	// each state has a process func which handles the messages for that state,
+	// and rejects messages that are not valid for that state
+	// a rejection ends the connection
 
-	// TODO: make msg data (first return) an interface type and call a method on it to handle the message,
-	// which will be implemented by each message type
-	_, err = peer.readMsg(ctx)
-	if err != nil {
-		log.Printf("Failed to read message: %v", err)
-		return
-	}
+	// peer := newPeer(conn)
 
 	conn.Close(websocket.StatusNormalClosure, "")
 }
 
-func (peer *peer) readMsg(ctx context.Context) (any, error) {
-	var val *incomingMessage
-	err := wsjson.Read(ctx, peer.conn, &val)
+func (peer *peer) readMsg(ctx context.Context) (protocol.ClientMessage, error) {
+	msgType, data, error := peer.conn.Read(ctx)
+	if error != nil {
+		return nil, fmt.Errorf("failed to read message: %w", error)
+	}
+	// json messages only
+	if msgType != websocket.MessageText {
+		return nil, fmt.Errorf("unexpected message type: %v", msgType)
+	}
+
+	msg, err := protocol.Decode(data)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to decode message: %w", err)
 	}
 
-	if val == nil || val.Type == nil {
-		return nil, errors.New("received message with a missing type")
-	}
-
-	var data any
-	switch *val.Type {
-	case CREATE:
-		data = &createData{}
-	case JOIN:
-		data = &joinData{}
-	case CONNECT_SUCCESS:
-		data = &connectSuccessData{}
-	case CONNECT_FAILURE:
-		data = &connectFailureData{}
-	case PEER_CONNECT, PEER_DISCONNECT:
-		data = &peerData{}
-	case OFFER:
-		data = &offerData{}
-	case ANSWER:
-		data = &answerData{}
-	case CANDIDATE:
-		data = &candidateData{}
-	case SEAL:
-		data = &sealData{}
-	default:
-		return nil, fmt.Errorf("received message with unknown type: %v", *val.Type)
-	}
-
-	return decodeMessageData(val.Data, data)
-}
-
-func decodeMessageData(raw json.RawMessage, target any) (any, error) {
-	if err := json.Unmarshal(raw, target); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal %T: %w", target, err)
-	}
-	return target, nil
+	return msg, nil
 }
