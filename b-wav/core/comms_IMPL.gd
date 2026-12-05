@@ -2,7 +2,7 @@ class_name C
 #extends CommunicationLayer
 extends Node
 
- 
+
 
 
 # the specific implementation of comms layer by beam
@@ -82,8 +82,9 @@ func _ready() -> void:
 	characters.append( Character.new(Kat.def, Vector2i(-SPAWN_OFFSET, 0) ))
 	characters.append( Character.new(Kat.def, Vector2i(SPAWN_OFFSET, 0) ))
 	
-	print(characters[0].base)
-	print(characters[1])
+	logic.comms_init()
+	#print(characters[0].base)
+	#print(characters[1])
 	
 	
 	# add the representative character sprites as nodes to renderer
