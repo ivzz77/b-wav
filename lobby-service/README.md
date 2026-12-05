@@ -155,6 +155,9 @@ may be left empty to have the server auto-generate one.
 ### AUTH_CHALLENGE (1)
 Sent by the server in response to `AUTH_REQUEST`, containing a random `nonce` for the client to sign. The nonce should be decoded first
 before being signed.
+
+The decoded nonce is 32 random bytes followed by the server's origin: all lowercase, with scheme, without port or path
+(e.g. `wss://example.com`). The client must check that the origin matches the server it's trying to connect to, then sign the entire decoded nonce.
 ```json
 {
     "type": 1,
