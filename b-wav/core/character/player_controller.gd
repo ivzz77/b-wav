@@ -15,5 +15,5 @@ func _init(i : InputLayer):
 func process():
 	il.refresh()
 	
+	#c.velocity.set2()
 	
-	c.velocity = il.int_velocity(c.base.speed)
