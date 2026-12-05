@@ -4,17 +4,16 @@ extends InputLayer
 # should really be a singleton tbh
 
 func refresh():
-	var prop = intprop.new(0)
 	
 	#	there might be some esoteric reason we need these separated instead
 	#	of just horizontal & vertical 
-	inputs["left"] = prop.float_set( Input.get_action_strength("left") )
-	inputs["right"] = prop.float_set( Input.get_action_strength("right") )
-	inputs["up"] = prop.float_set( Input.get_action_strength("up") )
-	inputs["down"] = prop.float_set( Input.get_action_strength("down") )
+	inputs["left"].float_set( Input.get_action_strength("left") )
+	inputs["right"].float_set( Input.get_action_strength("right") )
+	inputs["up"].float_set( Input.get_action_strength("up") )
+	inputs["down"].float_set( Input.get_action_strength("down") )
 	
-	inputs["x"] = prop.float_set( Input.get_axis("left", "right") )
-	inputs["y"] = prop.float_set( Input.get_axis("up", "down") )
+	inputs["x"].float_set( Input.get_axis("left", "right") )
+	inputs["y"].float_set( Input.get_axis("up", "down") )
 	#	wtf up is positive
 	
 	inputs["focus"] = Input.get_action_strength("focus") as int
