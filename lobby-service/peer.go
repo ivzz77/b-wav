@@ -41,6 +41,10 @@ func newPeer(conn *websocket.Conn, server *lobbyServer) *peer {
 	}
 }
 
+func (peer *peer) Name() string {
+	return peer.name
+}
+
 func (peer *peer) Read(ctx context.Context) (protocol.ClientMessage, error) {
 	msgType, data, err := peer.conn.Read(ctx)
 	if err != nil {
@@ -102,6 +106,9 @@ type peerUnauthenticated struct {
 }
 
 type peerNoLobby struct {
+}
+
+type peerInLobby struct {
 }
 
 func (s *peerUnauthenticated) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
@@ -174,14 +181,64 @@ func (s *peerUnauthenticated) handleAuthResponse(ctx context.Context, p *peer, m
 	return nil
 }
 
-func (s *peerNoLobby) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
-	return nil
-}
-
 // generateName returns a default username which is always the same for a given
 // public key. Different keys may share a name.
 func generateName(publicKey ed25519.PublicKey) string {
 	hash := sha256.Sum256(publicKey)
 	num := binary.BigEndian.Uint64(hash[:8])%MAX_GENERATED_NAME_NUMBER + 1
 	return fmt.Sprintf("player-%03d", num)
+}
+
+func (s *peerNoLobby) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
+	switch m := msg.(type) {
+	case protocol.Create:
+		return s.handleCreate(ctx, p, m)
+	case protocol.Join:
+		return s.handleJoin(ctx, p, m)
+	case protocol.Leave:
+		// do nothing to make this idempotent
+		// there should really be feedback to the client somehow but that's currently
+		// not in the spec and not a priority to add right now
+		return nil
+	default:
+		return fmt.Errorf("unexpected %v while not in a lobby", msg.Type())
+	}
+}
+
+func (s *peerNoLobby) handleCreate(ctx context.Context, p *peer, msg protocol.Create) error {
+	// create an object for a new lobby before checking if one of the same name already exists. this is because
+	// checking then creating will cause a race condition
+	lobby, lobErr := newLobby(*msg.Name, msg.Password)
+	if lobErr != nil {
+		failureResponse := protocol.ConnectFailure{Name: *msg.Name, Reason: lobErr.message, Code: lobErr.code}
+		return errors.Join(fmt.Errorf("failed to create lobby: %v", lobErr), p.Send(ctx, failureResponse))
+	}
+
+	if _, loaded := p.server.lobbies.LoadOrStore(lobby.Name(), lobby); loaded {
+		failureResponse := protocol.ConnectFailure{Name: lobby.Name(), Reason: "lobby already exists", Code: protocol.LobbyExists}
+		return errors.Join(fmt.Errorf("lobby already exists: %s", lobby.Name()), p.Send(ctx, failureResponse))
+	}
+
+	// join handles messages
+	err := lobby.JoinNoPassword(ctx, p)
+	if err != nil {
+		// this should never happen
+		// if it somehow does, the lobby is created but nobody is in it
+		return fmt.Errorf("failed to join newly created lobby!: %v", err)
+	}
+
+	p.state = &peerInLobby{}
+	return nil
+}
+
+func (s *peerNoLobby) handleJoin(ctx context.Context, p *peer, msg protocol.Join) error {
+	// TODO: handle rate limiting, prevent brute force password guessing
+	// TODO: implement
+
+	return nil
+}
+
+func (s *peerInLobby) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
+	// TODO
+	return nil
 }
