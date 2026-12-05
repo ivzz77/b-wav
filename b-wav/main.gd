@@ -10,6 +10,10 @@ extends Node
 # global variables that inner stuff needs to act on
 
 
+# TODO
+# update viewport sizes based on resolution?...
+
+
 
 # init
 func _ready() -> void:
@@ -22,3 +26,6 @@ func _ready() -> void:
 	
 	#Want to pass over control to the Main Menu Manager (thinking similar to binding and unbinding controls)
 	#Later on will be passed back control by Menu Manager when match starts
+	
+	
+	#Signals.match_start.emit()

@@ -5,19 +5,42 @@
 [ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://src/frontend/scenes/battle_menu.tscn" id="3_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://src/frontend/scenes/main_menu_mockup.tscn" id="5_lquwl"]
 
-[node name="Game" type="Node" unique_id=2068392402]
+[node name="Game" type="Node" unique_id=793838029]
 script = ExtResource("1_lquwl")
-
-[node name="MainMenuManager" parent="." unique_id=875885582 instance=ExtResource("5_lquwl")]
-
-[node name="BattleMenu" parent="MainMenuManager" unique_id=166159243 instance=ExtResource("3_1bvp3")]
-layout_mode = 1
 
 [node name="communication layer" type="Node" parent="." unique_id=478394094]
 script = ExtResource("2_7mycd")
 
-[node name="Origin" type="Node2D" parent="communication layer" unique_id=1671046478]
+[node name="game board" type="SubViewportContainer" parent="communication layer" unique_id=818909043]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="game viewport" type="SubViewport" parent="communication layer/game board" unique_id=1505804617]
+disable_3d = true
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="Origin" type="Node2D" parent="communication layer/game board/game viewport" unique_id=1671046478]
 unique_name_in_owner = true
 
-[node name="PlayerCamera" type="Camera2D" parent="communication layer" unique_id=815889059]
+[node name="PlayerCamera" type="Camera2D" parent="communication layer/game board/game viewport" unique_id=815889059]
+unique_name_in_owner = true
 enabled = false
+
+[node name="ui" type="SubViewportContainer" parent="." unique_id=1325181361]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ui viewport" type="SubViewport" parent="ui" unique_id=1353751431]
+disable_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="MainMenuManager" parent="ui/ui viewport" unique_id=875885582 instance=ExtResource("5_lquwl")]
+
+[node name="BattleMenu" parent="ui/ui viewport/MainMenuManager" unique_id=166159243 instance=ExtResource("3_1bvp3")]
+z_index = -10
+layout_mode = 1
