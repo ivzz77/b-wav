@@ -1,15 +1,81 @@
 # bullets over soundwaves
 pvp danmaku game inspired by maiden &amp; spell with music based elements
 
-## bullet system
-* currently, bullet positions and velocities are composed through a piecewise function
-    * this piecewise function P(t) gives a 4 component vector, storing (pos x, pos y, vel x, vel y)
-    * each bullet is defined as a 4 tuple, where each bullet is defined as (kind, start, end, piecewise)
-    * this makes it hopefully really easy to rollback
-* rendering side queries the active bullet command pools and renders the bullet from the object pools
-* also, it's all based off of the client timer, so no delta time exists here
+## Summary
+Bullets over Soundwaves is a PVP danmaku game inspired by [Maiden &amp; Spell](https://www.minodevgames.com/home) with music based elements and fast paced gameplay.
+Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
-## vfx
-* this branch is just holding vfx related stuff.
-* will use for like visual effects handling and possibly scripts to export from blender -> godot regarding the background stuff
-* also, for testing particle systems, ui, and the sort :d
+## Project Resources
+* [Web Demo](https://example.com)
+* [Trailer](https://example.com)
+* [Press Kit](https://example.com)
+* [Proposal](https://docs.google.com/document/d/1QlwWF9vEB5iqUAO7bLyL4LsDn5sUs6P6E8zsMSWogK8/edit?tab=t.0#heading=h.i3tv2mxf7h7z)
+
+## Gameplay Explanation
+* In b/wav, the game should be played by predicting your opponents attacks and strategically positioning yourself in order to survive. Unlike other fighting games, positioning and readability are fought for! Learning how to efficiently dodge attacks, open yourself up for more attacks, the song, and how to read your surroundings is greatly encouraged in order to play effectively.
+* Controls: WASD, Space: basic attack, E: first special, F: second special
+
+## External Code, Ideas, and Structure
+### External code
+* [Muhammad Ahmad's raymarcher](https://www.shadertoy.com/view/3f2Sz3) on shadertoy. Licensed with Unlicense. [Code](https://github.com/ivzz77/b-wav/blob/main/b-wav/assets/shaders/fractal.gdshader)
+* [AGX tonemapper](https://www.shadertoy.com/view/cd3XWr) on shadertoy. No license provided. [Code](https://github.com/ivzz77/b-wav/blob/main/b-wav/assets/shaders/fractal.gdshader)
+* [Marching Ants](https://godotshaders.com/shader/animated-selection-rectangle-marching-ants/). Licensed with CC0. [Code](https://github.com/ivzz77/b-wav/blob/main/b-wav/assets/shaders/border.gdshader)
+
+### External ideas
+* [GGPO](https://www.ggpo.net/) networking as the foundational idea for networking. No code was directly used from this project.
+* [NodeTunnel](https://github.com/curtjs/nodetunnel/tree/main/addons/nodetunnel) as a way to understand Godot's networking architecture.
+
+## External structure
+* //TODO: something?
+
+# Team Member Contributions
+## Brentt (magicoal-nerb)
+### Main Role (Movement and Interaction systems, later extended to Networking)
+* Creation of the character movement, bullet, and networking engine in the game. My main challenge throughout this project was creating rollback netcode that was
+"invisible" to other programmers. This caused many revisions of these systems to happen within the game, as seen in [rollback](https://github.com/ivzz77/b-wav/tree/rollback), [vfx](https://github.com/ivzz77/b-wav/tree/vfx), and [main](https://github.com/ivzz77/b-wav/tree/main).
+
+* Despite already knowing netcode in the past, these three revisions of the same systems, made me learned alot regarding P2P (peer-to-peer) networking and game architecture under this system. One of the major contending points was early in the game's development, regarding the interval and discrete tick-based system. The interval system had significant merits; being really accurate down to the microsecond, and the game being broken down into a series of events, decoupling the overall game state (which I think is still a novel technique that requires more exploration in gamedev.) However, the main issues regarding the interval system was the non-deterministic collision resolution (collisions needed to do a root-finder in order to work continuously,) which caused us to reconsider the design of these intricate systems (because, I didn't want to then R&D time that would have been otherwise spent on making a game.)
+
+* My second iteration of these systems was my first attempt ever at GGPO styled netcode, which requires two invariants; the world must be rollbackable, the world must be deterministic. It was originally designed around Beam's abstract class interface of the Backend and Communication layers of the game, since he originally was going to do the networking stack of the game. However, as development continued, I pushed my role to also include networking. Now implementing the main [physics_engine](https://github.com/ivzz77/b-wav/blob/rollback/b-wav/core/backend/physics_engine.gd) of the game, I realized that this model was still not flexible enough to make rollback feel "invisible," and the rollback branch still felt like overcomplicating the problem. As such, I rewrote the engine a third time!!
+
+* The final iteration of these systems were a compromise between Elly's design of the character logic system, the registry patterns (exhibited in both of Elly and my branches of the project), where we decided to decouple the way bullets and attacks were represented in the game. Rather than keeping them separate (we did this originally because we can then optimize steppable bullet trajectories on rollback(Elly), and attacks use the really fast rollback optimizations(mine)), we compromised on a Spawner (which combines both designs into one class that can be extended.) Another key insight with this new design comes with making properties being able to be rollbacked rather than as a special case (I originally had a specialized solver for player positions, bullets, and timers, which significantly added more bloat in the game.) As such, this resulted in the creation of [Rollbackable](https://github.com/ivzz77/b-wav/blob/main/b-wav/core/utility/Rollbackable.gd), which significantly simplified the networking process through a ring buffer (although, not as efficient than past implementations due to dynamically getting members of a class.)
+
+* For the movement and interaction systems; all iterations have a velocity snapping movement. This is designed on purpose because we emphasize precision and responsiveness on the game, as including some inertia based movement made the game feel much more unfair to play in.
+
+### Sub-Role (Technical Artist)
+* Created the player sprites, bullet art, the hit VFX, and shader effects in the game, helping contribute to the juice that the final game has.
+
+* Unlike the architecture rewrites I had for my main role, the sprites we created were kept throughout the game's development.
+
+* For the shader effects specifically, I wanted to challenge myself and learn Raymarching (as it was one of the many techniques I have not yet encounted in my Graphics Programming journey.) Specifically, I modeled the [Menger Sponge](https://en.wikipedia.org/wiki/Menger_sponge) fractal and derived the SDF (signed distance function) of it for use in my raymarcher.
+    * I went through this journey of making a Raymarcher because of one of our inspiration tracks for the game's background music [XNOR XNOR XNOR](https://www.youtube.com/watch?v=3qnrewFcnQs), which throughout my listen, made me think about fractals, akin to how they were presented in [Aleph-0](https://www.youtube.com/watch?v=6WsM9ExX7Bg) song.
+    * I am also planning to hopefully incorporate this technique to explore raytraced global illumination solutions for my own personal game engine, which uses my own Vulkan wrapper [ggpu](https://github.com/magicoal-nerb/ggpu), which supports raytracing acceleration structures and modern Vulkan 1.4, which is beyond the scope of this class (or any of the Graphics Courses at Davis.)
+
+### Contributions outside of roles
+* Created [NetworkWorld](https://github.com/ivzz77/b-wav/blob/main/b-wav/core/NetworkWorld.gd), which extended outside of my originally assigned roles (in M&IS).
+
+### Joint contributions
+* Helped construct and polish up the user interfaces that Nathalia and Jimmy made, adding flair and more polish to the final UI. :)
+* Throughout the game's development, I always joint contributed with Elly, and Colin in order to follow their specifications and design for the game. Both were insanely influential on how the final game's architecture is designed, and allowed us to create a game that we are comfortable programming in and going over the ludricrous task of making a networked game. The architecutre here was a joint effort by Elly and Colin specifically, so I thank them alot for that aswell.
+
+
+### Claim 1 [Versioning/Team], Mastery
+* This should hopefully be obvious by now, but our github uses multiple branches in order to stage potential changes for main. I employ my own commit syntax (I used rollback: ..., or vfx: ...) in order to delegate my changes that I provided into the repository. This was better than the alternative, of not marking my commits with this syntax, because I would then confuse myself with other people's commit histories, which meant that it took longer to regression test. This happened in the vfx branch, where I had the same commit syntax, where I almost accidentally deleted all of my uncommitted work! (this was a wakeup call for me to make my commit messages identifiable for me.)
+* As such, I now use my own commit syntax that I hope to employ outside of this project aswell, I believe I learned my lesson regarding commit logs. Moreover, for team development, I made sure that my own set of changes occured on their own respective branch (rollback, vfx), and I communicated with the rest of my team regarding what I changed and I always provided videos and demonstrations of what I did, as a way to show what changed, and to document the progression of the project over time.
+
+### Claim 2 [Evaluation and Iteration], Mastery
+* So imagine this for creating a game that feels good but also has to be networked; Everything from your opponent is in the past. Everything must be able to be resimulated exactly. Everything that depends on the game state must depend on something that can be easily rolled back, reversed, or stepped. This problem space made an otherwise easy kind of genre to implement insanely difficult to work under networking, especially since it MUST be fair amongst both players, and that there is no real tolerance for error under this setup. This was especially harder given our goal of doing peer-to-peer GGPO styled netcode, which would automatically client disconnect if a desync occurs!
+    * Throw away the intuition you had for networking a multiplayer FPS game, or some game with server authority. In those types of games, there is tolerance of error (it's okay if the player positions are not exact or some physics objects don't replicate properly.) None of those apply in this case, because bullet replication is very critical for the main gameplay loop, and player positions must be exact in order for aimed shots to work properly. Now, you have to also make the players' world states match up with eachother rather than the server attempting to agree with you, which is a completely different ask (this is very important because otherwise, the game will desync and GGPO styled netcode games either just disconnect you with a desync error, or just have a completely different match on both screens)
+    * We canned the traditional model because we have a very low error tolerance for a game as precise as this, hence, we tried experimenting with a really precise model (the event system, which I will show briefly, and then the tick system, which is the design we ultimately settled on.)
+* As overviewed from my main role, I had to iterate through this game's vital movement, physics, and networking systems three times in order to finally land on the current implementation in main. The first iteration, the VFX branch, uses a probably novel event based system of handling networking. This worked at the microsecond level and was insanely precise (like, geometry dash click between frames styled precision.) However, this posed the first challenge against our GGPO model, physics responses are not deterministic, because we were doing continuous collision rather than discrete intervals to manually check.
+* Since the physics response was not able to be expressed deterministically (although, I would love to revisit this some time and devise and algorithm that does and maybe publish this technique,) I was not willing to go through R&D to figure out this event system. The second iteration, the rollback branch, uses a more traditional tick based approach towards game updates. This works at 60TPS, and works like a traditional GGPO styled networking system. The main issue, was that it did not match the mental model of Elly or Colin had about the game, and it did not feel very friendly to build upon, especially since this was my first time doing this sort of rollback netcode.
+* Thus, the implementation in main was created, where I made a friendlier rollbacking system that worked similarly to my previous design on rollback, but was cleaner and easier to interface with. As a joint effort with Elly and Beam's implementation, I then constructed Rollbackable; a class that objects can extend for rolling back members of a class (leveraging Godot's DSL features), which was significantly more intuitive than implementing a basically abstract ring buffer system to slightly compress data and resimulation time.
+
+
+### Claim 3 [Debugging and Testing], Mastery
+* With a game that has rollback netcode, we have a new category of errors (coming from undeterministic state, desynchronization, packet loss), which makes it very very important to properly test the networking portion of the game in order to smoothly function.
+* Throughout the development process, I created numerous test suites on rollback, vfx, and main, in order to properly test the networking system ingame. Otherwise, it would have been really hard to properly debug the issues I originally had such as kick desync, bullet position misalignment, packet loss due to programmer error, and such. Furthermore, I expanded my test suite to include proper networking parameters, like jitter, packet loss, and latency, which all attempt to mimick a live game over the wire so I did not push breaking changes that would destroy online play. This helped significantly because this helped smooth out my process porting local play into UDP + WebRTC, and it helped significantly make me quickly push out my code because of this clean test driven development system I created for myself. In doing so, I helped speed up my debugging process (for example, desync crashes I can send multiple hashes simultaneously to debug what was desynced,) and helped me better pinpoint otherwise almost untraceable bugs (as figuring out if your state was undeterministic or your code can cause floating point desync is not a very fun experience.)
+
+### Claim 4 [Interaction Loops], Mastery
+* With a very fast paced game, it is very important to give a solid foundation to the base interaction loops in the game. One attack that does not have grace period hitboxes can make the game feel unfair and can cause players to take cheap shortcuts rather than playing the game as intended (eyeing you, bullet spawn that immediately results in a hit.)
+* The bullet system that we implemented highlights the interaction loop design significantly; the bullet spawn transition serves as a telegraphed attack for the player. This is actually quite common in bullet hells, where the position bullets spawn themselves are the telegraph, and it is up to the player to then quickly assess how they should proceed with the attack. As such, seeing the bullet spawn causes the player to react (respecting the roughly ~200ms of reaction time), and prompts them to then find negative space (in the case of high bullet density) or global movement (in the case of macrododging aimed shots,) reacting to game state. I think provide satisfying visual feedback by letting the rest of the bullets simulate, making it much more gratifying for the player to have dodged a tricky bullet pattern, (or not, if they get hit.) If a player does get hit, I respect the ~200ms reaction time and employ hitstop, to confirm the hit on both sides, and to provide the attacked player some time to find a way out of the bullet spawn. Not only is this hitstop incredibly satisfying to land (the camera shake compliments this even more,) but it is a valuable mini break for the players, and makes it much more satisfying to win, complimenting the game design just through clean interaction loop design. The alternative, which would be like lacking camera shake, lacking the hitstop or spawn-in delay, would make the game feel more incomplete (as seen in the testing branches) and makes combat feel more unfair (as getting hit by something barely visible isn't quite fun either.)
