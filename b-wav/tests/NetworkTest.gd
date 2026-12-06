@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not _running: return
-	if net == null:
+	if _mode == Mode.LOCAL:
 		var p1: Array = input_source.call(KEYS_P1)
 		var p2: Array = input_source.call(KEYS_P2)
 		World.set_input(0, _quantize(p1[0], p1[1]))
@@ -92,8 +92,8 @@ func _physics_process(_delta: float) -> void:
 		World.simulate()
 	else:
 		var local: Array = input_source.call(KEYS_P1)
-		net.set_local_input(local[0], local[1])
-		net.update()
+		NetworkWorld.set_local_input(local[0], local[1])
+		NetworkWorld.update()
 	
 	if has_node("Border"):
 		$Border.material.set_shader_parameter("position_a", World.characters[0].get_position())
@@ -116,7 +116,7 @@ func _menu() -> void:
 	_label("Online:")
 	if _button("Host online (WebRTC)"):
 		_start(Mode.WEBRTC)
-		if net.host() == OK:
+		if NetworkWorld.host() == OK:
 			_screen = Screen.HOSTING
 			_status = "Gathering your code..."
 		else:
@@ -137,9 +137,9 @@ func _hosting() -> void:
 		_their_code = _field(_their_code, "their code", true)
 		if _button("Paste"): _their_code = DisplayServer.clipboard_get()
 		if _button("Connect") and _their_code.strip_edges() != "":
-			_status = "connecting..." if net.accept(_their_code) == OK else "that code didn't work"
+			_status = "connecting..." if NetworkWorld.accept(_their_code) == OK else "that code didn't work"
 	if _button("Back"): _stop()
-	if net != null and net.started: _screen = Screen.PLAYING
+	if net != null and NetworkWorld.started: _screen = Screen.PLAYING
 
 func _joining() -> void:
 	_label(_status)
@@ -147,21 +147,21 @@ func _joining() -> void:
 		_their_code = _field(_their_code, "the host's code", true)
 		if _button("Paste"): _their_code = DisplayServer.clipboard_get()
 		if _button("Join") and _their_code.strip_edges() != "":
-			_status = "gathering your code..." if net.join(_their_code) == OK else "that code didn't work"
+			_status = "gathering your code..." if NetworkWorld.join(_their_code) == OK else "that code didn't work"
 	else:
 		_code_box(_my_code)
 	if _button("Back"): _stop()
-	if net != null and net.started: _screen = Screen.PLAYING
+	if net != null and NetworkWorld.started: _screen = Screen.PLAYING
 
 func _playing() -> void:
 	var health = "health %d / %d" % [ World.characters[0].get_health(), World.characters[1].get_health() ]
 	_label("tick %d (game %d)   %s   Esc: back to the menu" % [ World.tick, World.game_tick, health ])
 	if net == null: return
-	if not net.started:
-		_label("waiting for the other player (port %d -> %s:%d)" % [ udp_base_port + net.local_id, _address, udp_base_port + net.remote_id ])
+	if not NetworkWorld.started:
+		_label("waiting for the other player (port %d -> %s:%d)" % [ udp_base_port + NetworkWorld.local_id, _address, udp_base_port + NetworkWorld.remote_id ])
 		return
 	_label("you are player %d   rollbacks %d (%d ticks)   stalls %d   predicting %d   hash checks %d   desyncs %d" % [
-		net.local_id, net.rollbacks, net.resimulated_ticks, net.stalls, World.tick - net.remote_confirmed, net.hash_checks, net.desyncs ])
+		NetworkWorld.local_id, NetworkWorld.rollbacks, NetworkWorld.resimulated_ticks, NetworkWorld.stalls, World.tick - NetworkWorld.remote_confirmed, NetworkWorld.hash_checks, NetworkWorld.desyncs ])
 
 func _code_box(code: String) -> void:
 	_field(code, "", true, false)
@@ -181,26 +181,26 @@ func _start(mode: Mode) -> void:
 	_running = true
 
 	if mode != Mode.LOCAL:
+		NetworkWorld.setup()
 		NetworkWorld.input_delay = input_delay
 		NetworkWorld.signal_ready.listen(_on_signal_ready)
-		NetworkWorld.corrected.listen(renderer.on_corrected)
 
 	if mode == Mode.UDP_HOST or mode == Mode.UDP_CLIENT:
 		var id = 0 if mode == Mode.UDP_HOST else 1
-		net.set_player(id)
+		NetworkWorld.set_player(id)
 		_udp = PacketPeerUDP.new()
 		var err = _udp.bind(udp_base_port + id)
 		if err != OK: push_error("NetworkTest: could not bind port %d (%s)" % [ udp_base_port + id, error_string(err) ])
 		_udp.set_dest_address(_address, udp_base_port + 1 - id)
-		net.use_transport(_udp)
+		NetworkWorld.use_transport(_udp)
 
 	if mode != Mode.WEBRTC: _screen = Screen.PLAYING
 
 func _stop() -> void:
 	_running = false
-	net = null
 	if _udp != null: _udp.close()
 	_udp = null
+	NetworkWorld.reset()
 	World.reset()
 	_my_code = ""
 	_their_code = ""

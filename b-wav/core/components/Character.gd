@@ -20,7 +20,7 @@ const HIT_RADIUS = 6
 const BODY_RADIUS = 10
 
 # yo who are we
-var speed = 800.0 / World.TPS
+var speed = 700.0 / World.TPS
 var focus_multiplier = 0.333
 var attack_multiplier = 0.5
 var player = 0

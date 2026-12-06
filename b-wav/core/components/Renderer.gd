@@ -12,7 +12,7 @@ var camera: Camera2D
 
 static var camera_shake = 0.0
 
-static func _on_hit(mask: int) -> void:
+static func _on_hit(who: int) -> void:
 	# ok ill just
 	camera_shake = 8.0
 

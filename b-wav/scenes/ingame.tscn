@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://vkyodxguewks" path="res://assets/shaders/rotate.gd" id="6_7c6ls"]
 [ext_resource type="Texture2D" uid="uid://c6y2hy511hxul" path="res://assets/sprites/highlight.png" id="6_em82l"]
 [ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://assets/shaders/border.gdshader" id="7_gw74v"]
+[ext_resource type="Texture2D" uid="uid://e872qunhycbq" path="res://assets/sprites/attacked.png" id="8_7c6ls"]
 [ext_resource type="Texture2D" uid="uid://i6esvftb8mjj" path="res://assets/sprites/bullet.png" id="8_infyg"]
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="9_xcqtk"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
@@ -94,6 +95,20 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_em82l")
 
+[node name="HitVfx" type="TextureRect" parent="Kat1" unique_id=1919602617]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_7c6ls")
+
 [node name="Kat2" type="Sprite2D" parent="." unique_id=1604771631]
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
@@ -145,6 +160,20 @@ offset_bottom = -160.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("6_em82l")
+
+[node name="HitVfx" type="TextureRect" parent="Kat2" unique_id=860174614]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_7c6ls")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1843081622]
 zoom = Vector2(0.6, 0.6)
