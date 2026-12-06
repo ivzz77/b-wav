@@ -295,6 +295,27 @@ func (m Candidate) validate() error {
 	)
 }
 
+// RelayMessage is a message the server forwards from one client to another (Offer, Answer, Candidate). It is both a
+// ClientMessage and a ServerMessage, and is only valid once Decode has checked its required fields.
+type RelayMessage interface {
+	ClientMessage
+	ServerMessage
+	// Destination returns the id of the peer the client addressed the message to.
+	Destination() int
+	// WithSource returns a copy of the message with its id replaced by the sending peer's id, ready to send to the
+	// destination. The original message is not modified.
+	WithSource(id int) RelayMessage
+}
+
+func (m Offer) Destination() int     { return *m.ID }
+func (m Answer) Destination() int    { return *m.ID }
+func (m Candidate) Destination() int { return *m.ID }
+
+// value receivers, so m is already a copy
+func (m Offer) WithSource(id int) RelayMessage     { m.ID = &id; return m }
+func (m Answer) WithSource(id int) RelayMessage    { m.ID = &id; return m }
+func (m Candidate) WithSource(id int) RelayMessage { m.ID = &id; return m }
+
 // required returns an error wrapping ErrMissingField if p is nil.
 func required[T any](p *T, name string) error {
 	if p == nil {
