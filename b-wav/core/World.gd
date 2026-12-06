@@ -43,12 +43,17 @@ static var tick = 0
 static var game_tick = 0
 static var hit_mask = 0
 
+# Also stuff between clients
+static var local_id = 0
+static var peer_id = 1
+
 static var _in_step = false
 static var _freeze_until = -NEVER
 static var _inputs = [ NONE, NONE ]
 
 # for rollback history
 static var _history = []
+static var input_source: Callable
 
 ## Utility for checking if in hitstop
 static func is_frozen() -> bool: return tick < _freeze_until
@@ -95,7 +100,7 @@ static func step() -> void:
 	
 	# so set the player's inputs
 	for character in characters:
-		var input = _inputs[character.player]
+		var input = input_source.call(character.player, tick + 1) if input_source.is_valid() else _inputs[character.player]
 		character.apply_input(input)
 	
 	# and then check if entities sapwned (also we use shallow cpy to keep refs)
