@@ -3,10 +3,6 @@ extends Node2D
 # basically the port of what i had originally for
 # multiplayer test but just less silly lol
 #
-# Kat vs Kat, either on one keyboard (LOCAL), over LAN (UDP), or online
-# (WebRTC, copy/paste codes). Esc goes back to the menu.
-#   player 1 (and you, online)   WASD move   Shift focus   Space attack   E special
-#   player 2 (local only)        IJKL move   U focus       O attack       P special
 # magical
 
 ## How we're playing
@@ -27,9 +23,6 @@ const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P ]
 @export var small_sprite: Sprite2D
 @export var wide_sprite: Sprite2D
 @export var player_sprites: Array[Sprite2D] = []
-
-var net: NetworkWorld
-var renderer: Renderer
 
 var input_source: Callable
 
@@ -57,12 +50,12 @@ func _ready() -> void:
 	_panel.custom_minimum_size = Vector2(560, 0)
 	layer.add_child(_panel)
 
-	renderer = Renderer.new(self, $Camera2D)
 	CharacterRenderer.init(player_sprites)
-	renderer.add_bullet_pool(Spawner.Kind.CIRCLE, circle_sprite)
-	renderer.add_bullet_pool(Spawner.Kind.HEART, heart_sprite)
-	renderer.add_bullet_pool(Spawner.Kind.SMALL, small_sprite)
-	renderer.add_bullet_pool(Spawner.Kind.WIDE, wide_sprite)
+	BulletRenderer.init(self, $Camera2D)
+	BulletRenderer.add_bullet_pool(Spawner.Kind.CIRCLE, circle_sprite)
+	BulletRenderer.add_bullet_pool(Spawner.Kind.HEART, heart_sprite)
+	BulletRenderer.add_bullet_pool(Spawner.Kind.SMALL, small_sprite)
+	BulletRenderer.add_bullet_pool(Spawner.Kind.WIDE, wide_sprite)
 
 	if not input_source.is_valid(): input_source = _read_keys
 
@@ -80,7 +73,8 @@ func _process(delta: float) -> void:
 	# anything we didn't draw this frame goes away
 	for i in range(_cursor, _widgets.size()): _widgets[i].visible = false
 
-	renderer.draw(delta)
+	BulletRenderer.draw(delta)
+	CharacterRenderer.draw(delta)
 
 func _physics_process(_delta: float) -> void:
 	if not _running: return
@@ -139,7 +133,7 @@ func _hosting() -> void:
 		if _button("Connect") and _their_code.strip_edges() != "":
 			_status = "connecting..." if NetworkWorld.accept(_their_code) == OK else "that code didn't work"
 	if _button("Back"): _stop()
-	if net != null and NetworkWorld.started: _screen = Screen.PLAYING
+	if _running and NetworkWorld.started: _screen = Screen.PLAYING
 
 func _joining() -> void:
 	_label(_status)
@@ -151,12 +145,20 @@ func _joining() -> void:
 	else:
 		_code_box(_my_code)
 	if _button("Back"): _stop()
-	if net != null and NetworkWorld.started: _screen = Screen.PLAYING
+	if _running and NetworkWorld.started: _screen = Screen.PLAYING
 
 func _playing() -> void:
-	var health = "health %d / %d" % [ World.characters[0].get_health(), World.characters[1].get_health() ]
-	_label("tick %d (game %d)   %s   Esc: back to the menu" % [ World.tick, World.game_tick, health ])
-	if net == null: return
+	var p1 = World.characters[0]
+	var p2 = World.characters[1]
+	_label("tick %d (game %d)   Esc: back to the menu" % [ World.tick, World.game_tick ])
+	_label("P1  health %d  stocks %d      P2  health %d  stocks %d" % [ p1.get_health(), p1.stocks, p2.get_health(), p2.stocks ])
+
+	var round = Round.current()
+	if round.is_over(): _label("PLAYER %d WINS" % [ round.winner + 1 ])
+	elif round.countdown_left() > 0: _label("ROUND %d   %d" % [ round.number, ceili(round.countdown_left() / float(World.TPS)) ])
+	else: _label("ROUND %d   FIGHT" % [ round.number ])
+
+	if _mode == Mode.LOCAL: return
 	if not NetworkWorld.started:
 		_label("waiting for the other player (port %d -> %s:%d)" % [ udp_base_port + NetworkWorld.local_id, _address, udp_base_port + NetworkWorld.remote_id ])
 		return
@@ -174,6 +176,7 @@ func _start(mode: Mode) -> void:
 	World.reset()
 	World.add_character(Kat.new(), 0, Vector2(-862.0, 0))
 	World.add_character(Kat.new(), 1, Vector2(862.0, 0))
+	World.spawn(Round.new())
 
 	_my_code = ""
 	_their_code = ""

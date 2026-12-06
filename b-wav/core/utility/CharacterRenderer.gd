@@ -59,7 +59,7 @@ static var _playing: Dictionary[int, Array] = {}
 static func init(_sprites: Array) -> void:
 	animations["attack"] = AnimationData.new([ "kat_claw_1.png", "kat_claw_2.png", "kat_claw_3.png", "kat.png" ], [ 0, 3, 7, 13 ], 15)
 	animations["idle"] = AnimationData.new([ "kat.png" ], [ 0 ], 8, true)
-	animations["hurt"] = AnimationData.new([ "kat_damaged.png" ], [ 0 ], Character.IFRAMES / 2)
+	animations["hurt"] = AnimationData.new([ "kat_damaged.png" ], [ 0 ], Character.IFRAMES)
 	sprites = _sprites
 	_offsets.resize(_sprites.size())
 	
@@ -106,7 +106,8 @@ static func draw(delta: float) -> void:
 		# for thy player interpolator
 		_offsets[id] *= decay
 		
-		var current_pos = World.characters[id].get_position()
+		var character = World.characters[id]
+		var current_pos = character.get_position()
 		var their_pos = World.characters[1 - id].get_position()
 		sprite.global_position = Vector2(current_pos) + _offsets[id]
 		sprite.flip_h = current_pos.x > their_pos.x

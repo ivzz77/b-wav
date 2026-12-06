@@ -28,6 +28,9 @@ func tick(_t: int) -> void: pass
 ## Are we alive?
 func is_alive() -> bool: return despawned_at == World.NEVER
 
+## Called when destroyed
+func destroyed() -> void: pass
+
 ## Remember our state for game tick [param t]
 func remember(t: int) -> void:
 	if _history.is_empty(): _history.resize(World.HISTORY)

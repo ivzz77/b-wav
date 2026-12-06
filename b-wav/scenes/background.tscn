@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://c1n08pe72ptiy"]
 
 [ext_resource type="Shader" uid="uid://burh6jycn4cvc" path="res://assets/shaders/fractal.gdshader" id="1_y0upk"]
-[ext_resource type="Script" uid="uid://b15ksvtm154y2" path="res://assets/shaders/background_resize.gd" id="2_jougr"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_73vwm"]
 shader = ExtResource("1_y0upk")
@@ -22,16 +21,23 @@ shader_parameter/camera_back = 2.4
 layer = -10
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=90208708]
-offset_right = 1280.0
-offset_bottom = 720.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 2
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1581245113]
 handle_input_locally = false
-size = Vector2i(1280, 720)
+size = Vector2i(640, 360)
 render_target_update_mode = 4
 
 [node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport" unique_id=1882785101]
 material = SubResource("ShaderMaterial_73vwm")
-offset_right = 1280.0
-offset_bottom = 720.0
-script = ExtResource("2_jougr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

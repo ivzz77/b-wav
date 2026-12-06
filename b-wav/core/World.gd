@@ -20,7 +20,7 @@ const MAX_ROLLBACK = 64
 const HISTORY = MAX_ROLLBACK + 1
 const NEVER = 0x7fffffff
 const TPS = 60
-const HITSTOP_TICKS = 30
+const HITSTOP_TICKS = 45
 
 ## Since we're doing fixed point, we'll let positions and velocities be 1/256s of a pixel
 const FP_SHIFT = 8
@@ -61,6 +61,9 @@ static var input_source: Callable
 static func is_frozen() -> bool: return tick < _freeze_until
 static func get_hitstop_left() -> int: return maxi(_freeze_until - tick, 0)
 static func ticks_since_hitstop() -> int: return tick - _freeze_until
+
+## Freezes the entire game for [param x] ticks.
+static func freeze_for(x: int) -> void: _freeze_until = tick + x + 1
 
 ## Adds [param character] as [param player] at [param position]
 static func add_character(character: Character, player: int, position: Vector2) -> void:
@@ -119,7 +122,7 @@ static func step() -> void:
 	# freeze for the next hitstop if someone got hit
 	if hits != 0:
 		player_hit.fire([ hits ])
-		_freeze_until = tick + 1 + HITSTOP_TICKS
+		freeze_for(HITSTOP_TICKS)
 		hit_mask = hits
 
 	for entity in entities:
@@ -144,6 +147,10 @@ static func rollback(past_tick: int) -> bool:
 		_freeze_until = saved[1]
 		hit_mask = saved[2]
 	tick = past_tick
+	
+	# do destruction if we're beyond 
+	for entity in entities:
+		if entity.despawned_at > past_tick: entity.destroyed()
 
 	# kay, just now get the entities who spawned in during this time
 	entities.assign(entities.filter(func(entity): return entity.spawned_at <= game_tick))
@@ -162,6 +169,8 @@ static func state_hash() -> int:
 
 ## Clears out the entire world
 static func reset() -> void:
+	for entity in entities:
+		entity.destroyed()
 	post_tick.clear()
 	characters.clear()
 	entities.clear()

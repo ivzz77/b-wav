@@ -15,7 +15,7 @@ extends Rollbackable
 enum Kind { CIRCLE, HEART, SMALL, WIDE }
 
 ## Collision radius per kind, in pixels
-const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 10, Kind.SMALL: 5, Kind.WIDE: 8 }
+const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 15, Kind.SMALL: 10, Kind.WIDE: 10 }
 
 ## Grace period before they can actually hit you
 const SPAWN_GRACE = 12

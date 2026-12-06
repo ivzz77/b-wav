@@ -11,6 +11,7 @@ extends Rollbackable
 
 enum Action { FOCUSING = 1, ATTACK = 2, SPECIAL = 4 }
 
+const MAX_STOCKS = 3
 const MAX_HEALTH = 3
 const IFRAMES = 30
 const HP_BYTE = 0
@@ -24,6 +25,7 @@ var speed = 700.0 / World.TPS
 var focus_multiplier = 0.333
 var attack_multiplier = 0.5
 var player = 0
+var stocks = 3
 
 # everything below rolls back
 var x = 0
@@ -36,7 +38,7 @@ var previous_actions = 0
 var last_attack = -World.NEVER
 
 func _init() -> void:
-	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack" ]
+	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack", "stocks" ]
 
 ## Bitwise variant of state[n]
 static func get_byte(state: int, n: int) -> int:
@@ -73,7 +75,7 @@ func tick(t: int) -> void:
 	x = clampi(x + vx, -edge.x, edge.x)
 	y = clampi(y + vy, -edge.y, edge.y)
 
-	if (actions & ~Action.FOCUSING) != 0: act(t)
+	if ((actions & ~Action.FOCUSING) != 0 && Round.is_fighting()): act(t)
 
 ## Called by World after everything moved. Takes one hit from someone else's
 ## bullets (which gets freed) and returns true if we got hit.
@@ -90,6 +92,12 @@ func check_hits(t: int) -> bool:
 		bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES)
 		return true
 	return false
+
+## Go back to full health but you lose a stock
+func respawn() -> void:
+	stocks -= 1
+	bytes = MAX_HEALTH
+	bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES * 2)
 
 ## Gets the player's current health
 func get_health() -> int: return get_byte(bytes, HP_BYTE)

@@ -1,14 +1,14 @@
-class_name Renderer
+class_name BulletRenderer
 
-## Does the bullets andd the characters
+## Does the bullets
 ## magical :3
 
 ## How many ticks the hit vfx takes to fade once hitstop ends
 const GLOW = -1
 
-var parent: Node2D
-var pools: Dictionary[int, RenderObjectPool] = {}
-var camera: Camera2D
+static var parent: Node2D
+static var pools: Dictionary[int, RenderObjectPool] = {}
+static var camera: Camera2D
 
 static var camera_shake = 0.0
 
@@ -16,7 +16,7 @@ static func _on_hit(who: int) -> void:
 	# ok ill just
 	camera_shake = 8.0
 
-func _init(_parent: Node2D, _camera: Camera2D) -> void:
+static func init(_parent: Node2D, _camera: Camera2D) -> void:
 	camera = _camera
 	parent = _parent
 	World.player_hit.listen(_on_hit)
@@ -28,12 +28,12 @@ func _init(_parent: Node2D, _camera: Camera2D) -> void:
 	add_bullet_pool(GLOW, glow)
 
 ## Draws bullets of [param kind] (a [enum Spawner.Kind]) with [param sprite]
-func add_bullet_pool(kind: int, sprite: Sprite2D, reserve: int = 256) -> void:
+static func add_bullet_pool(kind: int, sprite: Sprite2D, reserve: int = 256) -> void:
 	pools[kind] = RenderObjectPool.new(sprite, parent)
 	pools[kind].reserve(reserve)
 
 ## Call every frame
-func draw(delta: float) -> void:
+static func draw(delta: float) -> void:
 	var t = World.game_tick
 	var glow_pool: RenderObjectPool = pools.get(GLOW, null)
 	for entity in World.entities:
@@ -54,9 +54,6 @@ func draw(delta: float) -> void:
 	# Finalize the object pools
 	for pool in pools.values():
 		pool.commit()
-	
-	# Also character renderer lol
-	CharacterRenderer.draw(delta)
 	
 	camera_shake *= exp(-8 * delta)
 	camera.global_position = camera_shake * Vector2(randf() - 0.5, randf() - 0.5) * 20
