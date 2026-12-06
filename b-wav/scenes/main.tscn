@@ -1,11 +1,9 @@
 [gd_scene format=3 uid="uid://c8wssbfw0yq8r"]
 
-[ext_resource type="Script" uid="uid://banuurpw6j6j4" path="res://main.gd" id="1_lquwl"]
 [ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="3_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://core/frontend/scenes/main_menu_mockup.tscn" id="5_lquwl"]
 
 [node name="Game" type="Node" unique_id=793838029]
-script = ExtResource("1_lquwl")
 
 [node name="ui" type="SubViewportContainer" parent="." unique_id=1325181361]
 offset_right = 40.0

@@ -1,5 +1,4 @@
 class_name NetworkWorld
-extends RefCounted
 
 ## Two-peer rollback netcode ontop of [World] (which is static, so this drives it:
 ## it feeds [member World.input_source] and calls simulate / rollback for you)
@@ -26,87 +25,125 @@ extends RefCounted
 ## magical
 
 ## Give this code to the other player (host: offer, joiner: answer)
-signal signal_ready(code: String)
+static var signal_ready = Event.new()
 
 ## Data channel is open
-signal connected()
+static var connected = Event.new()
 
 ## First packet from our peer arrived, ticks start
-signal session_started()
+static var session_started = Event.new()
 
 ## Emitted after a rollback for every character that moved, [param delta]
 ## is old minus new position. Visual smoothing only, so don't use this as actual position info!!
-signal corrected(player: int, delta: Vector2)
+static var corrected = Event.new()
 
 enum Msg { INPUTS, HASH }
 
 const MAX_PREDICTION = 12
 const MAX_INPUTS_PER_PACKET = 64
 
-var transport: PacketPeer
-var local_id = 0
-var remote_id = 1
+static var transport: PacketPeer
+static var local_id = 0
+static var remote_id = 1
 
 ## Ticks between pressing a key and it applying, each tick of delay
 ## removes a tick of rollback
-var input_delay = 2
+static var input_delay = 2
 
-var ice_servers = [ { "urls": [ "stun:stun.l.google.com:19302" ] } ]
+static var ice_servers = [ { "urls": [ "stun:stun.l.google.com:19302" ] } ]
 
 ## Reported tick information currently...
-var remote_confirmed = 0
-var remote_tick = 0
-var started = false
+static var remote_confirmed = 0
+static var remote_tick = 0
+static var started = false
 
 ## Stats for debugging
-var rollbacks = 0
-var resimulated_ticks = 0
-var stalls = 0
-var hash_checks = 0
-var desyncs = 0
+static var rollbacks = 0
+static var resimulated_ticks = 0
+static var stalls = 0
+static var hash_checks = 0
+static var desyncs = 0
 
 ## Fake network conditions (mostly for testing lol)
-var debug_loss = 0.0
-var debug_latency_frames = 0
-var debug_jitter_frames = 0
+static var debug_loss = 0.0
+static var debug_latency_frames = 0
+static var debug_jitter_frames = 0
 
-var _local: Dictionary[int, Vector3i] = {}
-var _remote: Dictionary[int, Vector3i] = {}
-var _predicted: Dictionary[int, Vector3i] = {}
-var _hashes: Dictionary[int, int] = {}
-var _remote_hashes: Dictionary[int, int] = {}
-var _handlers: Dictionary[int, Callable] = {}
+static var _local: Dictionary[int, Vector3i] = {}
+static var _remote: Dictionary[int, Vector3i] = {}
+static var _predicted: Dictionary[int, Vector3i] = {}
+static var _hashes: Dictionary[int, int] = {}
+static var _remote_hashes: Dictionary[int, int] = {}
+static var _handlers: Dictionary[int, Callable] = {}
 
-var _acked = 0
-var _latest_local = 0
-var _pending = World.NEVER
-var _remote_advantage = 0
-var _frame = 0
-var _outgoing = []
-var _rng = RandomNumberGenerator.new()
+static var _acked = 0
+static var _latest_local = 0
+static var _pending = World.NEVER
+static var _remote_advantage = 0
+static var _frame = 0
+static var _outgoing = []
+static var _rng = RandomNumberGenerator.new()
 
-var _rtc: WebRTCPeerConnection
-var _channel: WebRTCDataChannel
-var _signal_desc = []
-var _signal_candidates = []
-var _signal_sent = false
-var _signal_since = 0
+static var _rtc: WebRTCPeerConnection
+static var _channel: WebRTCDataChannel
+static var _signal_desc = []
+static var _signal_candidates = []
+static var _signal_sent = false
+static var _signal_since = 0
 
-func _init() -> void:
+static func reset() -> void:
+	for event in [ signal_ready, connected, session_started, corrected ]: event.clear()
+
+	if _channel != null: _channel.close()
+	if _rtc != null: _rtc.close()
+	transport = null
+	_rtc = null
+	_channel = null
+	_signal_desc = []
+	_signal_candidates = []
+	_signal_sent = false
+	_signal_since = 0
+
+	local_id = 0
+	remote_id = 1
+	remote_confirmed = 0
+	remote_tick = 0
+	started = false
+	rollbacks = 0
+	resimulated_ticks = 0
+	stalls = 0
+	hash_checks = 0
+	desyncs = 0
+
+	_local.clear()
+	_remote.clear()
+	_predicted.clear()
+	_hashes.clear()
+	_remote_hashes.clear()
+	_handlers.clear()
+	_acked = 0
+	_latest_local = 0
+	_pending = World.NEVER
+	_remote_advantage = 0
+	_frame = 0
+	_outgoing = []
+
+static func setup() -> void:
+	reset()
 	World.post_tick.listen(func(): _hashes[World.tick] = World.state_hash())
 	World.input_source = input
 	_handlers[Msg.INPUTS] = _read_inputs
 	_handlers[Msg.HASH] = _read_hash
 
 ## Use any PacketPeer as the transport (like PacketPeerUDP on desktop)
-func use_transport(peer: PacketPeer) -> void:
+static func use_transport(peer: PacketPeer) -> void:
 	transport = peer
-	connected.emit()
+	connected.fire([])
 
 ## The player creates the offer!
 ## Send the code from [signal signal_ready]
 ## to the other player, then [method accept] their answer.
-func host() -> Error:
+static func host() -> Error:
 	set_player(0)
 	var err = _setup_rtc()
 	if err != OK: return err
@@ -114,26 +151,26 @@ func host() -> Error:
 
 ## We're the recipient who takes the host's code.
 ## Send our code from [signal signal_ready] back to the host.
-func join(code: String) -> Error:
+static func join(code: String) -> Error:
 	set_player(1)
 	var err = _setup_rtc()
 	if err != OK: return err
 	return _apply_code(code)
 
 ## Host takes the joiner's answer code
-func accept(code: String) -> Error:
+static func accept(code: String) -> Error:
 	return _apply_code(code)
 
 ## Which player we are (0 hosts)
-func set_player(id: int) -> void:
+static func set_player(id: int) -> void:
 	local_id = id
 	remote_id = 1 - id
 	World.local_id = id
 
-func is_connected_to_peer() -> bool:
+static func is_connected_to_peer() -> bool:
 	return transport != null
 
-func _setup_rtc() -> Error:
+static func _setup_rtc() -> Error:
 	_rtc = WebRTCPeerConnection.new()
 	var err = _rtc.initialize({ "iceServers": ice_servers })
 	if err != OK:
@@ -158,7 +195,7 @@ func _setup_rtc() -> Error:
 	return OK
 
 # The stuff we will tell eachother to use
-func _apply_code(code: String) -> Error:
+static func _apply_code(code: String) -> Error:
 	var raw = Marshalls.base64_to_raw(code.strip_edges()).decompress_dynamic(65536, FileAccess.COMPRESSION_DEFLATE)
 	var data = JSON.parse_string(raw.get_string_from_utf8())
 	if typeof(data) != TYPE_DICTIONARY or not data.has("type"):
@@ -170,8 +207,7 @@ func _apply_code(code: String) -> Error:
 		_rtc.add_ice_candidate(cand[0], int(cand[1]), cand[2])
 	return err
 
-# Bundles our description + candidates into one code once gathering is done
-func _poll_rtc() -> void:
+static func _poll_rtc() -> void:
 	if _rtc == null: return
 	_rtc.poll()
 
@@ -182,15 +218,15 @@ func _poll_rtc() -> void:
 			_signal_sent = true
 			var payload = { "type": _signal_desc[0], "sdp": _signal_desc[1], "candidates": _signal_candidates }
 			var raw = JSON.stringify(payload).to_utf8_buffer()
-			signal_ready.emit(Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_DEFLATE)))
+			signal_ready.fire([ Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_DEFLATE)) ])
 
 	if transport == null and _channel != null and _channel.get_ready_state() == WebRTCDataChannel.STATE_OPEN:
 		transport = _channel
-		connected.emit()
+		connected.fire([])
 
 ## Records this frame's local input, [param direction] is clamped into a unit
 ## vector and [param actions] is a mask of [enum Character.Action]
-func set_local_input(direction: Vector2, actions: int) -> void:
+static func set_local_input(direction: Vector2, actions: int) -> void:
 	if not started: return
 	var t = World.tick + 1 + input_delay
 
@@ -202,7 +238,7 @@ func set_local_input(direction: Vector2, actions: int) -> void:
 
 ## Input of [param player] for the step into tick [param t]: confirmed if we
 ## have it, otherwise a guess (their last confirmed input)
-func input(player: int, t: int) -> Vector3i:
+static func input(player: int, t: int) -> Vector3i:
 	if player == local_id: return _local.get(t, World.NONE)
 	elif _remote.has(t): return _remote[t]
 
@@ -212,7 +248,7 @@ func input(player: int, t: int) -> Vector3i:
 
 ## Keep timers in step and simulate hte tick and send. Checks what the peer's
 ## state hash was and compared it to ours.
-func update() -> void:
+static func update() -> void:
 	_frame += 1
 	_poll_rtc()
 	if transport == null: return
@@ -233,7 +269,7 @@ func update() -> void:
 	_prune_inputs()
 
 ## Try rollbacking if we can
-func _resimulate() -> void:
+static func _resimulate() -> void:
 	var target = World.tick
 	var from = _pending - 1
 	_pending = World.NEVER
@@ -254,13 +290,13 @@ func _resimulate() -> void:
 
 	for character in World.characters:
 		var delta = before[character.player] - character.get_position()
-		if delta != Vector2.ZERO: corrected.emit(character.player, delta)
+		if delta != Vector2.ZERO: corrected.fire([ character.player, delta ])
 
-func _final_tick() -> int:
+static func _final_tick() -> int:
 	return mini(World.tick, remote_confirmed)
 
 ## Cleanup the hashes dictionary once we're done with it
-func _check_hashes() -> void:
+static func _check_hashes() -> void:
 	var final = _final_tick()
 	for t in _remote_hashes.keys():
 		if t > final: continue
@@ -272,7 +308,7 @@ func _check_hashes() -> void:
 		_remote_hashes.erase(t)
 
 ## Try cleaning up the rollback buffers per second
-func _prune_inputs() -> void:
+static func _prune_inputs() -> void:
 	if _frame % 60 != 0: return
 	var limit = World.tick - World.MAX_ROLLBACK - 8
 
@@ -282,7 +318,7 @@ func _prune_inputs() -> void:
 			if t < limit: d.erase(t)
 
 # what we actually send to our peer
-func _send() -> void:
+static func _send() -> void:
 	var buf = StreamPeerBuffer.new()
 	buf.put_32(World.tick)
 	buf.put_32(remote_confirmed)
@@ -326,7 +362,7 @@ static func _write(buf: StreamPeerBuffer, id: int, message: StreamPeerBuffer) ->
 	buf.put_data(message.data_array)
 
 ## Tries recieving network data from our peer
-func _recieve() -> void:
+static func _recieve() -> void:
 	while transport.get_available_packet_count() > 0:
 		var buf = StreamPeerBuffer.new()
 		buf.data_array = transport.get_packet()
@@ -336,7 +372,7 @@ func _recieve() -> void:
 		if not started:
 			# alright we joined!!
 			started = true
-			session_started.emit()
+			session_started.fire([])
 
 		# they see us at about their_ack - input_delay
 		var their_tick = buf.get_32()
@@ -353,7 +389,7 @@ func _recieve() -> void:
 			if _handlers.has(id): _handlers[id].call(buf)
 			buf.seek(end)
 
-func _read_inputs(buf: StreamPeerBuffer) -> void:
+static func _read_inputs(buf: StreamPeerBuffer) -> void:
 	var first = buf.get_32()
 	var count = buf.get_u8()
 	for i in range(count):
@@ -370,6 +406,6 @@ func _read_inputs(buf: StreamPeerBuffer) -> void:
 		elif _predicted[t] != v: _pending = mini(_pending, t)
 		_predicted.erase(t)
 
-func _read_hash(buf: StreamPeerBuffer) -> void:
+static func _read_hash(buf: StreamPeerBuffer) -> void:
 	var t = buf.get_32()
 	_remote_hashes[t] = buf.get_u32()

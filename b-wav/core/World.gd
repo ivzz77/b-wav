@@ -28,7 +28,7 @@ const FP = 1 << FP_SHIFT
 
 ## Half of the arena size in pixels
 const ARENA = Vector2i(920, 500)
-const BULLET_MARGIN = 64
+const BULLET_MARGIN = 256
 
 const QUANT = 127
 const NONE = Vector3i.ZERO
@@ -57,7 +57,7 @@ static var input_source: Callable
 
 ## Utility for checking if in hitstop
 static func is_frozen() -> bool: return tick < _freeze_until
-static func get_hitstop_left() -> bool: return maxi(_freeze_until - tick, 0)
+static func get_hitstop_left() -> int: return maxi(_freeze_until - tick, 0)
 static func ticks_since_hitstop() -> int: return tick - _freeze_until
 
 ## Adds [param character] as [param player] at [param position]

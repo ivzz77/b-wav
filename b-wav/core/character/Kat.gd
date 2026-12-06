@@ -29,9 +29,11 @@ func act(t: int) -> void:
 	if (actions & Action.ATTACK) != 0 and is_ready(0):
 		set_cooldown(0, 24)
 		World.spawn(Claw.new(self, aim()))
+		CharacterRenderer.play(player, "attack")
 		last_attack = t
 
 	if (actions & Action.SPECIAL) != 0 and is_ready(1):
 		set_cooldown(1, 240)
 		World.spawn(Hearts.new(self, aim()))
+		CharacterRenderer.play(player, "attack")
 		last_attack = t

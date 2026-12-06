@@ -26,13 +26,11 @@ const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P ]
 @export var heart_sprite: Sprite2D
 @export var small_sprite: Sprite2D
 @export var wide_sprite: Sprite2D
-@export var player_sprites: Array[Node2D] = []
+@export var player_sprites: Array[Sprite2D] = []
 
-## Null when playing locally (or not at all)
 var net: NetworkWorld
 var renderer: Renderer
 
-## Where local input comes from as [direction, actions] per keymap; tests replace this
 var input_source: Callable
 
 var _mode = Mode.LOCAL
@@ -60,11 +58,11 @@ func _ready() -> void:
 	layer.add_child(_panel)
 
 	renderer = Renderer.new(self)
+	CharacterRenderer.init(player_sprites)
 	renderer.add_bullet_pool(Spawner.Kind.CIRCLE, circle_sprite)
 	renderer.add_bullet_pool(Spawner.Kind.HEART, heart_sprite)
 	renderer.add_bullet_pool(Spawner.Kind.SMALL, small_sprite)
 	renderer.add_bullet_pool(Spawner.Kind.WIDE, wide_sprite)
-	for player in range(player_sprites.size()): renderer.set_character_sprite(player, player_sprites[player])
 
 	if not input_source.is_valid(): input_source = _read_keys
 
@@ -96,6 +94,11 @@ func _physics_process(_delta: float) -> void:
 		var local: Array = input_source.call(KEYS_P1)
 		net.set_local_input(local[0], local[1])
 		net.update()
+	
+	if has_node("Border"):
+		$Border.material.set_shader_parameter("position_a", World.characters[0].get_position())
+		$Border.material.set_shader_parameter("position_b", World.characters[1].get_position())
+
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
@@ -169,8 +172,8 @@ func _start(mode: Mode) -> void:
 	if _running: return
 	_mode = mode
 	World.reset()
-	World.add_character(Kat.new(), 0, Vector2(0, 300))
-	World.add_character(Kat.new(), 1, Vector2(0, -300))
+	World.add_character(Kat.new(), 0, Vector2(-862.0, 0))
+	World.add_character(Kat.new(), 1, Vector2(862.0, 0))
 
 	_my_code = ""
 	_their_code = ""
@@ -178,10 +181,9 @@ func _start(mode: Mode) -> void:
 	_running = true
 
 	if mode != Mode.LOCAL:
-		net = NetworkWorld.new()
-		net.input_delay = input_delay
-		net.signal_ready.connect(_on_signal_ready)
-		net.corrected.connect(renderer.on_corrected)
+		NetworkWorld.input_delay = input_delay
+		NetworkWorld.signal_ready.listen(_on_signal_ready)
+		NetworkWorld.corrected.listen(renderer.on_corrected)
 
 	if mode == Mode.UDP_HOST or mode == Mode.UDP_CLIENT:
 		var id = 0 if mode == Mode.UDP_HOST else 1

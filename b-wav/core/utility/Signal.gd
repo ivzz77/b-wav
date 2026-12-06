@@ -6,7 +6,7 @@ class_name Event
 var _connections: Dictionary[Callable, bool] = {}
 
 ## Clears all of the connections of this signal
-func cleanup() -> void:
+func clear() -> void:
 	_connections.clear()
 
 ## Listens to the signal, and uses callback [param fn]. Returns

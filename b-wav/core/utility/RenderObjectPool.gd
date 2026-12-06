@@ -6,7 +6,7 @@ class_name RenderObjectPool
 ## and writing them into one MultiMesh, so a whole kind is a single draw call.
 ## magical
 
-const FADE_TICKS = 12
+const FADE_TICKS = 24
 const INITIAL_CAPACITY = 256
 
 # 8 floats for 2d transform, 4 for color
