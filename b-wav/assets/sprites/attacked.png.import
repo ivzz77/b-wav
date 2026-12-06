@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0adrp23gmf1y"
-path="res://.godot/imported/Ability_Cooldown_Fill.png-9406448ee908a2eaae3d6611f0c517f2.ctex"
+uid="uid://e872qunhycbq"
+path="res://.godot/imported/attacked.png-7614b83caa21ae4ecd2d2f8bcaa96d0e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Ability_Cooldown_Fill.png"
-dest_files=["res://.godot/imported/Ability_Cooldown_Fill.png-9406448ee908a2eaae3d6611f0c517f2.ctex"]
+source_file="res://assets/sprites/attacked.png"
+dest_files=["res://.godot/imported/attacked.png-7614b83caa21ae4ecd2d2f8bcaa96d0e.ctex"]
 
 [params]
 

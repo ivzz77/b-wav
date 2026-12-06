@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2avqfy3yick3"
-path="res://.godot/imported/claw_3.png-e8ffbebc9a397532b8f28c8bf5b3d6ae.ctex"
+path="res://.godot/imported/claw_3.png-c43b1b2c40daf033b63ab9b88b9a8236.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/claw_3.png"
-dest_files=["res://.godot/imported/claw_3.png-e8ffbebc9a397532b8f28c8bf5b3d6ae.ctex"]
+source_file="res://assets/sprites/claw_3.png"
+dest_files=["res://.godot/imported/claw_3.png-c43b1b2c40daf033b63ab9b88b9a8236.ctex"]
 
 [params]
 

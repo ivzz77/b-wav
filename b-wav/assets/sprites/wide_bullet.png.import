@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1andv5lo5crh"
-path="res://.godot/imported/claw_1.png-c60befa4541d3f89b3cfbf550a995778.ctex"
+uid="uid://db3uhnjv4li7g"
+path="res://.godot/imported/wide_bullet.png-b63183f4c42edca8c5329cfc81b906bd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/claw_1.png"
-dest_files=["res://.godot/imported/claw_1.png-c60befa4541d3f89b3cfbf550a995778.ctex"]
+source_file="res://assets/sprites/wide_bullet.png"
+dest_files=["res://.godot/imported/wide_bullet.png-b63183f4c42edca8c5329cfc81b906bd.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8hibdp25bix8"
-path="res://.godot/imported/Ability_Cooldown_Outline.png-c95ee693fa1b47154407f0ff0c0b9b23.ctex"
+uid="uid://d14o1x1g8naei"
+path="res://.godot/imported/cloak.png-4c643839a386fb1c57ecffa3db1ec43d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Ability_Cooldown_Outline.png"
-dest_files=["res://.godot/imported/Ability_Cooldown_Outline.png-c95ee693fa1b47154407f0ff0c0b9b23.ctex"]
+source_file="res://assets/sprites/cloak.png"
+dest_files=["res://.godot/imported/cloak.png-4c643839a386fb1c57ecffa3db1ec43d.ctex"]
 
 [params]
 

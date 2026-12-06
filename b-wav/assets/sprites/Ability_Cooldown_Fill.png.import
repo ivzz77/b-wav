@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8aaghajbpn6i"
-path="res://.godot/imported/kat_claw_2.png-3df64f77ba88185e7f83ce8ec54dd7d3.ctex"
+uid="uid://b0adrp23gmf1y"
+path="res://.godot/imported/Ability_Cooldown_Fill.png-e15860a48776916a01c1c2dfae0fef04.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/kat_claw_2.png"
-dest_files=["res://.godot/imported/kat_claw_2.png-3df64f77ba88185e7f83ce8ec54dd7d3.ctex"]
+source_file="res://assets/sprites/Ability_Cooldown_Fill.png"
+dest_files=["res://.godot/imported/Ability_Cooldown_Fill.png-e15860a48776916a01c1c2dfae0fef04.ctex"]
 
 [params]
 

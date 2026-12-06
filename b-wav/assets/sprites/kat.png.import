@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfwjknkuqm7ka"
-path="res://.godot/imported/glow.png-4d8aec1199c9cdee0799aae85deffaf9.ctex"
+uid="uid://bk81ffyvvcqmy"
+path="res://.godot/imported/kat.png-5bfd10e7c293befa4e54fdf7af401927.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/glow.png"
-dest_files=["res://.godot/imported/glow.png-4d8aec1199c9cdee0799aae85deffaf9.ctex"]
+source_file="res://assets/sprites/kat.png"
+dest_files=["res://.godot/imported/kat.png-5bfd10e7c293befa4e54fdf7af401927.ctex"]
 
 [params]
 

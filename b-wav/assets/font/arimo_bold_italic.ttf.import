@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dl3wos3w63k0q"
-path="res://.godot/imported/arimo_bold_italic.ttf-5c36d813bb7afe162064fabbfeed7178.fontdata"
+path="res://.godot/imported/arimo_bold_italic.ttf-3a539636f66da2f3a62e6fd9a06b4852.fontdata"
 
 [deps]
 
-source_file="res://assets/arimo_bold_italic.ttf"
-dest_files=["res://.godot/imported/arimo_bold_italic.ttf-5c36d813bb7afe162064fabbfeed7178.fontdata"]
+source_file="res://assets/font/arimo_bold_italic.ttf"
+dest_files=["res://.godot/imported/arimo_bold_italic.ttf-3a539636f66da2f3a62e6fd9a06b4852.fontdata"]
 
 [params]
 

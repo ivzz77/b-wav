@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bp145h76t83fg" path="res://core/frontend/scripts/settings.gd" id="1_yo5cw"]
 [ext_resource type="PackedScene" uid="uid://byt0ch1xgdxi1" path="res://core/frontend/scenes/credits_menu.tscn" id="2_5bje1"]
 [ext_resource type="Script" uid="uid://djv12kxpq24pt" path="res://core/frontend/scripts/main_menu.gd" id="2_f7c32"]
-[ext_resource type="AudioStream" uid="uid://4j48pyvntbxp" path="res://core/frontend/assets/ambi2.mp3" id="3_whhv8"]
+[ext_resource type="AudioStream" uid="uid://4j48pyvntbxp" path="res://assets/sounds/ambi2.mp3" id="3_whhv8"]
 [ext_resource type="PackedScene" uid="uid://d0kk46fy36bdv" path="res://core/frontend/scenes/play_menu.tscn" id="6_s3waj"]
 [ext_resource type="PackedScene" uid="uid://b638db5ceur4j" path="res://core/frontend/scenes/character_select_menu.tscn" id="7_coe1k"]
 [ext_resource type="PackedScene" uid="uid://clj77gw5bd0ff" path="res://core/frontend/scenes/stats_menu.tscn" id="8_f7c32"]

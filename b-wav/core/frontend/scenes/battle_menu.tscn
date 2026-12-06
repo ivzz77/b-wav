@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://chhlt1fm65ptv"]
 
 [ext_resource type="Script" uid="uid://bk7p50qs2166s" path="res://core/frontend/scripts/battle_menu.gd" id="1_3lyvl"]
-[ext_resource type="Texture2D" uid="uid://b0adrp23gmf1y" path="res://assets/Ability_Cooldown_Fill.png" id="2_etnys"]
-[ext_resource type="Texture2D" uid="uid://b8hibdp25bix8" path="res://assets/Ability_Cooldown_Outline.png" id="3_v0n17"]
+[ext_resource type="Texture2D" uid="uid://b0adrp23gmf1y" path="res://assets/sprites/Ability_Cooldown_Fill.png" id="2_etnys"]
+[ext_resource type="Texture2D" uid="uid://b8hibdp25bix8" path="res://assets/sprites/Ability_Cooldown_Outline.png" id="3_v0n17"]
 
 [node name="BattleMenu" type="Control" unique_id=166159243]
 layout_mode = 3

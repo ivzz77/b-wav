@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfuwipqwp5opx"
-path="res://.godot/imported/impact.png-d84e2dab761b191d4816942a5e02afc8.ctex"
+uid="uid://bqid2clonoy57"
+path="res://.godot/imported/claw_2.png-1b2473c40c686e187d2a5d5b08dd2c3b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/impact.png"
-dest_files=["res://.godot/imported/impact.png-d84e2dab761b191d4816942a5e02afc8.ctex"]
+source_file="res://assets/sprites/claw_2.png"
+dest_files=["res://.godot/imported/claw_2.png-1b2473c40c686e187d2a5d5b08dd2c3b.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

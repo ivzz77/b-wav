@@ -1,7 +1,6 @@
 class_name Event
 
-## Custom signal. Similar to how I'd do custom
-## Luau signals (same premise.)
+## Custom signal. Similar to how I'd do custom Luau signals (same premise.)
 ## magical
 
 var _connections: Dictionary[Callable, bool] = {}

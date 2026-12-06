@@ -94,7 +94,7 @@ func spawn(offset: Vector2, velocity: Vector2, kind: int) -> void:
 	var r = deg_to_rad(angle)
 	var p = _fixed(origin + offset.rotated(r))
 	var v = _fixed(velocity.rotated(r))
-	bullets.append_array(PackedInt32Array([ p.x, p.y, v.x, v.y, kind, World.get_game_tick(), -1 ]))
+	bullets.append_array(PackedInt32Array([ p.x, p.y, v.x, v.y, kind, World.game_tick, -1 ]))
 
 ## Spawns a bullet going [param direction] degrees (on top of [member angle]) at
 ## [param speed] pixels per tick, starting [param distance] pixels out
@@ -114,7 +114,7 @@ func spawn_path(path: Callable, kind: int) -> void:
 
 	var p = _fixed(placed.call(0))
 	var next = _fixed(placed.call(1))
-	bullets.append_array(PackedInt32Array([ p.x, p.y, next.x - p.x, next.y - p.y, kind, World.get_game_tick(), paths.size() - 1 ]))
+	bullets.append_array(PackedInt32Array([ p.x, p.y, next.x - p.x, next.y - p.y, kind, World.game_tick, paths.size() - 1 ]))
 
 ## How many bullets we have
 func count() -> int: return bullets.size() / STRIDE

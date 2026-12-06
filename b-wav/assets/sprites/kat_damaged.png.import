@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bk81ffyvvcqmy"
-path="res://.godot/imported/kat.png-f31500f1f9b54945fb117b31579820c4.ctex"
+uid="uid://hberwaxib23e"
+path="res://.godot/imported/kat_damaged.png-36da3f8128b8c7856f3c7e3835a890ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/kat.png"
-dest_files=["res://.godot/imported/kat.png-f31500f1f9b54945fb117b31579820c4.ctex"]
+source_file="res://assets/sprites/kat_damaged.png"
+dest_files=["res://.godot/imported/kat_damaged.png-36da3f8128b8c7856f3c7e3835a890ce.ctex"]
 
 [params]
 
