@@ -8,9 +8,18 @@ const GLOW = -1
 
 var parent: Node2D
 var pools: Dictionary[int, RenderObjectPool] = {}
+var camera: Camera2D
 
-func _init(_parent: Node2D) -> void:
+static var camera_shake = 0.0
+
+static func _on_hit(mask: int) -> void:
+	# ok ill just
+	camera_shake = 8.0
+
+func _init(_parent: Node2D, _camera: Camera2D) -> void:
+	camera = _camera
 	parent = _parent
+	World.player_hit.listen(_on_hit)
 	
 	# glow time kek
 	var glow = Sprite2D.new()
@@ -48,3 +57,6 @@ func draw(delta: float) -> void:
 	
 	# Also character renderer lol
 	CharacterRenderer.draw(delta)
+	
+	camera_shake *= exp(-8 * delta)
+	camera.global_position = camera_shake * Vector2(randf() - 0.5, randf() - 0.5) * 20

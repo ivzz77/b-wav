@@ -35,6 +35,8 @@ const NONE = Vector3i.ZERO
 
 ## Emitted after every step (also during resim)
 static var post_tick: Event = Event.new()
+static var player_hit: Event = Event.new()
+
 static var entities: Array[Rollbackable] = []
 static var characters: Array[Character] = []
 
@@ -116,6 +118,7 @@ static func step() -> void:
 
 	# freeze for the next hitstop if someone got hit
 	if hits != 0:
+		player_hit.fire([ hits ])
 		_freeze_until = tick + 1 + HITSTOP_TICKS
 		hit_mask = hits
 

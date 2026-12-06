@@ -57,7 +57,7 @@ func _ready() -> void:
 	_panel.custom_minimum_size = Vector2(560, 0)
 	layer.add_child(_panel)
 
-	renderer = Renderer.new(self)
+	renderer = Renderer.new(self, $Camera2D)
 	CharacterRenderer.init(player_sprites)
 	renderer.add_bullet_pool(Spawner.Kind.CIRCLE, circle_sprite)
 	renderer.add_bullet_pool(Spawner.Kind.HEART, heart_sprite)
