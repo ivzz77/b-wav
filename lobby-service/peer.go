@@ -6,8 +6,10 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 
 	"github.com/coder/websocket"
@@ -24,26 +26,29 @@ type peer struct {
 	conn   *websocket.Conn
 	server *lobbyServer
 	state  peerState
+	addr   string // remote address, for logging
 
 	publicKey ed25519.PublicKey
 	name      string
 
 	lobby *lobby
-	id    int
 }
 
-func newPeer(conn *websocket.Conn, server *lobbyServer) *peer {
+func newPeer(conn *websocket.Conn, server *lobbyServer, addr string) *peer {
 	return &peer{
 		conn:   conn,
 		server: server,
 		state:  &peerUnauthenticated{},
-		id:     0, // uninitalized, 0 is invalid
+		addr:   addr,
 	}
 }
 
 func (peer *peer) Name() string {
 	return peer.name
 }
+
+// read errors caused by an invalid message, as opposed to the connection itself failing
+var errInvalidMessage = errors.New("invalid message")
 
 func (peer *peer) Read(ctx context.Context) (protocol.ClientMessage, error) {
 	msgType, data, err := peer.conn.Read(ctx)
@@ -52,12 +57,12 @@ func (peer *peer) Read(ctx context.Context) (protocol.ClientMessage, error) {
 	}
 	// json messages only
 	if msgType != websocket.MessageText {
-		return nil, fmt.Errorf("unexpected message type: %v", msgType)
+		return nil, fmt.Errorf("%w: unexpected websocket message type: %v", errInvalidMessage, msgType)
 	}
 
 	msg, err := protocol.Decode(data)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode message: %w", err)
+		return nil, fmt.Errorf("%w: failed to decode: %w", errInvalidMessage, err)
 	}
 
 	return msg, nil
@@ -81,6 +86,19 @@ func (p *peer) IsUnauthenticated() bool {
 
 func (peer *peer) InLobby() bool {
 	return peer.lobby != nil
+}
+
+// implements slog.LogValuer for logging with slog
+func (p *peer) LogValue() slog.Value {
+	attrs := []slog.Attr{slog.String("address", p.addr)}
+	if p.name != "" {
+		attrs = append(attrs, slog.String("name", p.name))
+	}
+	if len(p.publicKey) == ed25519.PublicKeySize {
+		// shorten to reasonable length
+		attrs = append(attrs, slog.String("key", hex.EncodeToString(p.publicKey[:8])))
+	}
+	return slog.GroupValue(attrs...)
 }
 
 // type-safe wrapper around sync.Map, keyed by public key
@@ -190,41 +208,43 @@ func generateName(publicKey ed25519.PublicKey) string {
 }
 
 func (s *peerNoLobby) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
+	var err error
 	switch m := msg.(type) {
 	case protocol.Create:
-		return s.handleCreate(ctx, p, m)
+		err = s.handleCreate(ctx, p, m)
 	case protocol.Join:
-		return s.handleJoin(ctx, p, m)
+		err = s.handleJoin(ctx, p, m)
 	case protocol.Leave:
 		// do nothing to make this idempotent
 		// there should really be feedback to the client somehow but that's currently
 		// not in the spec and not a priority to add right now
 		return nil
+	case protocol.SealRequest:
+		// should match sealRejection's first check
+		err = sendWithTimeout(ctx, p, protocol.SealFailure{Code: protocol.NotInLobby, Reason: "not in a lobby"})
 	default:
 		return fmt.Errorf("unexpected %v while not in a lobby", msg.Type())
 	}
+
+	// if a connectFailure happened, keep the connection open
+	connFailure, found := errors.AsType[*connectFailure](err)
+	if found {
+		connFailure.log(p)
+		return nil
+	}
+	return err
 }
 
 func (s *peerNoLobby) handleCreate(ctx context.Context, p *peer, msg protocol.Create) error {
-	// create an object for a new lobby before checking if one of the same name already exists. this is because
-	// checking then creating will cause a race condition
-	lobby, lobErr := newLobby(*msg.Name, msg.Password)
+	// create the lobby object which we will use if successful
+	lobby, lobErr := newLobby(p.server, *msg.Name, msg.Password)
 	if lobErr != nil {
-		failureResponse := protocol.ConnectFailure{Name: *msg.Name, Reason: lobErr.message, Code: lobErr.code}
-		return errors.Join(fmt.Errorf("failed to create lobby: %v", lobErr), p.Send(ctx, failureResponse))
+		return rejectConnect(ctx, p, *msg.Name, lobErr.code, lobErr.message)
 	}
 
-	if _, loaded := p.server.lobbies.LoadOrStore(lobby.Name(), lobby); loaded {
-		failureResponse := protocol.ConnectFailure{Name: lobby.Name(), Reason: "lobby already exists", Code: protocol.LobbyExists}
-		return errors.Join(fmt.Errorf("lobby already exists: %s", lobby.Name()), p.Send(ctx, failureResponse))
-	}
-
-	// join handles messages
-	err := lobby.JoinNoPassword(ctx, p)
-	if err != nil {
-		// this should never happen
-		// if it somehow does, the lobby is created but nobody is in it
-		return fmt.Errorf("failed to join newly created lobby!: %v", err)
+	// publish the lobby and join atomically
+	if err := lobby.Open(ctx, p); err != nil {
+		return err
 	}
 
 	p.state = &peerInLobby{}
@@ -232,13 +252,63 @@ func (s *peerNoLobby) handleCreate(ctx context.Context, p *peer, msg protocol.Cr
 }
 
 func (s *peerNoLobby) handleJoin(ctx context.Context, p *peer, msg protocol.Join) error {
-	// TODO: handle rate limiting, prevent brute force password guessing
-	// TODO: implement
+	// TODO: QUICK PLAY LOBBIES currently not implemented at all yet.
 
+	// joining a lobby with a password should have its own rate limit, implement this eventually
+	lob, ok := p.server.lobbies.Load(msg.Name)
+	if !ok {
+		return rejectConnect(ctx, p, msg.Name, protocol.LobbyNotFound, "lobby not found")
+	}
+
+	if err := lob.Join(ctx, p, msg.Password); err != nil {
+		return fmt.Errorf("failed to join lobby: %w", err)
+	}
+
+	p.state = &peerInLobby{}
 	return nil
 }
 
 func (s *peerInLobby) Process(ctx context.Context, p *peer, msg protocol.ClientMessage) error {
-	// TODO
+	var err error
+	switch m := msg.(type) {
+	case protocol.Leave:
+		err = s.handleLeave(p)
+	case protocol.RelayMessage: // Offer, Answer, Candidate
+		err = s.handleRelay(ctx, p, m)
+	case protocol.SealRequest:
+		err = s.handleSealRequest(ctx, p)
+	case protocol.Create:
+		err = rejectConnect(ctx, p, *m.Name, protocol.AlreadyInLobby, "already in a lobby")
+	case protocol.Join:
+		err = rejectConnect(ctx, p, m.Name, protocol.AlreadyInLobby, "already in a lobby")
+	default:
+		return fmt.Errorf("unexpected %v while in a lobby", msg.Type())
+	}
+
+	// if a connectFailure happened, keep the connection open
+	connFailure, found := errors.AsType[*connectFailure](err)
+	if found {
+		connFailure.log(p)
+		return nil
+	}
+	return err
+}
+
+func (s *peerInLobby) handleLeave(p *peer) error {
+	// idempotent, fine if p was already kicked
+	p.lobby.Leave(p)
+
+	// reset fields here and not in lobby.Leave since p owns them and should be the only one to change them,
+	// but p.lobby.Leave on p can be used by other peers
+	p.lobby = nil
+	p.state = &peerNoLobby{}
 	return nil
+}
+
+func (s *peerInLobby) handleRelay(ctx context.Context, p *peer, msg protocol.RelayMessage) error {
+	return p.lobby.Relay(ctx, p, msg)
+}
+
+func (s *peerInLobby) handleSealRequest(ctx context.Context, p *peer) error {
+	return p.lobby.SealRequest(ctx, p)
 }
