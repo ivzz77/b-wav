@@ -84,7 +84,7 @@ func get_window_mode_index() -> int:
 
 func get_resolution_index() -> int:
 	if loaded_data == {}:
-		return DEFAULT_SETTINGS.DEFAULT_RESOLUTION_INDEX_INDEX
+		return DEFAULT_SETTINGS.DEFAULT_RESOLUTION_INDEX
 	return resolution_index
 
 func get_master_volume() -> float:
