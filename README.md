@@ -1,6 +1,7 @@
 # bullets over soundwaves
 pvp danmaku game inspired by maiden &amp; spell with music based elements
 
+
 ## Summary
 Bullets over Soundwaves is a PVP danmaku game inspired by [Maiden &amp; Spell](https://www.minodevgames.com/home) with music based elements and fast paced gameplay.
 Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
@@ -53,6 +54,7 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 ### Contributions outside of roles
 * Created [NetworkWorld](https://github.com/ivzz77/b-wav/blob/main/b-wav/core/NetworkWorld.gd), which extended outside of my originally assigned roles (in M&IS).
+* Created the [utility AI](https://github.com/ivzz77/b-wav/blob/main/b-wav/core/game/CPU.gd), which helped me balance attacks (since the AI is actually pretty good,) and is really fun to fight against. I created the AI to mimick what a player would do, by making it stick to the keyboard keys for directional movement, ocassionally pause, and have resistance against moving in the opposite direction. The design is close to what I usually make for my utility AI systems, so this was no exception. The AI also has dodging mechanisms and strafing to make it feel more human-like :)
 
 ### Joint contributions
 * Helped construct and polish up the user interfaces that Nathalia and Jimmy made, adding flair and more polish to the final UI. :)
@@ -70,6 +72,8 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 * As overviewed from my main role, I had to iterate through this game's vital movement, physics, and networking systems three times in order to finally land on the current implementation in main. The first iteration, the VFX branch, uses a probably novel event based system of handling networking. This worked at the microsecond level and was insanely precise (like, geometry dash click between frames styled precision.) However, this posed the first challenge against our GGPO model, physics responses are not deterministic, because we were doing continuous collision rather than discrete intervals to manually check.
 * Since the physics response was not able to be expressed deterministically (although, I would love to revisit this some time and devise and algorithm that does and maybe publish this technique,) I was not willing to go through R&D to figure out this event system. The second iteration, the rollback branch, uses a more traditional tick based approach towards game updates. This works at 60TPS, and works like a traditional GGPO styled networking system. The main issue, was that it did not match the mental model of Elly or Colin had about the game, and it did not feel very friendly to build upon, especially since this was my first time doing this sort of rollback netcode.
 * Thus, the implementation in main was created, where I made a friendlier rollbacking system that worked similarly to my previous design on rollback, but was cleaner and easier to interface with. As a joint effort with Elly and Beam's implementation, I then constructed Rollbackable; a class that objects can extend for rolling back members of a class (leveraging Godot's DSL features), which was significantly more intuitive than implementing a basically abstract ring buffer system to slightly compress data and resimulation time.
+* I also helped out with balancing the game through using the [Utility AI](https://github.com/ivzz77/b-wav/blob/main/b-wav/core/game/CPU.gd) I made to debug how attacks worked out on multiplayer. I made the AI pretty good at the game, and it allowed me to gain better insight on what needed to be nerfed or buffed in order to make the game pretty balanced.
+   * The AI system I made was dual purpose; it was to demonstrate something for the game festival, but it was incredibly helpful in learning how to balance the game, as Kat's laser was insanely powerful (it had very little starting lag, which I later corrected after sparring against the bot.) With that nerf, it was insanely to fight against the AI and inflict the same on the AI, which is nice to have :)
 
 
 ### Claim 3 [Debugging and Testing], Mastery
