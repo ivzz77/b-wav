@@ -144,10 +144,13 @@ theme_override_font_sizes/font_size = 14
 text = "Nathalia Magdaleno"
 horizontal_alignment = 1
 
-[node name="XNORCredits" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1025548474]
+[node name="gur yvsr credits" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1025548474]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(XNOR XNOR XNOR Credits)"
+text = "
+
+gur yvsr by frums
+charted by Elly"
 horizontal_alignment = 1
 
 [node name="BackButtonArea" type="PanelContainer" parent="VBoxContainer" unique_id=2141191560]
