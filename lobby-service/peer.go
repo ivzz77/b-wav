@@ -76,6 +76,7 @@ func (peer *peer) Read(ctx context.Context) (protocol.ClientMessage, error) {
 		return nil, fmt.Errorf("%w: failed to decode: %w", errInvalidMessage, err)
 	}
 
+	slog.Debug("recv", "peer", peer, "type", msg.Type())
 	return msg, nil
 }
 
@@ -87,6 +88,7 @@ func (p *peer) Send(ctx context.Context, msg protocol.ServerMessage) error {
 	if err := p.conn.Write(ctx, websocket.MessageText, data); err != nil {
 		return fmt.Errorf("failed to send %v: %w", msg.Type(), err)
 	}
+	slog.Debug("send", "peer", p, "type", msg.Type())
 	return nil
 }
 
@@ -198,6 +200,8 @@ func (s *peerUnauthenticated) handleAuthResponse(ctx context.Context, p *peer, m
 	// atomic step
 	key := sha256.Sum256(p.publicKey)
 	if _, alreadyConnected := p.server.connectedPeers.LoadOrStore(key, p); alreadyConnected {
+		// usually two copies of the game sharing one saved key (e.g. two windows of the same browser profile)
+		slog.Info("auth rejected: key already connected", "peer", p, "key", hex.EncodeToString(key[:8]))
 		failureResponse := protocol.AuthFailure{Reason: "already connected"}
 		return errors.Join(errors.New("already connected"), p.Send(ctx, failureResponse))
 	}
@@ -214,6 +218,7 @@ func (s *peerUnauthenticated) handleAuthResponse(ctx context.Context, p *peer, m
 	}
 
 	p.state = &peerNoLobby{}
+	slog.Info("authenticated", "peer", p)
 	return nil
 }
 
