@@ -1,45 +1,36 @@
+class_name ConnectingMenu
 extends Menu
 
+## Shown while an online match connects (Quick Play and Server both land here).
+## Shows Network's progress, and lets the player cancel or read why it failed.
+
 @onready var searching_label: Label = $PanelContainer/VBoxContainer/SearchingLabel
+@onready var error_label: Label = $PanelContainer/VBoxContainer/ErrorLabel
+@onready var cancel_button: Button = $PanelContainer/VBoxContainer/CancelButton
 
-var match_found:bool = false
-
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	Signals.quick_play_search.connect(mock_search_for_match)
+var _failed: bool = false
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _process(_delta: float) -> void:
+	if visible and not _failed:
+		searching_label.text = Network.status if Network.status != "" else "Connecting..."
 
 
-func mock_search_for_match() -> void:
-	while match_found == false:
-		searching_label.text = "Searching for players"
-		await get_tree().create_timer(1.0).timeout
-		searching_label.text = "Searching for players."
-		await get_tree().create_timer(1.0).timeout
-		searching_label.text = "Searching for players.."
-		await get_tree().create_timer(1.0).timeout
-		searching_label.text = "Searching for players..."
-		await get_tree().create_timer(1.0).timeout
-		#Might switch over to creating a timer that just quick play uses so
-		#that a new temporary timer isn't created every second
-		mock_find_player()
-		#if a match is found: match_found = true
-	
-	#Only can happen after a match is found
-	searching_label.text = "Match found!"
-	mock_assign_players()
+func show_connecting() -> void:
+	_failed = false
+	error_label.text = ""
+	error_label.visible = false
+	cancel_button.text = "CANCEL"
 
 
-func mock_find_player() -> void:
-	pass
-	#If a match is found: match_found is true
-	#Up to your preference in which function match_found is set to true
+func show_error(reason: String) -> void:
+	_failed = true
+	searching_label.text = "Couldn't start the match"
+	error_label.text = reason
+	error_label.visible = true
+	cancel_button.text = "BACK"
 
 
-func mock_assign_players() -> void:
-	pass
-	Signals.match_start.emit()
+func _on_cancel_button_pressed() -> void:
+	Signals.match_cancel_requested.emit()
+

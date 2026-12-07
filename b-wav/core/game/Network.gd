@@ -14,7 +14,8 @@ enum Msg {
 const CONNECT_TIMEOUT = 20.0
 const RECENT_JOIN = 3
 
-static var lobby_url = "ws://localhost:8765"
+static var lobby_url = "" # left empty so GameLogic fills in its default, unless the menu set one
+static var username = "" # empty lets the server pick one
 static var ice_servers = [ { "urls": [ "stun:stun.l.google.com:19302" ] } ]
 
 static var status = ""
@@ -29,6 +30,11 @@ static var _peer_id = 0
 static var _since = 0
 static var _key: CryptoKey
 static var _crypto = Crypto.new()
+
+## who we are to the lobby. without this we're a fresh random key every launch
+static func set_identity(key: CryptoKey, name: String) -> void:
+	_key = key
+	username = name
 
 static func quick_play() -> void: _connect(Msg.JOIN, "", "")
 static func create(name: String, password: String = "") -> void: _connect(Msg.CREATE, name, password)
@@ -59,7 +65,7 @@ static func poll() -> void:
 			# SERVERP LZ
 			_logged_in = true
 			var public_key = "".join(Array(_key.save_to_string(true).split("\n")).filter(func(line): return not line.begins_with("-----")))
-			_send(Msg.AUTH_REQUEST, { "public_key": public_key, "username": "" })
+			_send(Msg.AUTH_REQUEST, { "public_key": public_key, "username": username })
 		while _socket != null and _socket.get_available_packet_count() > 0:
 			_receive(JSON.parse_string(_socket.get_packet().get_string_from_utf8()))
 	if _rtc == null: return
