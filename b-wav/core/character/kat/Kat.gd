@@ -11,6 +11,10 @@ const CLAW_SPEEDS = [ 480.0, 545.0, 650.0 ]
 const DEFAULT_POWER = 2
 const POWER_LEVELS = 5
 
+const BASIC_ATTACK_ID = 0
+const SPECIAL_ATTACK_ID = 1
+const CLAW_ATTACK_ID = 2
+
 const BRUSH_TICKS = 1 * World.TPS
 const BRUSH_SPEED_MULTIPLIER = 1.5
 const SAMPLE_DISTANCE = 10.0
@@ -246,14 +250,14 @@ func apply_input(input: Vector3i) -> void:
 
 # woah
 func act(t: int) -> void:
-	if (actions & Action.ATTACK) != 0 and is_ready(0):
-		set_cooldown(0, 24)
+	if (actions & Action.ATTACK) != 0 and is_ready(BASIC_ATTACK_ID):
+		set_cooldown(BASIC_ATTACK_ID, 24)
 		World.spawn(Claw.new(self, aim()))
 		CharacterRenderer.play(player, "attack")
 		last_attack = t
 
-	if (actions & Action.SPECIAL) != 0 and is_ready(1):
-		set_cooldown(1, 240)
+	if (actions & Action.SPECIAL) != 0 and is_ready(SPECIAL_ATTACK_ID):
+		set_cooldown(SPECIAL_ATTACK_ID, 240)
 		World.spawn(Hearts.new(self, aim()))
 		CharacterRenderer.play(player, "attack")
 		last_attack = t
@@ -285,8 +289,8 @@ func tick(t: int) -> void:
 	_brush(t, beam, eye)
 
 func _claw(t: int) -> void:
-	if not is_ready(2): return
-	set_cooldown(2, CLAW_COOLDOWN_TICKS)
+	if not is_ready(CLAW_ATTACK_ID): return
+	set_cooldown(CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS)
 	World.spawn(Primary.new(self, aim(), power))
 	CharacterRenderer.play(player, "attack")
 	last_attack = t
