@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://brp188w2g5ata"]
 
+[ext_resource type="FontFile" uid="uid://dl3wos3w63k0q" path="res://assets/font/arimo_bold_italic.ttf" id="1_1h0t8"]
 [ext_resource type="Script" uid="uid://bb1lq61e221x" path="res://core/frontend/scripts/main_menu_manager.gd" id="1_rdnpq"]
 [ext_resource type="Script" uid="uid://bp145h76t83fg" path="res://core/frontend/scripts/settings.gd" id="1_yo5cw"]
 [ext_resource type="PackedScene" uid="uid://byt0ch1xgdxi1" path="res://core/frontend/scenes/credits_menu.tscn" id="2_5bje1"]
@@ -10,6 +11,19 @@
 [ext_resource type="PackedScene" uid="uid://clj77gw5bd0ff" path="res://core/frontend/scenes/stats_menu.tscn" id="8_f7c32"]
 [ext_resource type="PackedScene" uid="uid://d15fpvhlcigcl" path="res://core/frontend/scenes/quick_play_menu.tscn" id="8_umhik"]
 [ext_resource type="PackedScene" uid="uid://th37rv6a5pyy" path="res://core/frontend/scenes/server_menu.tscn" id="9_px2nw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw80b"]
+bg_color = Color(0.003921569, 0.003921569, 0.07450981, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_8qlwb"]
+Button/constants/h_separation = 4
+Button/fonts/font = ExtResource("1_1h0t8")
+Button/styles/normal = SubResource("StyleBoxFlat_tw80b")
+Label/fonts/font = ExtResource("1_1h0t8")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0xig"]
 corner_radius_top_left = 5
@@ -30,9 +44,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_8qlwb")
 script = ExtResource("1_rdnpq")
 
 [node name="Main" type="Control" parent="." unique_id=1215098983]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -59,10 +75,10 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_r0xig")
 
 [node name="MarginContainer" type="MarginContainer" parent="Main/PanelContainer" unique_id=880553524]
 layout_mode = 2
-theme_override_constants/margin_left = 5
+theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Main/PanelContainer/MarginContainer" unique_id=919985038]
 layout_mode = 2
