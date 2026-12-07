@@ -7,7 +7,7 @@ class_name World
 ## It is a static class, there is only one world, so call [method reset] before
 ## every match.
 ## 
-## Everything changing is a [RollbackEntity], so rollback is one loop.
+## Everything changing is a [Rollbackable], so rollback is one loop.
 ## Also, there are two clocks.
 ## [method get_tick] is the networking clock and goes forward beyond hitstop
 ## [method get_game_tick] is the current ingame time clock and stops at hitstop
@@ -130,6 +130,8 @@ static func step() -> void:
 
 	# ight, u cant rollback so cya!! :3
 	var limit = game_tick - MAX_ROLLBACK - 1
+	for entity in entities:
+		if entity.despawned_at <= limit: entity.destroyed()
 	entities.assign(entities.filter(func(entity): return entity.despawned_at > limit))
 
 ## Records the tick, freeze timer, and hit mask
@@ -148,9 +150,9 @@ static func rollback(past_tick: int) -> bool:
 		hit_mask = saved[2]
 	tick = past_tick
 	
-	# do destruction if we're beyond 
+	# do destruction if they didn't exist back then
 	for entity in entities:
-		if entity.despawned_at > past_tick: entity.destroyed()
+		if entity.spawned_at > game_tick: entity.destroyed()
 
 	# kay, just now get the entities who spawned in during this time
 	entities.assign(entities.filter(func(entity): return entity.spawned_at <= game_tick))
@@ -182,3 +184,4 @@ static func reset() -> void:
 	_freeze_until = -NEVER
 	_inputs = [ NONE, NONE ]
 	_history.clear()
+	input_source = Callable()

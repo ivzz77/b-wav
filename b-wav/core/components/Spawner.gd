@@ -12,7 +12,7 @@ extends Rollbackable
 ## bullets are gone. Bullets are packed ints in [member bullets], in 1/256 pixels.
 ## magical
 
-enum Kind { CIRCLE, HEART, SMALL, WIDE }
+enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2 }
 
 ## Collision radius per kind, in pixels
 const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 15, Kind.SMALL: 10, Kind.WIDE: 10 }

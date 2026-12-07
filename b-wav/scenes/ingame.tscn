@@ -11,7 +11,11 @@
 [ext_resource type="Texture2D" uid="uid://e872qunhycbq" path="res://assets/sprites/attacked.png" id="8_7c6ls"]
 [ext_resource type="Texture2D" uid="uid://i6esvftb8mjj" path="res://assets/sprites/bullet.png" id="8_infyg"]
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="9_xcqtk"]
+[ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="11_4nbfl"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
+[ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
+[ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
+[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
 shader = ExtResource("3_afxy4")
@@ -35,8 +39,9 @@ shader_parameter/pad_radius = 50.0
 shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
 
-[node name="Ingame" type="Node2D" unique_id=1773658380 node_paths=PackedStringArray("circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+[node name="Ingame" type="Node2D" unique_id=1773658380 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
 script = ExtResource("1_y7rqt")
+claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
 circle_sprite = NodePath("Bullets/Circle")
 heart_sprite = NodePath("Bullets/Heart")
 small_sprite = NodePath("Bullets/Small")
@@ -189,6 +194,19 @@ offset_bottom = 500.0
 
 [node name="Circle" type="Sprite2D" parent="Bullets" unique_id=533620555]
 texture = ExtResource("8_infyg")
+
+[node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+texture = ExtResource("11_4nbfl")
+
+[node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
+texture = ExtResource("12_eqmqd")
+
+[node name="Claw3" type="Sprite2D" parent="Bullets" unique_id=1662143044]
+texture = ExtResource("13_commu")
+
+[node name="Eye" type="Sprite2D" parent="Bullets" unique_id=167543793]
+visible = false
+texture = ExtResource("14_eqmqd")
 
 [node name="WideBullet" type="Sprite2D" parent="Bullets" unique_id=230222176]
 scale = Vector2(1, 0.5)

@@ -4,12 +4,12 @@ extends Rollbackable
 ## A player. Moves from its input, counts its timers down, takes hits, and calls
 ## [method act] while a button is held, which is where each character's own
 ## logic goes (see characters/Kat.gd).
-
+##
 ## Health, i-frames and 6 timers are packed one per byte in [member bytes].
 ## Timers count down every 4th tick.
 ## implementation by magical :3
 
-enum Action { FOCUSING = 1, ATTACK = 2, SPECIAL = 4 }
+enum Action { FOCUSING = 1, ATTACK = 2, SPECIAL = 4, BRUSH = 8, BEAM = 16, CLAW = 32 }
 
 const MAX_STOCKS = 3
 const MAX_HEALTH = 3
@@ -40,11 +40,9 @@ var last_attack = -World.NEVER
 func _init() -> void:
 	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack", "stocks" ]
 
-## Bitwise variant of state[n]
 static func get_byte(state: int, n: int) -> int:
 	return (state >> (n * 8)) & 0xFF
 
-## Bitwise variant of state[n] = value (clamped to a byte)
 static func set_byte(state: int, n: int, value: int) -> int:
 	var shift = n * 8
 	return (state & ~(0xFF << shift)) | (clampi(value, 0, 0xFF) << shift)
@@ -81,6 +79,8 @@ func tick(t: int) -> void:
 ## bullets (which gets freed) and returns true if we got hit.
 func check_hits(t: int) -> bool:
 	if get_iframes() != 0: return false
+	if not Round.is_fighting(): return false
+
 	for entity in World.entities:
 		if not entity is Spawner or not entity.is_alive() or entity.player == player: continue
 		var n = entity.hit_test(x, y, HIT_RADIUS * World.FP, t)
@@ -108,11 +108,13 @@ func get_iframes() -> int: return get_byte(bytes, IFRAME_BYTE)
 ## Did we finish counting down from [param timer]?
 func is_ready(timer: int) -> bool: return get_byte(bytes, timer + 2) == 0
 
-## Locks timer [param timer] (0..5) for about [param ticks] ticks (rounded up to 4, at most 1020)
-func set_cooldown(timer: int, ticks: int) -> void:
-	bytes = set_byte(bytes, timer + 2, ceili(ticks / 4.0))
+## Locks timer [param timer] (0..5) for about [param ticks] ticks (rounded up to 4, max is like 1020)
+func set_cooldown(timer: int, ticks: int) -> void: bytes = set_byte(bytes, timer + 2, ceili(ticks / 4.0))
 
-## Where we are, in pixels
+## Gets the cooldown for [param timer] in ticks (make sure to use World.TPS to convert to a ratio)
+func get_cooldown(timer: int) -> void: return get_byte(bytes, timer + 2)
+
+## Where we are in px
 func get_position() -> Vector2: return Vector2(x, y) / World.FP
 
 ## Ight this our opp

@@ -3,13 +3,9 @@ class_name Rollbackable
 ## Anything whose state has to rewind on rollback, such as characters and spawners.
 ## The ONLY rule here is that every value that changes during the simulation
 ## lives in a property whose name is listed in [member rollback_fields].
-## World saves those after every step and puts them back on rollback, 
+## World saves those after every step and puts them back on rollback,
 ## so [method tick] has to make the same calls and the same math every time.
 ## Arrays and packed arrays are copied, normal values (by ref) are just stored.
-##
-## Please note that it's a bit slower than rollback branch because we dynamically
-## set members for this class. Should be fine for the ease of how fast it is to implement
-## stuff on here.
 ##
 ## magical
 
@@ -30,6 +26,10 @@ func is_alive() -> bool: return despawned_at == World.NEVER
 
 ## Called when destroyed
 func destroyed() -> void: pass
+
+## Helper if you actually want to render custom stuff
+## outside of the renderer if you need it
+func render(_parent: Node2D, _t: int) -> void: pass
 
 ## Remember our state for game tick [param t]
 func remember(t: int) -> void:

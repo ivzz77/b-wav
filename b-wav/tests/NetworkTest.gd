@@ -10,14 +10,15 @@ enum Mode { LOCAL, UDP_HOST, UDP_CLIENT, WEBRTC }
 
 enum Screen { MENU, HOSTING, JOINING, PLAYING }
 
-# [ up, left, down, right, focus, attack, special ]
-const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_SPACE, KEY_E ]
-const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P ]
+# [ up, left, down, right, focus, attack, special, brush, beam, claw ]
+const KEYS_P1 = [ KEY_W, KEY_A, KEY_S, KEY_D, KEY_SHIFT, KEY_SPACE, KEY_E, KEY_Q, KEY_R, KEY_F ]
+const KEYS_P2 = [ KEY_I, KEY_J, KEY_K, KEY_L, KEY_U, KEY_O, KEY_P, KEY_Y, KEY_H, KEY_SEMICOLON ]
 
 @export var udp_base_port = 7000
 @export var input_delay = 2
 
 @export_group("Sprites")
+@export var claw_sprites: Array[Sprite2D] = []
 @export var circle_sprite: Sprite2D
 @export var heart_sprite: Sprite2D
 @export var small_sprite: Sprite2D
@@ -56,6 +57,8 @@ func _ready() -> void:
 	BulletRenderer.add_bullet_pool(Spawner.Kind.HEART, heart_sprite)
 	BulletRenderer.add_bullet_pool(Spawner.Kind.SMALL, small_sprite)
 	BulletRenderer.add_bullet_pool(Spawner.Kind.WIDE, wide_sprite)
+	for i in claw_sprites.size():
+		BulletRenderer.add_bullet_pool(Spawner.Kind.CLAW_1 + i, claw_sprites[i])
 
 	if not input_source.is_valid(): input_source = _read_keys
 
@@ -221,11 +224,14 @@ func _read_keys(keys: Array) -> Array:
 	if Input.is_physical_key_pressed(keys[1]): direction.x -= 1
 	if Input.is_physical_key_pressed(keys[2]): direction.y += 1
 	if Input.is_physical_key_pressed(keys[3]): direction.x += 1
-
+	
 	var actions = 0
 	if Input.is_physical_key_pressed(keys[4]): actions |= Character.Action.FOCUSING
 	if Input.is_physical_key_pressed(keys[5]): actions |= Character.Action.ATTACK
 	if Input.is_physical_key_pressed(keys[6]): actions |= Character.Action.SPECIAL
+	if Input.is_physical_key_pressed(keys[7]): actions |= Character.Action.BRUSH
+	if Input.is_physical_key_pressed(keys[8]): actions |= Character.Action.BEAM
+	if Input.is_physical_key_pressed(keys[9]): actions |= Character.Action.CLAW
 	return [ direction.normalized(), actions ]
 
 # (x, y, actions) the same way NetworkWorld packs it
