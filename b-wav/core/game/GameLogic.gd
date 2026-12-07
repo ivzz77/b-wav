@@ -1,3 +1,4 @@
+class_name GameLogic
 extends Node2D
 
 # the game!! connecting lives in Network.gd and controls come from the Input Map
@@ -5,7 +6,12 @@ extends Node2D
 # magical
 
 signal failed(reason: String)
+signal left
 enum Mode { LOCAL, LAN_HOST, LAN_JOIN, QUICK_PLAY, CREATE, JOIN }
+const INGAME_SCENE = "res://scenes/ingame.tscn"
+
+const GAME_OVER_SECONDS = 5.0
+
 const ACTIONS = {
 	"focus": Character.Action.FOCUSING, "attack": Character.Action.ATTACK, "special": Character.Action.SPECIAL,
 	"mobility_atk": Character.Action.BRUSH, "first_atk": Character.Action.CLAW, "second_atk": Character.Action.BEAM,
@@ -33,6 +39,24 @@ const ACTIONS = {
 var mode = Mode.LOCAL
 var running = false
 var _shake = 0.0
+var _match_started = false
+var _match_ended = false
+var _left = false
+var _unlisten: Array[Callable] = []
+
+static var _active: GameLogic
+static var _next = [ Mode.LOCAL, "", "" ]
+static var last_error = ""
+
+## puts ingame under [param parent] and starts [param how] in it. its so the battle ui and stuff
+## can do whatever they want
+static func play(parent: Node, how: Mode, lobby: String = "", password: String = "") -> GameLogic:
+	_next = [ how, lobby, password ]
+	last_error = ""
+	var game: GameLogic = load(INGAME_SCENE).instantiate()
+	parent.add_child(game)
+	parent.move_child(game, 0)
+	return game
 
 func _ready() -> void:
 	Character.sprites = player_sprites
@@ -40,20 +64,27 @@ func _ready() -> void:
 	var pools = { Spawner.Kind.CIRCLE: circle_sprite, Spawner.Kind.HEART: heart_sprite, Spawner.Kind.SMALL: small_sprite, Spawner.Kind.WIDE: wide_sprite }
 	for i in claw_sprites.size(): pools[Spawner.Kind.CLAW_1 + i] = claw_sprites[i]
 	for kind in pools: Spawner.add_bullet_pool(kind, pools[kind])
-	World.player_hit.listen(_on_hit)
+	_active = self
+	_unlisten.append(World.player_hit.listen(_on_hit))
 
 	Network.lobby_url = lobby_url
 	Network.ice_servers = [ { "urls": [ stun_url ] } ]
 	if turn_url != "": Network.ice_servers.append({ "urls": [ turn_url ], "username": turn_username, "credential": turn_password })
-	Network.failed.listen(_on_failed)
+	_unlisten.append(Network.failed.listen(_on_failed))
 	
-	# IM testing
-	start(Mode.LOCAL)
+	# whatever the menu asked for (hidden till it actually starts, the menu shows the searching)
+	visible = false
+	start(_next[0], _next[1], _next[2])
+	_next = [ Mode.LOCAL, "", "" ]
 
 func _exit_tree() -> void:
+	for unlisten in _unlisten: unlisten.call()
+	_unlisten.clear()
+
+	# (a new match might've started already, that one's not ours to stop)
+	if _active != self: return
+	_active = null
 	stop()
-	Network.failed.clear()
-	World.player_hit.clear()
 	NetworkWorld.disconnect_all()
 
 func _process(delta: float) -> void:
@@ -76,19 +107,33 @@ func _physics_process(_delta: float) -> void:
 		NetworkWorld.set_local_input(_read_input(""))
 		NetworkWorld.update()
 
+	# it's on once we're through to them (straight away for local)
+	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started):
+		_match_started = true
+		visible = true
+		Signals.match_start.emit()
+
+	# game over? show it for a bit, then back to the menu
+	var current = Round.current()
+	if not _match_ended and current != null and current.is_over():
+		_match_ended = true
+		get_tree().create_timer(GAME_OVER_SECONDS).timeout.connect(leave)
+
 	# (someone's gone once the game's over)
 	if has_node("Border") and World.player(0) != null and World.player(1) != null:
 		$Border.material.set_shader_parameter("position_a", World.player(0).get_position())
 		$Border.material.set_shader_parameter("position_b", World.player(1).get_position())
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: start(Mode.LOCAL)
+	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: leave()
 
 ## [param lobby] and [param password] are only for CREATE / JOIN
 func start(how: Mode, lobby: String = "", password: String = "") -> void:
 	stop()
 	mode = how
 	running = true
+	_match_started = false
+	_match_ended = false
 	World.spawn(Kat.new(0, Vector2(-862.0, 0)))
 	World.spawn(Kat.new(1, Vector2(862.0, 0)))
 	World.spawn(Round.new())
@@ -106,6 +151,15 @@ func stop() -> void:
 	NetworkWorld.reset()
 	World.reset()
 
+## bye
+func leave() -> void:
+	if _left: return
+	_left = true
+	stop()
+	if _match_started: Signals.match_end.emit()
+	left.emit()
+	queue_free()
+
 ## bro hurry
 func is_connecting() -> bool:
 	return running and mode != Mode.LOCAL and not NetworkWorld.started
@@ -114,8 +168,9 @@ func _on_hit(_who: int) -> void:
 	_shake = 8.0
 
 func _on_failed(reason: String) -> void:
-	stop.call_deferred()
+	last_error = reason
 	failed.emit(reason)
+	leave.call_deferred()
 
 # a player's (x, y, actions). [param prefix] is "" or "p2_"
 func _read_input(prefix: String) -> Vector3i:

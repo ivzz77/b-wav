@@ -30,8 +30,8 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if in_match:
-		player_1 = World.characters[World.local_id]
-		player_2 = World.characters[World.peer_id]
+		#player_1 = World.characters[World.local_id]
+		#player_2 = World.characters[World.peer_id]
 		
 		updateAutoAimMarker()
 		updateAbilityCooldowns()
