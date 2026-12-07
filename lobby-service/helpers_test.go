@@ -53,6 +53,13 @@ func lobbyExists(s *testServer, name string) bool {
 	return ok
 }
 
+// quickLobbyCount returns how many quick-play lobbies the server currently lists.
+func quickLobbyCount(s *testServer) int {
+	s.server.quickMu.Lock()
+	defer s.server.quickMu.Unlock()
+	return len(s.server.quickLobbies)
+}
+
 // testClient is one simulated game client connected to the lobby server.
 type testClient struct {
 	t    *testing.T
