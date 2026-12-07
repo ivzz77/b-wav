@@ -6,6 +6,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/coder/websocket"
@@ -29,6 +31,11 @@ type lobbyServer struct {
 	origin         string
 	lobbies        lobbyMap
 	connectedPeers peerMap
+
+	// quick-play lobbies have no name, so they live here instead of in lobbies.
+	// Lock order: quickMu may only TryLock a lobby's lock, while a lobby's lock may be held while locking quickMu.
+	quickLobbies []*lobby
+	quickMu      sync.Mutex
 }
 
 func NewLobbyServer(origin string) *lobbyServer {
@@ -109,6 +116,40 @@ func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	conn.Close(closeStatus, closeReason)
+}
+
+// Returns a quick-play lobby with room to start a game, creating one if none exists. The returned
+// lobby's lock is HELD, so a join can happen before anyone else fills it; the caller must unlock it (use joinLocked)
+//
+// Locked lobbies are assumed to be full (or being sealed) and are skipped. This uses TryLock instead of Lock
+// since sealLocked holds a lobby lock while locking quickMu, so blocking here could deadlock.
+//
+// Playes joining in very quick succession may not find each other
+func (server *lobbyServer) FindQuickLobby() *lobby {
+	server.quickMu.Lock()
+	defer server.quickMu.Unlock()
+
+	for _, l := range server.quickLobbies {
+		if !l.mu.TryLock() {
+			continue
+		}
+		if !l.sealed && len(l.id_map) < LOBBY_MIN_PEERS_TO_START {
+			return l
+		}
+		l.mu.Unlock()
+	}
+
+	l := newQuickLobby(server)
+	l.mu.Lock() // uncontended, nobody else can see it yet
+	server.quickLobbies = append(server.quickLobbies, l)
+	return l
+}
+
+// removeQuickLobby removes l from the quick-play list. Does nothing if l isn't in it. Safe to call while holding l's lock
+func (server *lobbyServer) removeQuickLobby(l *lobby) {
+	server.quickMu.Lock()
+	defer server.quickMu.Unlock()
+	server.quickLobbies = slices.DeleteFunc(server.quickLobbies, func(other *lobby) bool { return other == l })
 }
 
 // authenticate processes messages until the peer leaves the unauthenticated

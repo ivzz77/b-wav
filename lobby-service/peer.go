@@ -252,7 +252,9 @@ func (s *peerNoLobby) handleCreate(ctx context.Context, p *peer, msg protocol.Cr
 }
 
 func (s *peerNoLobby) handleJoin(ctx context.Context, p *peer, msg protocol.Join) error {
-	// TODO: QUICK PLAY LOBBIES currently not implemented at all yet.
+	if msg.Name == "" {
+		return s.handleQuickJoin(ctx, p)
+	}
 
 	// joining a lobby with a password should have its own rate limit, implement this eventually
 	lob, ok := p.server.lobbies.Load(msg.Name)
@@ -262,6 +264,26 @@ func (s *peerNoLobby) handleJoin(ctx context.Context, p *peer, msg protocol.Join
 
 	if err := lob.Join(ctx, p, msg.Password); err != nil {
 		return fmt.Errorf("failed to join lobby: %w", err)
+	}
+
+	p.state = &peerInLobby{}
+	return nil
+}
+
+// joins a quick-play lobby. password is ignored since quick-play lobbies never have one
+func (s *peerNoLobby) handleQuickJoin(ctx context.Context, p *peer) error {
+	// lobby is returned locked and was checked to have room, so the join can't be rejected for being full or sealed
+	lob := p.server.FindQuickLobby()
+	err := lob.joinLocked(ctx, p)
+	if err != nil && len(lob.id_map) == 0 {
+		// p's connection failed on an empty lobby (probably one just made for it). remove it, like lobby.Open does
+		lob.sealLocked(protocol.Seal{Code: protocol.SealServerError, Reason: "failed to join quick-play lobby"})
+	}
+	lob.mu.Unlock()
+
+	if err != nil {
+		// %v rather than %w, since this is a send error and never a connectFailure, so the connection is closed
+		return fmt.Errorf("failed to join quick-play lobby: %v", err)
 	}
 
 	p.state = &peerInLobby{}

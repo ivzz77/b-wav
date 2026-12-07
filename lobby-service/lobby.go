@@ -98,6 +98,21 @@ func newLobby(server *lobbyServer, name, password string) (*lobby, *lobbyCreateE
 	}, nil
 }
 
+// creates an unnamed quick-play lobby. Skips newLobby's validation, which rejects empty names so that
+// CREATE can never make a lobby that looks like a quick-play one.
+func newQuickLobby(server *lobbyServer) *lobby {
+	return &lobby{
+		server:  server,
+		name:    "",
+		next_id: LOBBY_ID_OFFSET,
+		id_map:  make(map[int]*peer),
+	}
+}
+
+func (l *lobby) IsQuickPlay() bool {
+	return l.name == ""
+}
+
 func (l *lobby) Name() string {
 	return l.name
 }
@@ -267,12 +282,11 @@ func (l *lobby) Leave(p *peer) {
 	delete(l.id_map, peer_id)
 	l.updateCachedPeers()
 
-	// last one out removes the lobby. seal it first, so a peer that already loaded this lobby from the map and is
-	// waiting on the lock can't join a lobby nobody else can find
+	// last one out removes the lobby. sealing (rather than only removing it) to make sure essential sealing
+	// logic is always ran. Prevents a peer that already loaded this lobby and is waiting on the lock from joining
 	if len(l.id_map) == 0 {
 		l.hostId = 0
-		l.sealed = true
-		l.server.lobbies.CompareAndDelete(l.Name(), l)
+		l.sealLocked(protocol.Seal{Code: protocol.SealServerError, Reason: "all peers left"})
 		return
 	}
 
@@ -397,9 +411,14 @@ func (l *lobby) sealLocked(msg protocol.Seal) {
 	}
 	l.sealed = true
 
-	// remove from the map now, so the name is free for a new lobby even while peers are still disconnecting.
-	// CompareAndDelete, so a newer lobby with the same name is never removed
-	l.server.lobbies.CompareAndDelete(l.Name(), l)
+	// remove from the server now, so the name is free for a new lobby even while peers are still disconnecting.
+	if l.IsQuickPlay() {
+		// locking quickMu while holding l.mu is safe since FindQuickLobby only ever TryLocks lobbies
+		l.server.removeQuickLobby(l)
+	} else {
+		// CompareAndDelete, so a newer lobby with the same name is never removed
+		l.server.lobbies.CompareAndDelete(l.Name(), l)
+	}
 
 	// notify every peer. nothing cancels a seal, so there's no parent context
 	notifyCtx := context.Background()
