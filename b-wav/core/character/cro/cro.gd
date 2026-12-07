@@ -5,8 +5,10 @@ extends Character
 
 enum WingSide { LEFT = -1, RIGHT = 1 }
 
-const WING_COOLDOWN_SLOT := 0
+const LEFT_WING_SLOT := 0
+const RIGHT_WING_SLOT := 2
 const WING_COOLDOWN_TICKS := World.TPS
+const WING_AIM_MESSAGE := 2 #input tick, fixed x, fixed y
 const RETREAT_SLOT := 1
 const RETREAT_COOLDOWN := 120
 const RETREAT_TICKS := 8
@@ -15,7 +17,9 @@ const RETREAT_DISTANCE := 320.0
 var retreat_until := -1
 var retreat_step := Vector2i.ZERO
 var _wingbeat: Node2D
-
+var _game: GameLogic
+var _unlisten_aim: Callable
+var _last_sampled := -1
 # Keep sampled local input across rollback
 var _aim_inputs: Dictionary[int, Vector2] = {}
 
@@ -26,11 +30,62 @@ func _init(player_id: int = 0, position: Vector2 = Vector2.ZERO) -> void:
 	animations["idle"] = AnimationData.new(["kat.png"], [0], 8, true)
 	animations["hurt"] = AnimationData.new(["kat_damaged.png"], [0], IFRAMES)
 	animations["attack"] = AnimationData.new(["kat_claw_1.png", "kat_claw_2.png", "kat_claw_3.png", "kat.png"], [0, 3, 7, 13], 15)
+	_game = GameLogic._active
+	if is_instance_valid(_game) and _game.running:
+		_game.get_tree().physics_frame.connect(_sample_aim)
+		if _game.mode != GameLogic.Mode.LOCAL:
+			_unlisten_aim = NetworkWorld.on_peer_event(_receive_aim)
 
-func record_aim(t: int, world_position: Vector2) -> void:
-	var edge := Vector2(World.ARENA)
-	_aim_inputs[t] = world_position.snappedf(1.0 / World.FP).clamp(-edge, edge)
-	_aim_inputs.erase(t - World.HISTORY)
+func destroyed() -> void:
+	if is_instance_valid(_game) and _game.is_inside_tree():
+		var frame := _game.get_tree().physics_frame
+		if frame.is_connected(_sample_aim): frame.disconnect(_sample_aim)
+	if _unlisten_aim.is_valid(): _unlisten_aim.call()
+	super()
+
+func record_aim(input_tick: int, position: Vector2) -> void:
+	if position.is_finite():
+		var edge := Vector2(World.ARENA)
+		_aim_inputs[input_tick] = position.snappedf(1.0 / World.FP).clamp(-edge, edge)
+
+func _sample_aim() -> void:
+	_aim_inputs.erase(World.tick - World.MAX_ROLLBACK)
+	var online: bool = _game.mode != GameLogic.Mode.LOCAL
+	if not _game.can_process() or (online and not NetworkWorld.started): return
+	if player != (NetworkWorld.local_id if online else 0): return
+
+	var input_tick: int = World.tick + 1 + (NetworkWorld.input_delay if online else 0)
+	if input_tick > _last_sampled:
+		_last_sampled = input_tick
+		if Input.is_action_pressed("first_atk") or Input.is_action_pressed("second_atk"):
+			record_aim(input_tick, _game.get_global_mouse_position())
+
+	if online:
+		# Peer events ride the same datagram as controls. Resend unacknowledged samples with them.
+		var message := StreamPeerBuffer.new()
+		for t in _aim_inputs:
+			var aim := _aim_inputs[t]
+			if t <= NetworkWorld._state.acked or not aim.is_finite(): continue
+			message.put_32(t)
+			message.put_32(roundi(aim.x * World.FP))
+			message.put_32(roundi(aim.y * World.FP))
+		if message.get_size() > 0: NetworkWorld.fire_peer(WING_AIM_MESSAGE, message)
+
+func _receive_aim(kind: int, message: StreamPeerBuffer) -> void:
+	if kind != WING_AIM_MESSAGE or player != NetworkWorld.remote_id: return
+	if message.get_size() % 12 != 0: return
+	var rewind := World.NEVER
+	while message.get_available_bytes() >= 12:
+		var t := message.get_32()
+		var x_fixed := message.get_32()
+		var y_fixed := message.get_32()
+		if t <= maxi(0, World.tick - World.MAX_ROLLBACK) or t > World.tick + NetworkWorld.SIZE: continue
+		if _aim_inputs.has(t):
+			if _aim_inputs[t].is_finite(): continue
+			if t <= World.tick: rewind = mini(rewind, t - 1)
+		record_aim(t, Vector2(x_fixed, y_fixed) / World.FP)
+	# late cursor can change a shot 
+	if rewind != World.NEVER: NetworkWorld._resimulate(rewind)
 
 func tick(t: int) -> void:
 	var pressed: int = actions & ~previous_actions
@@ -92,19 +147,25 @@ func render(t: int) -> void:
 
 func act(t: int) -> void:
 	var pressed: int = actions & ~previous_actions
-	if (pressed & (Action.CLAW | Action.BEAM)) == 0 or not is_ready(WING_COOLDOWN_SLOT):
+	var left := (pressed & Action.CLAW) != 0 and is_ready(LEFT_WING_SLOT)
+	var right := (pressed & Action.BEAM) != 0 and is_ready(RIGHT_WING_SLOT)
+	if not (left or right):
+		return
+	var input_tick: int = World.tick + 1
+	var aim: Vector2 = _aim_inputs.get(input_tick, Vector2.INF)
+	if not aim.is_finite():
+		_aim_inputs[input_tick] = Vector2.INF
 		return
 
-	var target := opponent()
-	if target == null:
-		return
-	var endpoint: Vector2 = _aim_inputs.get(t, target.get_position())
-	var aim_offset := endpoint - get_position()
+	var aim_offset := aim - get_position()
 	if aim_offset == Vector2.ZERO:
 		return
-	var side := WingSide.LEFT if (pressed & Action.CLAW) != 0 else WingSide.RIGHT
-	set_cooldown(WING_COOLDOWN_SLOT, WING_COOLDOWN_TICKS)
-	World.spawn(Wing.new(self, aim_offset, side))
+	if left:
+		World.spawn(Wing.new(self, aim_offset, WingSide.LEFT))
+		set_cooldown(LEFT_WING_SLOT, WING_COOLDOWN_TICKS)
+	if right:
+		World.spawn(Wing.new(self, aim_offset, WingSide.RIGHT))
+		set_cooldown(RIGHT_WING_SLOT, WING_COOLDOWN_TICKS)
 	play("attack")
 	last_attack = t
 
@@ -147,7 +208,7 @@ class WindCurrent extends Rollbackable:
 				if start != end:
 					nearest = Geometry2D.get_closest_point_to_segment(Vector2.ZERO, start, end)
 				var kind: int = source.bullets[n * Spawner.STRIDE + 4]
-				var reach: float = RADIUS + Spawner.RADIUS.get(kind, 8)
+				var reach: float = RADIUS + (Wing.BULLET_RADIUS if source is Wing else Spawner.RADIUS.get(kind, 8))
 				if nearest.length_squared() <= reach * reach:
 					source.free_bullet(n)
 
@@ -184,11 +245,13 @@ class WindCurrent extends Rollbackable:
 		super()
 
 class Wing extends Spawner:
-	#claw_2.png.
-	const BULLET_KIND := Kind.CLAW_3
+	#claw_2.png
+	const BULLET_KIND := Kind.CLAW_5 + 1
+	const BULLET_RADIUS := 12
 	const SPEED_PER_TICK := 840.0 / World.TPS
-	const RANK_SPACING := 26.0
-	const LANE_SPACING := 32.0
+	const RANK_SPACING := 31.0
+	const LANE_SPACING := 38.0
+	const FULL_SPACING_DISTANCE := 128.0
 	const GUIDE_FORWARD_RATIO := 0.16
 	const GUIDE_HEIGHT_RATIO := 0.75
 	const STRAIGHT_START_RATIO := 0.35
@@ -219,11 +282,22 @@ class Wing extends Spawner:
 		bend.add_point(straight_start, guide - straight_start)
 
 		# Keep all three lanes on Cro's end
-		var spacing_scale := minf(1.0, span / (4.0 * LANE_SPACING))
+		var spacing_scale := minf(1.0, span / FULL_SPACING_DISTANCE)
 		for rank in range(-1, 2):
 			for lane in range(-1, 2):
 				var offset := Vector2(lane * LANE_SPACING, side * rank * RANK_SPACING) * spacing_scale
 				spawn_path(_wing_position.bind(offset), BULLET_KIND)
+
+	func create(_parent_node: Node2D) -> void:
+		if pools.has(BULLET_KIND): return
+		var sprite := Sprite2D.new()
+		sprite.texture = preload("res://assets/sprites/claw_2.png")
+		sprite.scale *= float(BULLET_RADIUS) / RADIUS[Kind.CLAW_3]
+		add_bullet_pool(BULLET_KIND, sprite)
+		sprite.free()
+
+	func hit_test(x: int, y: int, radius: int, t: int) -> int:
+		return super(x, y, radius + (BULLET_RADIUS - 8) * World.FP, t)
 
 	func _wing_position(age: int, offset: Vector2) -> Vector2:
 		var distance := age * SPEED_PER_TICK
