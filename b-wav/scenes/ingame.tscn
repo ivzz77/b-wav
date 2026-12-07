@@ -1,0 +1,222 @@
+[gd_scene format=3 uid="uid://dvcel5q2k4rq1"]
+
+[ext_resource type="Script" uid="uid://ln2b6c3fwf6u" path="res://tests/NetworkTest.gd" id="1_y7rqt"]
+[ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/sprites/kat.png" id="2_kexic"]
+[ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://assets/shaders/rings.gdshader" id="3_afxy4"]
+[ext_resource type="Texture2D" uid="uid://cfwjknkuqm7ka" path="res://assets/sprites/glow.png" id="4_giyuh"]
+[ext_resource type="Texture2D" uid="uid://d14o1x1g8naei" path="res://assets/sprites/cloak.png" id="5_gw74v"]
+[ext_resource type="Script" uid="uid://vkyodxguewks" path="res://assets/shaders/rotate.gd" id="6_7c6ls"]
+[ext_resource type="Texture2D" uid="uid://c6y2hy511hxul" path="res://assets/sprites/highlight.png" id="6_em82l"]
+[ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://assets/shaders/border.gdshader" id="7_gw74v"]
+[ext_resource type="Texture2D" uid="uid://e872qunhycbq" path="res://assets/sprites/attacked.png" id="8_7c6ls"]
+[ext_resource type="Texture2D" uid="uid://i6esvftb8mjj" path="res://assets/sprites/bullet.png" id="8_infyg"]
+[ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="9_xcqtk"]
+[ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="11_4nbfl"]
+[ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
+[ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
+[ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
+[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
+shader = ExtResource("3_afxy4")
+shader_parameter/radius = 20.0
+shader_parameter/ring = 600.0
+shader_parameter/size = 800.0
+shader_parameter/blur = 20.0
+shader_parameter/thickness = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7dryt"]
+shader = ExtResource("7_gw74v")
+shader_parameter/ant_color_1 = Color(1, 1, 1, 1)
+shader_parameter/ant_color_2 = Color(0, 0, 0, 0)
+shader_parameter/rect_size = Vector2(1920, 1080)
+shader_parameter/dash_count = 60.0
+shader_parameter/dash_ratio = 0.5
+shader_parameter/ant_width = 10.0
+shader_parameter/ant_speed = 1.0
+shader_parameter/close_radius = 100.0
+shader_parameter/pad_radius = 50.0
+shader_parameter/position_a = Vector2(-862, 0)
+shader_parameter/position_b = Vector2(0, 0)
+
+[node name="Ingame" type="Node2D" unique_id=1773658380 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+script = ExtResource("1_y7rqt")
+claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
+circle_sprite = NodePath("Bullets/Circle")
+heart_sprite = NodePath("Bullets/Heart")
+small_sprite = NodePath("Bullets/Small")
+wide_sprite = NodePath("Bullets/WideBullet")
+player_sprites = [NodePath("Kat1"), NodePath("Kat2")]
+
+[node name="Kat1" type="Sprite2D" parent="." unique_id=1906896402]
+position = Vector2(-862, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_kexic")
+
+[node name="Circle" type="ColorRect" parent="Kat1" unique_id=1136150760]
+material = SubResource("ShaderMaterial_cdfhm")
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = 400.0
+
+[node name="Glow" type="TextureRect" parent="Kat1" unique_id=749117708]
+self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
+z_index = -2
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+texture = ExtResource("4_giyuh")
+
+[node name="Magic" type="TextureRect" parent="Kat1" unique_id=1010498915]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("5_gw74v")
+script = ExtResource("6_7c6ls")
+speed = 30.0
+
+[node name="Ring" type="TextureRect" parent="Kat1" unique_id=691175593]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_em82l")
+
+[node name="HitVfx" type="TextureRect" parent="Kat1" unique_id=1919602617]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_7c6ls")
+
+[node name="Kat2" type="Sprite2D" parent="." unique_id=1604771631]
+position = Vector2(862, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_kexic")
+flip_h = true
+
+[node name="Circle" type="ColorRect" parent="Kat2" unique_id=1880854895]
+material = SubResource("ShaderMaterial_cdfhm")
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = 400.0
+
+[node name="Glow" type="TextureRect" parent="Kat2" unique_id=1960244899]
+self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
+z_index = -2
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+texture = ExtResource("4_giyuh")
+
+[node name="Magic" type="TextureRect" parent="Kat2" unique_id=283409857]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("5_gw74v")
+script = ExtResource("6_7c6ls")
+
+[node name="Ring" type="TextureRect" parent="Kat2" unique_id=1028040501]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("6_em82l")
+
+[node name="HitVfx" type="TextureRect" parent="Kat2" unique_id=860174614]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_7c6ls")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1843081622]
+zoom = Vector2(0.6, 0.6)
+
+[node name="Border" type="ColorRect" parent="." unique_id=1309550316]
+material = SubResource("ShaderMaterial_7dryt")
+offset_left = -920.0
+offset_top = -500.0
+offset_right = 920.0
+offset_bottom = 500.0
+
+[node name="Bullets" type="Node2D" parent="." unique_id=2115403234]
+
+[node name="Circle" type="Sprite2D" parent="Bullets" unique_id=533620555]
+texture = ExtResource("8_infyg")
+
+[node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+texture = ExtResource("11_4nbfl")
+
+[node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
+texture = ExtResource("12_eqmqd")
+
+[node name="Claw3" type="Sprite2D" parent="Bullets" unique_id=1662143044]
+texture = ExtResource("13_commu")
+
+[node name="Eye" type="Sprite2D" parent="Bullets" unique_id=167543793]
+visible = false
+texture = ExtResource("14_eqmqd")
+
+[node name="WideBullet" type="Sprite2D" parent="Bullets" unique_id=230222176]
+scale = Vector2(1, 0.5)
+texture = ExtResource("8_infyg")
+
+[node name="Heart" type="Sprite2D" parent="Bullets" unique_id=1661895222]
+texture = ExtResource("9_xcqtk")
+
+[node name="Small" type="Sprite2D" parent="Bullets" unique_id=1511162157]
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("8_infyg")
+
+[node name="Background" parent="." unique_id=1592671837 instance=ExtResource("11_4to6y")]

@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://chhlt1fm65ptv"]
+
+[ext_resource type="Script" uid="uid://bk7p50qs2166s" path="res://core/frontend/scripts/battle_menu.gd" id="1_3lyvl"]
+[ext_resource type="Texture2D" uid="uid://b0adrp23gmf1y" path="res://assets/sprites/Ability_Cooldown_Fill.png" id="2_etnys"]
+[ext_resource type="Texture2D" uid="uid://b8hibdp25bix8" path="res://assets/sprites/Ability_Cooldown_Outline.png" id="3_v0n17"]
+
+[node name="BattleMenu" type="Control" unique_id=166159243]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_3lyvl")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=157696635]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=1446588508]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="PanelContainer2" type="PanelContainer" parent="MarginContainer" unique_id=750464730]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="MarginContainer2" type="MarginContainer" parent="." unique_id=1414246295]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="P1_AbilityCooldownProgresses" type="HBoxContainer" parent="MarginContainer2" unique_id=1722570568]
+layout_mode = 2
+
+[node name="P1_HoldAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=42567963]
+modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+value = 50.0
+fill_mode = 3
+texture_over = ExtResource("2_etnys")
+texture_progress = ExtResource("3_v0n17")
+
+[node name="P1_MobilityAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=1585115386]
+modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+fill_mode = 3
+texture_over = ExtResource("2_etnys")
+texture_progress = ExtResource("3_v0n17")
+
+[node name="P1_Ability3CooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=236620719]
+modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+fill_mode = 3
+texture_over = ExtResource("2_etnys")
+texture_progress = ExtResource("3_v0n17")
+
+[node name="P2_AbilityCooldownProgresses" type="HBoxContainer" parent="MarginContainer2" unique_id=175553403]
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="P2_Ability3CooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=1962746770]
+modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+fill_mode = 3
+texture_over = ExtResource("2_etnys")
+texture_progress = ExtResource("3_v0n17")
+
+[node name="P2_MobilityAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=388075785]
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+fill_mode = 3
+tint_progress = Color(0.7882353, 0.5137255, 0.8980392, 1)
+
+[node name="P2_HoldAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=2025200311]
+custom_minimum_size = Vector2(75, 75)
+layout_mode = 2
+fill_mode = 3
+tint_progress = Color(0.7882353, 0.5137255, 0.8980392, 1)

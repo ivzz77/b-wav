@@ -1,0 +1,10 @@
+[bullet_manifest]
+CLAW_1: "sprites/claw_1.png"
+CLAW_2: "sprites/claw_1.png"
+CLAW_3: "sprites/claw_2.png"
+CLAW_3: "sprites/claw_2.png"
+CLAW_4: "sprites/claw_3.png"
+BULLET: "sprites/bullet.png"
+GLOW: "sprites/glow.png"
+HEART: "sprites/heart.png"
+WIDE: "sprites/wide_bullet.png"

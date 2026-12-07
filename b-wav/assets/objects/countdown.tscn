@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://d15xee27g6jmb"]
+
+[ext_resource type="FontFile" uid="uid://q6pc67ssrjeu" path="res://assets/font/playfair_regular.ttf" id="1_luqbu"]
+[ext_resource type="Script" uid="uid://dijd6cxkfw3v8" path="res://assets/scripts/round_countdown.gd" id="2_y5kh6"]
+[ext_resource type="FontFile" uid="uid://dl3wos3w63k0q" path="res://assets/font/arimo_bold_italic.ttf" id="3_y5kh6"]
+
+[node name="RichTextLabel" type="RichTextLabel" unique_id=1898276504]
+z_index = 10
+clip_contents = false
+offset_left = -960.0
+offset_top = -640.0
+offset_right = 960.0
+offset_bottom = 440.0
+scale = Vector2(1, 2)
+pivot_offset = Vector2(960, 540)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_outline_size = 1
+theme_override_constants/outline_size = 32
+theme_override_fonts/normal_font = ExtResource("1_luqbu")
+theme_override_font_sizes/normal_font_size = 512
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_y5kh6")
+
+[node name="Parallax2D" type="Parallax2D" parent="." unique_id=803331988]
+scroll_offset = Vector2(-2880, 443.75)
+repeat_size = Vector2(6833, 0)
+autoscroll = Vector2(256, 0)
+repeat_times = 9
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Parallax2D" unique_id=1207314358]
+modulate = Color(1, 1, 1, 0.10980392)
+offset_right = 3416.5
+offset_bottom = 87.5
+scale = Vector2(2, 0.5)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/normal_font = ExtResource("3_y5kh6")
+theme_override_font_sizes/normal_font_size = 64
+text = "ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready?"
+
+[node name="Parallax2D2" type="Parallax2D" parent="." unique_id=921170003]
+scroll_offset = Vector2(-2886, 700)
+repeat_size = Vector2(6833, 0)
+autoscroll = Vector2(-256, 0)
+repeat_times = 9
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Parallax2D2" unique_id=576567218]
+modulate = Color(1, 1, 1, 0.10980392)
+offset_right = 3416.5
+offset_bottom = 87.5
+scale = Vector2(2, 0.5)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/normal_font = ExtResource("3_y5kh6")
+theme_override_font_sizes/normal_font_size = 64
+text = "ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready? ready?"

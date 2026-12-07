@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c1n08pe72ptiy"]
 
-[ext_resource type="Shader" uid="uid://burh6jycn4cvc" path="res://core/shaders/fractal.gdshader" id="1_bkp1e"]
+[ext_resource type="Shader" uid="uid://burh6jycn4cvc" path="res://assets/shaders/fractal.gdshader" id="1_y0upk"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
-shader = ExtResource("1_bkp1e")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73vwm"]
+shader = ExtResource("1_y0upk")
 shader_parameter/max_steps = 24
 shader_parameter/ambient_light = 0.06
 shader_parameter/max_distance = 40.0
@@ -17,50 +17,27 @@ shader_parameter/world_scale = 5.0
 shader_parameter/dive_center = Vector3(1, 1, 1)
 shader_parameter/camera_back = 2.4
 
-[sub_resource type="GDScript" id="GDScript_r3wt4"]
-script/source = "extends ColorRect
-
-func _ready() -> void:
-	get_viewport().size_changed.connect(_on_size_changed)
-	_on_size_changed()
-
-func _on_size_changed() -> void:
-	size = get_viewport_rect().size
-"
-
-[node name="CanvasLayer" type="CanvasLayer" unique_id=114194041]
+[node name="Background" type="CanvasLayer" unique_id=1592671837]
 layer = -10
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=869365305]
-z_index = -5
-texture_filter = 2
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=90208708]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch = true
+stretch_shrink = 2
 
-[node name="ViewportFrame" type="SubViewport" parent="SubViewportContainer" unique_id=1219898791]
-disable_3d = true
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1581245113]
 handle_input_locally = false
-texture_mipmap_bias = 2.0
-positional_shadow_atlas_16_bits = false
-positional_shadow_atlas_quad_0 = 0
-positional_shadow_atlas_quad_1 = 0
-positional_shadow_atlas_quad_2 = 0
-positional_shadow_atlas_quad_3 = 0
-oversampling = false
+size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="Background" type="ColorRect" parent="SubViewportContainer/ViewportFrame" unique_id=1043086677]
-z_index = -2
-material = SubResource("ShaderMaterial_cdfhm")
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport" unique_id=1882785101]
+material = SubResource("ShaderMaterial_73vwm")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(2, 2)
-color = Color(0.18431373, 0.08627451, 0.12156863, 1)
-script = SubResource("GDScript_r3wt4")
