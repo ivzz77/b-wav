@@ -249,8 +249,8 @@ class Wing extends Spawner:
 	const BULLET_KIND := Kind.CLAW_5 + 1
 	const BULLET_RADIUS := 12
 	const SPEED_PER_TICK := 840.0 / World.TPS
-	const RANK_SPACING := 31.0
-	const LANE_SPACING := 38.0
+	const RANK_SPACING := 70.0
+	const LANE_SPACING := 100.0
 	const FULL_SPACING_DISTANCE := 128.0
 	const GUIDE_FORWARD_RATIO := 0.16
 	const GUIDE_HEIGHT_RATIO := 0.75
