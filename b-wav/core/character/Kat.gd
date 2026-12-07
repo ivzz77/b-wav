@@ -18,10 +18,13 @@ const CLAW_ATTACK_ID = 2
 const BRUSH_TICKS = 1 * World.TPS
 const BRUSH_SPEED_MULTIPLIER = 1.5
 const SAMPLE_DISTANCE = 10.0
-const MIN_DIAMETER = 32.0
-const MIN_ASPECT = 0.2
-const CLOSE_FRACTION = 0.25
-const MIN_TURN = TAU * 2.0 / 6.0
+const MIN_DIAMETER = 40.0
+const MIN_ASPECT = 0.5
+const CLOSE_DISTANCE = 40.0
+const CLOSE_FRACTION = 0.4
+const LATE_CLOSE_FRACTION = 0.7
+const MIN_TURN = TAU * 0.7
+const MIN_LOOP_POINTS = 5
 
 const EYE_LIFETIME_TICKS = 15 * World.TPS
 const EYE_SHOTS = 2
@@ -346,7 +349,7 @@ func apply_input(input: Vector3i) -> void:
 
 # woah
 func act(t: int) -> void:
-	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 24, Claw)
+	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 48, Claw)
 	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
 	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
@@ -428,22 +431,36 @@ static func _line(width: float) -> Line2D:
 	line.z_index = Z_INDEX
 	return line
 
-static func closes_loop(stroke: PackedVector2Array, box: Rect2) -> bool:
-	var tip = stroke[-1]
-	var diameter = minf(box.size.x, box.size.y)
-	var longest_side = maxf(box.size.x, box.size.y)
-	if diameter < MIN_DIAMETER or diameter < MIN_ASPECT * longest_side: return false
-	if tip.distance_to(stroke[0]) > diameter * CLOSE_FRACTION: return false
+static func find_loop(stroke: PackedVector2Array, fraction: float) -> Rect2:
+	var last = stroke.size() - 1
+	if last < MIN_LOOP_POINTS: return Rect2()
+	var tip = stroke[last]
+	var box = Rect2(tip, Vector2.ZERO)
 
+	# walk backwards, so the newest (tightest) loop wins
+	for start in range(last - 1, -1, -1):
+		box = box.expand(stroke[start])
+		if last - start < MIN_LOOP_POINTS: continue
+		var diameter = minf(box.size.x, box.size.y)
+		var reach = maxf(CLOSE_DISTANCE, diameter * fraction)
+		var crossed = start + 1 < last - 1 and Geometry2D.segment_intersects_segment(stroke[last - 1], tip, stroke[start], stroke[start + 1]) != null
+		if (crossed or tip.distance_to(stroke[start]) <= reach) and closes_loop(stroke.slice(start), box):
+			return box
+	return Rect2()
+
+static func closes_loop(loop: PackedVector2Array, box: Rect2) -> bool:
+	var diameter = minf(box.size.x, box.size.y)
+	if diameter < MIN_DIAMETER or diameter < MIN_ASPECT * maxf(box.size.x, box.size.y): return false
+
+	# how far around the middle we went, counting the gap we closed
 	var center = box.get_center()
 	var winding = 0.0
-	var previous = stroke[0]
-	for i in range(1, stroke.size()):
-		var current = stroke[i]
-		
+	for i in range(loop.size()):
+		var previous = loop[i]
+		var current = loop[(i + 1) % loop.size()]
+
 		# Reject strokes that cut across the center on their way back.
 		var nearest = Geometry2D.get_closest_point_to_segment(center, previous, current)
 		if nearest.distance_to(center) < diameter * 0.1: return false
 		winding += (previous - center).angle_to(current - center)
-		previous = current
 	return absf(winding) >= MIN_TURN
