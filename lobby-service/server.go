@@ -6,8 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"os"
-	"strings"
 	"time"
 
 	"github.com/coder/websocket"
@@ -15,9 +13,6 @@ import (
 )
 
 const (
-	// origin of the server stored in ENV
-	// include scheme, exclude path and port, e.g. "wss://example.com", otherwise client will (should) reject the challenge
-	ENV_LOBBY_ORIGIN = "LOBBY_ORIGIN"
 	// time a client has to complete authentication
 	AUTH_TIMEOUT = 30 * time.Second
 	// time between keepalive pings
@@ -36,14 +31,10 @@ type lobbyServer struct {
 	connectedPeers peerMap
 }
 
-func NewLobbyServer() (*lobbyServer, error) {
-	origin := strings.ToLower(os.Getenv(ENV_LOBBY_ORIGIN))
-	if origin == "" {
-		return nil, errors.New(ENV_LOBBY_ORIGIN + " is not set")
-	}
+func NewLobbyServer(origin string) *lobbyServer {
 	return &lobbyServer{
 		origin: origin,
-	}, nil
+	}
 }
 
 func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
