@@ -463,7 +463,7 @@ layout_mode = 2
 [node name="LineEdit" type="LineEdit" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl" unique_id=1844210388]
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "ws://localhost:8765"
+placeholder_text = "wss://bwav.lightbeam.fun/lobby"
 
 [node name="PanelContainer2" type="PanelContainer" parent="Settings/VBoxContainer" unique_id=6544535]
 layout_mode = 2
