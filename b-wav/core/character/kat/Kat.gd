@@ -42,8 +42,8 @@ var _stroke: Line2D
 
 ## claw!!
 class Claw extends Spawner:
-	func pattern(age: int) -> void:
-		if age != 0: return
+	func _init(by: Character, facing: float) -> void:
+		super(by, facing)
 		for i in range(12): spawn_polar(i * 30.0, 10.0, Kind.SMALL, 30.0)
 
 ## aimed attack technology ...
@@ -51,13 +51,16 @@ class Hearts extends Spawner:
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
 		length = 31
+		wave()
 
+	# second wave re-aims at wherever they went
 	func pattern(age: int) -> void:
-		if age == 30:
-			var target = World.characters[1 - player].get_position()
-			angle = rad_to_deg((target - origin).angle())
-		elif age != 0:
-			return
+		if age != 30: return
+		var target = World.characters[1 - player].get_position()
+		angle = rad_to_deg((target - origin).angle())
+		wave()
+
+	func wave() -> void:
 		for i in range(10): spawn_polar(i * 36.0, 13.0, Kind.HEART, 20.0)
 
 ## 3x3 claws :3
@@ -68,14 +71,13 @@ class Primary extends Spawner:
 		super(by, facing)
 		kind = Kind.CLAW_1 + clampi(power, 1, POWER_LEVELS) - 1
 		length = CLAW_LIFETIME_TICKS
-
-	func pattern(age: int) -> void:
-		if age == CLAW_LIFETIME_TICKS: bullets.clear()
-		if age != 0: return
 		for depth in range(CLAW_SPEEDS.size()):
 			for lane in range(-1, 2):
 				var velocity = Vector2(CLAW_SPEEDS[depth], lane * (10.0 + depth * 12.0)) / World.TPS
 				spawn(Vector2(depth * 24.0, lane * 28.0), velocity, kind)
+
+	func pattern(age: int) -> void:
+		if age == CLAW_LIFETIME_TICKS: bullets.clear()
 
 class Beam extends Spawner:
 	static func ease_out_expo(t: float) -> float:
@@ -91,7 +93,6 @@ class Beam extends Spawner:
 	const COAST_TIME = 1.25
 
 	var kat: Kat
-	var _glow: Line2D
 	var _core: Line2D
 
 	# rolls back
@@ -140,26 +141,16 @@ class Beam extends Spawner:
 		if firing(): return charge
 		return charge * clampf(1.0 - (t - stopped) / (FADE_OUT * World.TPS), 0.0, 1.0)
 
-	func render(parent: Node2D, t: int) -> void:
-		if _glow == null:
-			_glow = Kat._line(parent, WIDTH)
-			_core = Kat._line(parent, WIDTH * 0.4)
+	func create(parent: Node2D) -> void:
+		_core = own(parent, Kat._line(WIDTH * 0.4))
+
+	func render(t: int) -> void:
 		var points = PackedVector2Array([ origin, tip() ])
-		_glow.points = points
 		_core.points = points
 		
 		var a = alpha(t)
-		_glow.width = lerp(WIDTH * 4, WIDTH * 0.4, ease_out_expo((t - spawned_at) / (FADE_IN * World.TPS)))
 		_core.width = lerp(WIDTH * 8, WIDTH * 0.5, ease_out_expo((t - spawned_at) / (FADE_IN * World.TPS)))
-		
-		_glow.default_color = Color(INK, a * 0.55)
 		_core.default_color = Color(Color.WHITE, a)
-
-	func destroyed() -> void:
-		if _glow != null: _glow.queue_free()
-		if _core != null: _core.queue_free()
-		_glow = null
-		_core = null
 
 	func tip() -> Vector2:
 		return origin + Vector2.from_angle(heading) * LENGTH
@@ -178,14 +169,14 @@ class Beam extends Spawner:
 
 	static func next_turn_speed(speed: float, angle: float, motion: Vector2) -> float:
 		var dt = 1.0 / World.TPS
-		if motion.is_zero_approx():
-			return move_toward(speed, 0.0, MAX_TURN_SPEED * dt / COAST_TIME)
+		if motion.is_zero_approx(): return move_toward(speed, 0.0, MAX_TURN_SPEED * dt / COAST_TIME)
+
 		var sideways = Vector2.from_angle(angle).cross(motion)
 		return clampf(speed + sideways * TURN_ACCELERATION * dt, -MAX_TURN_SPEED, MAX_TURN_SPEED)
 
 class Eye extends Rollbackable:
 	const TEXTURE = preload("res://assets/sprites/eye.png")
-	const SCALE = 1.0
+	const SCALE = 2.0
 	const SHRINK_TICKS = 6
 
 	var kat: Kat
@@ -205,24 +196,18 @@ class Eye extends Rollbackable:
 	func tick(t: int) -> void:
 		if t >= until or (shots_left <= 0 and kat.firing_beam() == null): World.despawn(self)
 
-	func render(parent: Node2D, t: int) -> void:
-		if _sprite == null:
-			_sprite = Sprite2D.new()
-			_sprite.texture = TEXTURE
-			_sprite.modulate = INK
-			_sprite.top_level = true
-			_sprite.z_index = Z_INDEX
-			parent.add_child(_sprite)
+	func create(parent: Node2D) -> void:
+		_sprite = own(parent, Sprite2D.new())
+		_sprite.texture = TEXTURE
+		_sprite.modulate = INK
+		_sprite.top_level = true
+		_sprite.z_index = Z_INDEX + 2
 
-		# Leave fade out at the old position, new eye will spawn immediately.
+	func render(t: int) -> void:
 		var shrink = 1.0 if is_alive() else 1.0 - float(t - despawned_at) / SHRINK_TICKS
 		_sprite.visible = shrink > 0.0
 		_sprite.global_position = position
 		_sprite.scale = Vector2.ONE * SCALE * clampf(shrink, 0.0, 1.0)
-
-	func destroyed() -> void:
-		if _sprite != null: _sprite.queue_free()
-		_sprite = null
 
 func _init() -> void:
 	super()
@@ -324,34 +309,28 @@ func respawn() -> void:
 	var beam = firing_beam()
 	if beam != null: World.despawn(beam)
 
-func render(parent: Node2D, t: int) -> void:
-	if _stroke == null:
-		_stroke = _line(parent, STROKE_WIDTH)
-		_stroke.default_color = INK
+func create(parent: Node2D) -> void:
+	_stroke = own(parent, _line(STROKE_WIDTH))
+	_stroke.default_color = INK
+
+func render(t: int) -> void:
 	_stroke.visible = is_alive() and brushing(t) and path.size() >= 2
 	if _stroke.visible: _stroke.points = path
 
-func destroyed() -> void:
-	if _stroke != null: _stroke.queue_free()
-	_stroke = null
-
-static func _line(parent: Node2D, width: float) -> Line2D:
+static func _line(width: float) -> Line2D:
 	var line = Line2D.new()
 	line.width = width
 	line.antialiased = true
 	line.top_level = true
 	line.z_index = Z_INDEX
-	parent.add_child(line)
 	return line
 
 static func closes_loop(stroke: PackedVector2Array, box: Rect2) -> bool:
 	var tip = stroke[-1]
 	var diameter = minf(box.size.x, box.size.y)
 	var longest_side = maxf(box.size.x, box.size.y)
-	if diameter < MIN_DIAMETER or diameter < MIN_ASPECT * longest_side:
-		return false
-	if tip.distance_to(stroke[0]) > diameter * CLOSE_FRACTION:
-		return false
+	if diameter < MIN_DIAMETER or diameter < MIN_ASPECT * longest_side: return false
+	if tip.distance_to(stroke[0]) > diameter * CLOSE_FRACTION: return false
 
 	var center = box.get_center()
 	var winding = 0.0

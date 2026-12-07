@@ -112,7 +112,7 @@ func is_ready(timer: int) -> bool: return get_byte(bytes, timer + 2) == 0
 func set_cooldown(timer: int, ticks: int) -> void: bytes = set_byte(bytes, timer + 2, ceili(ticks / 4.0))
 
 ## Gets the cooldown for [param timer] in ticks (make sure to use World.TPS to convert to a ratio)
-func get_cooldown(timer: int) -> void: return get_byte(bytes, timer + 2)
+func get_cooldown(timer: int) -> int: return get_byte(bytes, timer + 2)
 
 ## Where we are in px
 func get_position() -> Vector2: return Vector2(x, y) / World.FP
