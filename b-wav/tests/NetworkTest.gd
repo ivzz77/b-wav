@@ -79,8 +79,10 @@ func _process(delta: float) -> void:
 	BulletRenderer.draw(delta)
 	CharacterRenderer.draw(delta)
 
+## Called at World.TPS hz, so 60 times per second 
 func _physics_process(_delta: float) -> void:
 	if not _running: return
+	
 	if _mode == Mode.LOCAL:
 		var p1: Array = input_source.call(KEYS_P1)
 		var p2: Array = input_source.call(KEYS_P2)

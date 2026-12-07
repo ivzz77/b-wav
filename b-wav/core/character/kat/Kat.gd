@@ -26,8 +26,8 @@ const MIN_TURN = TAU * 5.0 / 6.0
 const EYE_LIFETIME_TICKS = 15 * World.TPS
 const EYE_SHOTS = 2
 
-const INK = Color(0.48, 0.94, 1.0)
-const STROKE_WIDTH = 4.0
+const INK = Color(0.863, 0.431, 0.647, 1.0)
+const STROKE_WIDTH = 32.0
 const Z_INDEX = 8
 
 var power = DEFAULT_POWER
@@ -39,6 +39,9 @@ var bounds = Rect2()
 var loop_closed = false
 
 var _stroke: Line2D
+
+static func ease_out_expo(t: float) -> float:
+	return 1 if t >= 1 else 1 - pow(2.0, -10 * t)
 
 ## claw!!
 class Claw extends Spawner:
@@ -80,11 +83,8 @@ class Primary extends Spawner:
 		if age == CLAW_LIFETIME_TICKS: bullets.clear()
 
 class Beam extends Spawner:
-	static func ease_out_expo(t: float) -> float:
-		return 1 if t >= 1 else 1 - pow(2.0, -10 * t)
-
 	const LENGTH = 4800.0
-	const WIDTH = 32.0
+	const WIDTH = 120.0
 	const FADE_IN = 0.7
 	const FADE_OUT = 0.1
 	const IMPACT_FADE_OUT = 0.3
@@ -92,8 +92,17 @@ class Beam extends Spawner:
 	const MAX_TURN_SPEED = deg_to_rad(135.0)
 	const COAST_TIME = 1.25
 
-	var kat: Kat
+	const FLARE = 4.0
+	const FLARE_TICKS = 8.0
+	const WOBBLE = 0.2
+	const WOBBLE_HZ = 9.0
+
+	const CHARGE_ALPHA = 0.5
+	
+	const BEAM_TEXTURE = preload("res://assets/sprites/laser_beam.png")
+
 	var _core: Line2D
+	var kat: Kat
 
 	# rolls back
 	var heading = 0.0
@@ -117,8 +126,7 @@ class Beam extends Spawner:
 
 	func tick(t: int) -> void:
 		if not firing():
-			var fade = IMPACT_FADE_OUT if hit else FADE_OUT
-			if t - stopped >= roundi(fade * World.TPS): World.despawn(self)
+			if t - stopped >= _fade_ticks(): World.despawn(self)
 			return
 
 		# steering, only while kat is brushing
@@ -133,24 +141,53 @@ class Beam extends Spawner:
 	func state() -> Array:
 		return [ heading, turn_speed, stopped, hit ]
 
+	# how long we take to go away once stopped (a hit lingers)
+	func _fade_ticks() -> int:
+		return roundi((IMPACT_FADE_OUT if hit else FADE_OUT) * World.TPS)
+
+	# 0 -> 1 as we go away
+	func _gone(t: int) -> float:
+		if firing(): return 0.0
+		return smoothstep(0.0, 1.0, float(t - stopped) / _fade_ticks())
+
 	func alpha(t: int) -> float:
 		if not is_alive(): return 0.0
-		if hit:
-			return clampf(1.0 - (t - stopped) / (IMPACT_FADE_OUT * World.TPS), 0.0, 1.0)
-		var charge = clampf(float(t - spawned_at) / (FADE_IN * World.TPS), 0.0, 1.0)
-		if firing(): return charge
-		return charge * clampf(1.0 - (t - stopped) / (FADE_OUT * World.TPS), 0.0, 1.0)
+		var age = float(t - spawned_at)
+		var charged = smoothstep(0.0, FADE_IN * World.TPS, age)
+		var a = smoothstep(0.0, FLARE_TICKS, age) * lerpf(CHARGE_ALPHA, 1.0, charged)
+		if hit: a = 1.0
+		return a * (1.0 - _gone(t))
+
+	func width(t: int) -> float:
+		var age = float(t - spawned_at)
+		var size: float
+		if age < FLARE_TICKS:
+			# blow up
+			size = FLARE * Kat.ease_out_expo(age / FLARE_TICKS)
+		else:
+			# and settle down to the real thing by the time it can hit
+			var settle = (age - FLARE_TICKS) / (FADE_IN * World.TPS - FLARE_TICKS)
+			size = lerpf(FLARE, 1.0, Kat.ease_out_expo(settle))
+
+		# little wobble once it's settled
+		var settled = smoothstep(FLARE_TICKS, FADE_IN * World.TPS, age)
+		size *= 1.0 + WOBBLE * settled * sin(age / World.TPS * TAU * WOBBLE_HZ)
+		return WIDTH * size * (1.0 - _gone(t))
 
 	func create(parent: Node2D) -> void:
-		_core = own(parent, Kat._line(WIDTH * 0.4))
+		# texture repeats along the beam
+		_core = own(parent, Kat._line(WIDTH))
+		_core.texture = BEAM_TEXTURE
+		_core.texture_mode = Line2D.LINE_TEXTURE_TILE
+		_core.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_core.z_index = 4
 
 	func render(t: int) -> void:
-		var points = PackedVector2Array([ origin, tip() ])
-		_core.points = points
-		
-		var a = alpha(t)
-		_core.width = lerp(WIDTH * 8, WIDTH * 0.5, ease_out_expo((t - spawned_at) / (FADE_IN * World.TPS)))
-		_core.default_color = Color(Color.WHITE, a)
+		var w = width(t)
+		_core.points = PackedVector2Array([ origin, tip() ])
+		_core.width = w
+		_core.default_color = Color(Color.WHITE, alpha(t))
+		_core.visible = is_alive() and w > 0.5
 
 	func tip() -> Vector2:
 		return origin + Vector2.from_angle(heading) * LENGTH
@@ -177,7 +214,7 @@ class Beam extends Spawner:
 class Eye extends Rollbackable:
 	const TEXTURE = preload("res://assets/sprites/eye.png")
 	const SCALE = 2.0
-	const SHRINK_TICKS = 6
+	const SHRINK_TICKS = 32
 
 	var kat: Kat
 	var position = Vector2.ZERO
@@ -199,15 +236,15 @@ class Eye extends Rollbackable:
 	func create(parent: Node2D) -> void:
 		_sprite = own(parent, Sprite2D.new())
 		_sprite.texture = TEXTURE
-		_sprite.modulate = INK
 		_sprite.top_level = true
 		_sprite.z_index = Z_INDEX + 2
 
 	func render(t: int) -> void:
-		var shrink = 1.0 if is_alive() else 1.0 - float(t - despawned_at) / SHRINK_TICKS
-		_sprite.visible = shrink > 0.0
+		var shrink = min((t - spawned_at) / float(SHRINK_TICKS), 1.0)
+		shrink = min(shrink, (despawned_at - t + SHRINK_TICKS) / float(SHRINK_TICKS))
 		_sprite.global_position = position
-		_sprite.scale = Vector2.ONE * SCALE * clampf(shrink, 0.0, 1.0)
+		_sprite.modulate.a = shrink
+		_sprite.scale = Vector2.ONE * SCALE * clampf(Kat.ease_out_expo(shrink), 0.0, 1.0)
 
 func _init() -> void:
 	super()
@@ -293,11 +330,6 @@ func _brush(t: int, beam: Beam, eye: Eye) -> void:
 			World.spawn(Eye.new(self, bounds.get_center(), t))
 	if t == brush_until: path.clear()
 
-## Can't get hit while brushing
-func check_hits(t: int) -> bool:
-	if brushing(t): return false
-	return super(t)
-
 func respawn() -> void:
 	super()
 	brush_until = -1
@@ -309,9 +341,14 @@ func respawn() -> void:
 	var beam = firing_beam()
 	if beam != null: World.despawn(beam)
 
+const PENCIL_TEXTURE = preload("res://assets/sprites/pencil.png")
+
 func create(parent: Node2D) -> void:
 	_stroke = own(parent, _line(STROKE_WIDTH))
-	_stroke.default_color = INK
+	_stroke.texture = PENCIL_TEXTURE
+	_stroke.texture_mode = Line2D.LINE_TEXTURE_TILE
+	_stroke.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_stroke.z_index = 5
 
 func render(t: int) -> void:
 	_stroke.visible = is_alive() and brushing(t) and path.size() >= 2
