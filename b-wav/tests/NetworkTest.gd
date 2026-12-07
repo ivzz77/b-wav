@@ -180,7 +180,7 @@ func _start(mode: Mode) -> void:
 	_mode = mode
 	World.reset()
 	World.add_character(Kat.new(), 0, Vector2(-862.0, 0))
-	World.add_character(Kat.new(), 1, Vector2(862.0, 0))
+	World.add_character(Cro.new(), 1, Vector2(862.0, 0))
 	World.spawn(Round.new())
 
 	_my_code = ""
