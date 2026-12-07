@@ -63,25 +63,25 @@ horizontal_alignment = 1
 [node name="Name1" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1303981878]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Elly Zhao"
 horizontal_alignment = 1
 
 [node name="Name2" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=177235441]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Brentt Rodriguez"
 horizontal_alignment = 1
 
 [node name="Name3" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=991796778]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Longjie Zhong"
 horizontal_alignment = 1
 
 [node name="Name4" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1913508645]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Colin Rodriguez"
 horizontal_alignment = 1
 
 [node name="Name5" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=727710408]
@@ -93,7 +93,7 @@ horizontal_alignment = 1
 [node name="Name6" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=71730108]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Jimmy Hsu"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1286839436]
@@ -108,7 +108,13 @@ horizontal_alignment = 1
 [node name="Name7" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=138182599]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "(Add Name)"
+text = "Brentt Rodriguez"
+horizontal_alignment = 1
+
+[node name="Name10" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1833582487]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Nathalia Magdaleno"
 horizontal_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=484651806]
@@ -129,13 +135,7 @@ horizontal_alignment = 1
 [node name="Name8" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=894023091]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "Jimmy [Last Name]"
-horizontal_alignment = 1
-
-[node name="Nathalia\'s Songs" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1794724555]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-text = "(Add Song Names)"
+text = "Jimmy Hsu"
 horizontal_alignment = 1
 
 [node name="Name9" type="Label" parent="VBoxContainer/CreditsArea/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1887652433]

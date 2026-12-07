@@ -63,7 +63,7 @@ fill_mode = 3
 texture_over = ExtResource("2_etnys")
 texture_progress = ExtResource("3_v0n17")
 
-[node name="P1_MobilityAbilityCooldoownProgress2" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=1585115386]
+[node name="P1_MobilityAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=1585115386]
 modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
 custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
@@ -71,7 +71,7 @@ fill_mode = 3
 texture_over = ExtResource("2_etnys")
 texture_progress = ExtResource("3_v0n17")
 
-[node name="P1_Ability3CooldoownProgress3" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=236620719]
+[node name="P1_Ability3CooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P1_AbilityCooldownProgresses" unique_id=236620719]
 modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
 custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
@@ -83,18 +83,21 @@ texture_progress = ExtResource("3_v0n17")
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="PanelContainer3" type="PanelContainer" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=623344832]
+[node name="P2_Ability3CooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=1962746770]
+modulate = Color(0.99215686, 0.20392157, 0.29803923, 1)
 custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
-size_flags_horizontal = 0
+fill_mode = 3
+texture_over = ExtResource("2_etnys")
+texture_progress = ExtResource("3_v0n17")
 
-[node name="P2_MobilityAbilityCooldoownProgress3" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=388075785]
+[node name="P2_MobilityAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=388075785]
 custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
 fill_mode = 3
 tint_progress = Color(0.7882353, 0.5137255, 0.8980392, 1)
 
-[node name="P2_HoldAbilityCooldoownProgress2" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=2025200311]
+[node name="P2_HoldAbilityCooldoownProgress" type="TextureProgressBar" parent="MarginContainer2/P2_AbilityCooldownProgresses" unique_id=2025200311]
 custom_minimum_size = Vector2(75, 75)
 layout_mode = 2
 fill_mode = 3
