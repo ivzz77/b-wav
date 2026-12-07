@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dvcel5q2k4rq1"]
 
-[ext_resource type="Script" uid="uid://ln2b6c3fwf6u" path="res://tests/NetworkTest.gd" id="1_y7rqt"]
+[ext_resource type="Script" uid="uid://brxjdm5l6vy66" path="res://core/game/GameLogic.gd" id="1_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/sprites/kat.png" id="2_kexic"]
 [ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://assets/shaders/rings.gdshader" id="3_afxy4"]
 [ext_resource type="Texture2D" uid="uid://cfwjknkuqm7ka" path="res://assets/sprites/glow.png" id="4_giyuh"]
@@ -40,7 +40,7 @@ shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
 
 [node name="Ingame" type="Node2D" unique_id=1773658380 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
-script = ExtResource("1_y7rqt")
+script = ExtResource("1_eqmqd")
 claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
 circle_sprite = NodePath("Bullets/Circle")
 heart_sprite = NodePath("Bullets/Heart")
@@ -49,6 +49,7 @@ wide_sprite = NodePath("Bullets/WideBullet")
 player_sprites = [NodePath("Kat1"), NodePath("Kat2")]
 
 [node name="Kat1" type="Sprite2D" parent="." unique_id=1906896402]
+z_index = 12
 position = Vector2(-862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_kexic")
@@ -115,6 +116,7 @@ grow_vertical = 2
 texture = ExtResource("8_7c6ls")
 
 [node name="Kat2" type="Sprite2D" parent="." unique_id=1604771631]
+z_index = 12
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_kexic")

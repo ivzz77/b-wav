@@ -21,23 +21,19 @@ var duration = 3
 var number = 1
 var winner = -1
 
+## [param _number] is -1 for the game over screen
 func _init(_number: int = 1) -> void:
-	var tree = Engine.get_main_loop() as SceneTree
-	if _number < 0:
-		duration = GAMEOVER_DURATION
-		countdown = GAMEOVER_PREFAB.instantiate() as GameoverEffect
-	else:
-		duration = COUNTDOWN_DURATION
-		countdown = COUNTDOWN_PREFAB.instantiate() as RoundCountdownLabel
-
-	countdown.timer = float(duration)
-	tree.current_scene.add_child(countdown)
-	
 	rollback_fields = [ "winner" ]
 	number = _number
+	duration = GAMEOVER_DURATION if number < 0 else COUNTDOWN_DURATION
 
-func destroyed() -> void:
-	if countdown != null: countdown.queue_free()
+func create(parent: Node2D) -> void:
+	countdown = own(parent, (GAMEOVER_PREFAB if number < 0 else COUNTDOWN_PREFAB).instantiate())
+
+func render(t: int) -> void:
+	if not is_instance_valid(countdown): return
+	countdown.visible = is_alive()
+	countdown.timer = (spawned_at + duration * World.TPS - t) / float(World.TPS)
 
 ## raaahhh hack rn >_>
 static func current() -> Round:
@@ -52,22 +48,22 @@ static func is_fighting() -> bool:
 	var round = current()
 	return round == null or round.fighting()
 
+## Never once the game's over
 func fighting() -> bool:
-	return winner == -1 and World.game_tick - spawned_at >= duration * World.TPS
+	return number >= 0 and winner == -1 and World.game_tick - spawned_at >= duration * World.TPS
 
 ## Game ticks until the fight starts, 0 once it has started
 func countdown_left() -> int:
 	return maxi(duration * World.TPS - (World.game_tick - spawned_at), 0)
 
 func is_over() -> bool:
-	return winner != -1
+	return number < 0
 
 func tick(_t: int) -> void:
 	if winner != -1: return
-	if countdown != null: countdown.timer = (spawned_at + duration * World.TPS - World.game_tick) / float(World.TPS)
 
 	# track a list here incase if both trade LOL
-	for character in World.characters:
+	for character in World.query(Character):
 		if character.get_health() != 0: continue
 		
 		character.respawn()

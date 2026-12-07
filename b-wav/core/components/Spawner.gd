@@ -12,13 +12,21 @@ extends Rollbackable
 ## bullets are gone. Bullets are packed ints in [member bullets], in 1/256 pixels.
 ## magical
 
-enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2 }
+enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2, CLAW_3, CLAW_4, CLAW_5 }
 
 ## Collision radius per kind, in pixels
-const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 15, Kind.SMALL: 10, Kind.WIDE: 10 }
+const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 15, Kind.SMALL: 10, Kind.WIDE: 10,
+	Kind.CLAW_1: 10, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
 
 ## Grace period before they can actually hit you
 const SPAWN_GRACE = 12
+
+## Pool for the glow that goes under every bullet
+const GLOW = -1
+
+## One pool per kind, each is a single MultiMesh draw call
+static var pools: Dictionary[int, ObjectPool] = {}
+static var _pool_parent: Node2D
 
 ## Since bullets are 7-tuples (x, y, vx, vy, kind, born, path)
 const STRIDE = 7
@@ -146,3 +154,36 @@ func hit_test(x: int, y: int, radius: int, t: int) -> int:
 		var dy = bullets[i + 1] - y
 		if dx * dx + dy * dy <= r * r: return i / STRIDE
 	return -1
+
+## Starts fresh pools under [param parent], call this before adding any (also makes the glow)
+static func init_pools(parent: Node2D) -> void:
+	_pool_parent = parent
+	pools.clear()
+
+	# glow time kek
+	var glow = Sprite2D.new()
+	glow.texture = preload("res://assets/sprites/glow.png")
+	glow.modulate = Color(220.0 / 255.0, 110.0 / 255.0, 165.0 / 255.0, 1.0)
+	add_bullet_pool(GLOW, glow)
+
+## Draws bullets of [param kind] (a [enum Kind]) with [param sprite]
+static func add_bullet_pool(kind: int, sprite: Sprite2D, reserve: int = 256) -> void:
+	pools[kind] = ObjectPool.new(sprite, _pool_parent)
+	pools[kind].reserve(reserve)
+
+func render(t: int) -> void:
+	if not is_alive(): return
+	var glow_pool: ObjectPool = pools.get(GLOW, null)
+
+	# theirs get tinted like their character, so it's easy to tell whose is whose
+	var tint = Color.WHITE if player == World.local_id else Character.REMOTE_TINT
+	for i in range(0, bullets.size(), STRIDE):
+		var pool: ObjectPool = pools.get(bullets[i + 4], null)
+		if pool == null: continue
+
+		var x = bullets[i] >> World.FP_SHIFT
+		var y = bullets[i + 1] >> World.FP_SHIFT
+		var rotation = rad_to_deg(atan2(bullets[i + 3], bullets[i + 2]))
+		var age = t - bullets[i + 5]
+		glow_pool.draw_bullet(x, y, rotation, age, tint)
+		pool.draw_bullet(x, y, rotation, age, tint)

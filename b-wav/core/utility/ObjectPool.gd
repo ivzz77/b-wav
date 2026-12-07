@@ -1,9 +1,10 @@
-class_name RenderObjectPool
+class_name ObjectPool
 
-## RenderObjectPool is responsible for rendering a specific bullet on the screen
+## ObjectPool is responsible for rendering a specific bullet on the screen
 ## So, everything in here has to be homogeneous!
 ## The system works through basically taking the bullets World gives us
 ## and writing them into one MultiMesh, so a whole kind is a single draw call.
+## It uploads itself right before every frame draws, so just draw_bullet and forget it
 ## magical
 
 const FADE_TICKS = 24
@@ -40,6 +41,7 @@ func _init(rect: Sprite2D, parent: Node2D) -> void:
 	parent.add_child(_instance)
 
 	try_allocate(INITIAL_CAPACITY)
+	RenderingServer.frame_pre_draw.connect(commit)
 
 # Helper function to build a quad that also respects texture UV
 static func _make_quad(rect: Rect2) -> ArrayMesh:
@@ -56,8 +58,8 @@ static func _make_quad(rect: Rect2) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-## Draws a bullet at (x, y) with rotation in degrees, [param age] ticks old
-func draw_bullet(x: int, y: int, rotation: float, age: int) -> void:
+## Draws a bullet at (x, y) with rotation in degrees, [param age] ticks old, times [param tint]
+func draw_bullet(x: int, y: int, rotation: float, age: int, tint: Color = Color.WHITE) -> void:
 	if _cursor >= _capacity:
 		# Out of room, double the pool
 		try_allocate(maxi(_capacity, INITIAL_CAPACITY))
@@ -86,15 +88,15 @@ func draw_bullet(x: int, y: int, rotation: float, age: int) -> void:
 	_buffer[i + 5] = c * scale.y
 	_buffer[i + 6] = 0.0
 	_buffer[i + 7] = y
-	_buffer[i + 8] = _modulate.r
-	_buffer[i + 9] = _modulate.g
-	_buffer[i + 10] = _modulate.b
-	_buffer[i + 11] = _modulate.a * alpha
+	_buffer[i + 8] = _modulate.r * tint.r
+	_buffer[i + 9] = _modulate.g * tint.g
+	_buffer[i + 10] = _modulate.b * tint.b
+	_buffer[i + 11] = _modulate.a * tint.a * alpha
 	_cursor += 1
 
-## Uploads this frame's bullets, call this at the end
-## of drawing bullets
+## Uploads this frame's bullets (happens by itself right before the frame draws)
 func commit() -> void:
+	if not is_instance_valid(_instance): return
 	_multimesh.buffer = _buffer
 	_multimesh.visible_instance_count = _cursor
 	_cursor = 0

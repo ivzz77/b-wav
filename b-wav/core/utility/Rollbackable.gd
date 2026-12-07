@@ -26,13 +26,18 @@ func tick(_t: int) -> void: pass
 ## Are we alive?
 func is_alive() -> bool: return despawned_at == World.NEVER
 
-## Called when destroyed (rolled back out of existence, pruned, or the world reset).
-## Frees everything we [method own], so call super() if you override this
+## Called when destroyed
 func destroyed() -> void:
-	for node in _nodes: node.queue_free()
+	for node in _nodes:
+		if is_instance_valid(node): node.queue_free()
 	_nodes.clear()
 
+## Make your nodes here, it's called once right before the first [method render].
+## Hand them to [method own] and they get freed for you
 func create(_parent: Node2D) -> void: pass
+
+## Update your nodes for game tick [param t], called every frame for everything in the World
+## (even stuff that's despawned but could still come back, so check [method is_alive])
 func render(_t: int) -> void: pass
 
 ## Puts [param node] under [param parent] and frees it once we're destroyed

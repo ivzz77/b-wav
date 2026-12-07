@@ -1,8 +1,8 @@
 class_name World
 
 ## Handles the entire game's simulation.
-## The simulation ONLY has characters, spawners, and bullets. These
-## are stepepd at a fixed rate and are able to be rwound.
+## The simulation ONLY has entities (characters, spawners and their bullets, rounds...).
+## These are stepepd at a fixed rate and are able to be rwound. Find them with [method query].
 ##
 ## It is a static class, there is only one world, so call [method reset] before
 ## every match.
@@ -38,7 +38,6 @@ static var post_tick: Event = Event.new()
 static var player_hit: Event = Event.new()
 
 static var entities: Array[Rollbackable] = []
-static var characters: Array[Character] = []
 
 # Tracking current state...
 static var tick = 0
@@ -55,7 +54,6 @@ static var _inputs = [ NONE, NONE ]
 
 # for rollback history
 static var _history = []
-static var input_source: Callable
 
 ## Utility for checking if in hitstop
 static func is_frozen() -> bool: return tick < _freeze_until
@@ -65,14 +63,15 @@ static func ticks_since_hitstop() -> int: return tick - _freeze_until
 ## Freezes the entire game for [param x] ticks.
 static func freeze_for(x: int) -> void: _freeze_until = tick + x + 1
 
-## Adds [param character] as [param player] at [param position]
-static func add_character(character: Character, player: int, position: Vector2) -> void:
-	character.player = player
-	character.x = roundi(position.x * FP)
-	character.y = roundi(position.y * FP)
-	if characters.size() <= player: characters.resize(player + 1)
-	characters[player] = character
-	spawn(character as Rollbackable)
+## Every living entity that's a [param type] (subclasses count), like [code]World.query(Spawner)[/code]
+static func query(type: Variant) -> Array:
+	return entities.filter(func(entity): return is_instance_of(entity, type) and entity.is_alive())
+
+## [param id]'s character, or null
+static func player(id: int) -> Character:
+	for character in query(Character):
+		if character.player == id: return character
+	return null
 
 ## Adds [param entity] real quick into thy world
 static func spawn(entity: Rollbackable) -> void:
@@ -104,9 +103,8 @@ static func step() -> void:
 	_in_step = true
 	
 	# so set the player's inputs
-	for character in characters:
-		var input = input_source.call(character.player, tick + 1) if input_source.is_valid() else _inputs[character.player]
-		character.apply_input(input)
+	var characters = query(Character)
+	for character in characters: character.apply_input(_inputs[character.player])
 	
 	# and then check if entities sapwned (also we use shallow cpy to keep refs)
 	for entity in entities.duplicate():
@@ -171,10 +169,8 @@ static func state_hash() -> int:
 
 ## Clears out the entire world
 static func reset() -> void:
-	for entity in entities:
-		entity.destroyed()
+	for entity in entities: entity.destroyed()
 	post_tick.clear()
-	characters.clear()
 	entities.clear()
 	hit_mask = 0
 	tick = 0
@@ -184,4 +180,3 @@ static func reset() -> void:
 	_freeze_until = -NEVER
 	_inputs = [ NONE, NONE ]
 	_history.clear()
-	input_source = Callable()

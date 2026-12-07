@@ -59,20 +59,19 @@ class Hearts extends Spawner:
 	# second wave re-aims at wherever they went
 	func pattern(age: int) -> void:
 		if age != 30: return
-		var target = World.characters[1 - player].get_position()
-		angle = rad_to_deg((target - origin).angle())
+		var target = World.player(1 - player)
+		if target == null: return
+		angle = rad_to_deg((target.get_position() - origin).angle())
 		wave()
 
 	func wave() -> void:
 		for i in range(10): spawn_polar(i * 36.0, 13.0, Kind.HEART, 20.0)
 
-## 3x3 claws :3
+## 3x3 claws :3 (power picks the sprite)
 class Primary extends Spawner:
-	var kind = Kind.CLAW_1
-
-	func _init(by: Character, facing: float, power: int) -> void:
+	func _init(by: Kat, facing: float) -> void:
 		super(by, facing)
-		kind = Kind.CLAW_1 + clampi(power, 1, POWER_LEVELS) - 1
+		var kind = Kind.CLAW_1 + clampi(by.power, 1, POWER_LEVELS) - 1
 		length = CLAW_LIFETIME_TICKS
 		for depth in range(CLAW_SPEEDS.size()):
 			for lane in range(-1, 2):
@@ -83,17 +82,20 @@ class Primary extends Spawner:
 		if age == CLAW_LIFETIME_TICKS: bullets.clear()
 
 class Beam extends Spawner:
+	const START_FADE = 200.0
+	const END_FADE = 200.0
+	
 	const LENGTH = 4800.0
-	const WIDTH = 120.0
-	const FADE_IN = 0.7
+	const WIDTH = 240.0
+	const FADE_IN = 1.5
 	const FADE_OUT = 0.1
 	const IMPACT_FADE_OUT = 0.3
-	const TURN_ACCELERATION = deg_to_rad(390.0)
-	const MAX_TURN_SPEED = deg_to_rad(135.0)
+	const TURN_ACCELERATION = deg_to_rad(80.0)
+	const MAX_TURN_SPEED = deg_to_rad(40.0)
 	const COAST_TIME = 1.25
 
 	const FLARE = 4.0
-	const FLARE_TICKS = 8.0
+	const FLARE_TICKS = 16.0
 	const WOBBLE = 0.2
 	const WOBBLE_HZ = 9.0
 
@@ -180,13 +182,19 @@ class Beam extends Spawner:
 		_core.texture = BEAM_TEXTURE
 		_core.texture_mode = Line2D.LINE_TEXTURE_TILE
 		_core.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		_core.z_index = 4
+		_core.z_index = 5
+		
+		var gradient = Gradient.new()
+		gradient.offsets = PackedFloat32Array([ 0.0, START_FADE / LENGTH, 1.0 - END_FADE / LENGTH, 1.0 ])
+		gradient.colors = PackedColorArray([ Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0) ])
+		_core.gradient = gradient
 
 	func render(t: int) -> void:
 		var w = width(t)
-		_core.points = PackedVector2Array([ origin, tip() ])
+		var direction = Vector2.from_angle(heading)
+		_core.points = PackedVector2Array([ origin, origin + direction * START_FADE, tip() - direction * END_FADE, tip() ])
 		_core.width = w
-		_core.default_color = Color(Color.WHITE, alpha(t))
+		_core.self_modulate = Color(Color.WHITE if kat.player == World.local_id else Character.REMOTE_TINT, alpha(t))
 		_core.visible = is_alive() and w > 0.5
 
 	func tip() -> Vector2:
@@ -237,7 +245,7 @@ class Eye extends Rollbackable:
 		_sprite = own(parent, Sprite2D.new())
 		_sprite.texture = TEXTURE
 		_sprite.top_level = true
-		_sprite.z_index = Z_INDEX + 2
+		_sprite.z_index = Z_INDEX
 
 	func render(t: int) -> void:
 		var shrink = min((t - spawned_at) / float(SHRINK_TICKS), 1.0)
@@ -246,22 +254,26 @@ class Eye extends Rollbackable:
 		_sprite.modulate.a = shrink
 		_sprite.scale = Vector2.ONE * SCALE * clampf(Kat.ease_out_expo(shrink), 0.0, 1.0)
 
-func _init() -> void:
-	super()
+func _init(_player: int = 0, position: Vector2 = Vector2.ZERO) -> void:
+	super(_player, position)
 	rollback_fields.append_array([ "brush_until", "path", "bounds", "loop_closed" ])
+	animations["attack"] = AnimationData.new([ "kat_claw_1.png", "kat_claw_2.png", "kat_claw_3.png", "kat.png" ], [ 0, 3, 7, 13 ], 15)
+	animations["idle"] = AnimationData.new([ "kat.png" ], [ 0 ], 8, true)
+	animations["hurt"] = AnimationData.new([ "kat_damaged.png" ], [ 0 ], Character.IFRAMES)
 
 func brushing(t: int) -> bool:
 	return t < brush_until
 
 ## our eye, or null
 func current_eye() -> Eye:
-	for entity in World.entities:
-		if entity is Eye and entity.kat == self and entity.is_alive(): return entity
+	for eye in World.query(Eye):
+		if eye.kat == self: return eye
 	return null
 
+## our beam that's still firing, or null
 func firing_beam() -> Beam:
-	for entity in World.entities:
-		if entity is Beam and entity.kat == self and entity.is_alive() and entity.firing(): return entity
+	for beam in World.query(Beam):
+		if beam.kat == self and beam.firing(): return beam
 	return null
 
 func apply_input(input: Vector3i) -> void:
@@ -272,19 +284,17 @@ func apply_input(input: Vector3i) -> void:
 
 # woah
 func act(t: int) -> void:
-	if (actions & Action.ATTACK) != 0 and is_ready(BASIC_ATTACK_ID):
-		set_cooldown(BASIC_ATTACK_ID, 24)
-		World.spawn(Claw.new(self, aim()))
-		CharacterRenderer.play(player, "attack")
-		last_attack = t
+	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 24, Claw)
+	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 240, Hearts)
+	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
-	if (actions & Action.SPECIAL) != 0 and is_ready(SPECIAL_ATTACK_ID):
-		set_cooldown(SPECIAL_ATTACK_ID, 240)
-		World.spawn(Hearts.new(self, aim()))
-		CharacterRenderer.play(player, "attack")
-		last_attack = t
-
-	if (actions & Action.CLAW) != 0: _claw(t)
+## Spawns a [param type] aimed at them, if [param timer]'s ready
+func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
+	if not is_ready(timer): return
+	set_cooldown(timer, cooldown)
+	World.spawn(type.new(self, aim()))
+	play("attack")
+	last_attack = t
 
 func tick(t: int) -> void:
 	super(t)
@@ -293,14 +303,15 @@ func tick(t: int) -> void:
 	var eye = current_eye()
 
 	if Round.is_fighting():
-		if (pressed & Action.BRUSH) != 0 and not brushing(t):
+		if pressed & Action.BRUSH and not brushing(t):
 			brush_until = t + BRUSH_TICKS
 			path = PackedVector2Array([ get_position() ])
 			bounds = Rect2(get_position(), Vector2.ZERO)
 			loop_closed = false
 
-		if (pressed & Action.BEAM) != 0 and beam == null:
-			if eye == null: _claw(t)
+		# no eye? then it's just a claw
+		if pressed & Action.BEAM and beam == null:
+			if eye == null: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 			else:
 				eye.shots_left -= 1
 				beam = Beam.new(self, eye.position, opponent().get_position())
@@ -309,13 +320,6 @@ func tick(t: int) -> void:
 	if beam != null and ((actions & Action.BEAM) == 0 or eye == null): beam.stop(t)
 
 	_brush(t, beam, eye)
-
-func _claw(t: int) -> void:
-	if not is_ready(CLAW_ATTACK_ID): return
-	set_cooldown(CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS)
-	World.spawn(Primary.new(self, aim(), power))
-	CharacterRenderer.play(player, "attack")
-	last_attack = t
 
 func _brush(t: int, beam: Beam, eye: Eye) -> void:
 	if path.is_empty() or t > brush_until: return
@@ -336,14 +340,13 @@ func respawn() -> void:
 	path = PackedVector2Array()
 	bounds = Rect2()
 	loop_closed = false
-	var eye = current_eye()
-	if eye != null: World.despawn(eye)
-	var beam = firing_beam()
-	if beam != null: World.despawn(beam)
+	for thing in [ current_eye(), firing_beam() ]:
+		if thing != null: World.despawn(thing)
 
 const PENCIL_TEXTURE = preload("res://assets/sprites/pencil.png")
 
 func create(parent: Node2D) -> void:
+	super(parent)
 	_stroke = own(parent, _line(STROKE_WIDTH))
 	_stroke.texture = PENCIL_TEXTURE
 	_stroke.texture_mode = Line2D.LINE_TEXTURE_TILE
@@ -351,6 +354,7 @@ func create(parent: Node2D) -> void:
 	_stroke.z_index = 5
 
 func render(t: int) -> void:
+	super(t)
 	_stroke.visible = is_alive() and brushing(t) and path.size() >= 2
 	if _stroke.visible: _stroke.points = path
 
