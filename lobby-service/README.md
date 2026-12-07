@@ -48,7 +48,7 @@ sequenceDiagram
 
 ### Authentication
 
-Each client has an Ed25519 public/private key pair used for identification. On connect, the client
+Each client has an RSA (2048 to 4096 bit) public/private key pair used for identification. On connect, the client
 sends their public key along with a username they wish to use. Usernames are not required
 to be unique.
 
@@ -140,7 +140,8 @@ destination peer, which the server will replace with the id of the sending peer 
 | 17   | `SEAL_FAILURE`    | server → client                  |
 
 ### AUTH_REQUEST (0)
-Sent by the client immediately after connecting. `public_key` is the client's Ed25519 public key. `username`
+Sent by the client immediately after connecting. `public_key` is the client's RSA public key (2048 to 4096 bits),
+DER-encoded as a SubjectPublicKeyInfo: the base64 body of a `-----BEGIN PUBLIC KEY-----` PEM. `username`
 may be left empty to have the server auto-generate one.
 ```json
 {
@@ -168,7 +169,26 @@ The decoded nonce is 32 random bytes followed by the server's origin: all lowerc
 ```
 
 ### AUTH_RESPONSE (2)
-Sent by the client in response to `AUTH_CHALLENGE`, containing the nonce signed with its Ed25519 private key.
+Sent by the client in response to `AUTH_CHALLENGE`, containing the nonce signed with its RSA private key:
+an RSASSA-PKCS1-v1_5 signature of the SHA-256 hash of the decoded nonce.
+
+In Godot 4 this is what `Crypto.sign` produces. Note that it takes the hash, not the nonce itself:
+```gdscript
+var crypto := Crypto.new()
+var key := crypto.generate_rsa(2048)  # generate once and save to user:// to keep the same identity
+
+# public_key for AUTH_REQUEST: the PEM with its header and footer lines removed
+var pem := key.save_to_string(true)
+var public_key := "".join(pem.split("
+").filter(func(l): return l != "" and not l.begins_with("-----")))
+
+# signature for AUTH_RESPONSE
+var nonce := Marshalls.base64_to_raw(nonce_b64)
+var hc := HashingContext.new()
+hc.start(HashingContext.HASH_SHA256)
+hc.update(nonce)
+var signature := Marshalls.raw_to_base64(crypto.sign(HashingContext.HASH_SHA256, hc.finish(), key))
+```
 ```json
 {
     "type": 2,

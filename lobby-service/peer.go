@@ -2,9 +2,11 @@ package lobbyservice
 
 import (
 	"context"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -20,7 +22,14 @@ const (
 	CHALLENGE_RANDOM_SIZE     = 32
 	USERNAME_MAX_LENGTH       = 30
 	MAX_GENERATED_NAME_NUMBER = 999
+	// accepted RSA modulus sizes; the upper bound stops clients making signature checks expensive
+	RSA_MIN_BITS = 2048
+	RSA_MAX_BITS = 4096
 )
+
+// keyID identifies a client by the SHA-256 of its DER-encoded public key. RSA keys vary in length, so the
+// hash gives a fixed-size map key.
+type keyID = [sha256.Size]byte
 
 type peer struct {
 	conn   *websocket.Conn
@@ -28,7 +37,9 @@ type peer struct {
 	state  peerState
 	addr   string // remote address, for logging
 
-	publicKey ed25519.PublicKey
+	publicKey []byte         // DER SubjectPublicKeyInfo, as sent by the client and forwarded to other peers
+	rsaKey    *rsa.PublicKey // parsed publicKey
+	keyID     keyID          // set only once the peer is registered in server.connectedPeers
 	name      string
 
 	lobby *lobby
@@ -94,9 +105,9 @@ func (p *peer) LogValue() slog.Value {
 	if p.name != "" {
 		attrs = append(attrs, slog.String("name", p.name))
 	}
-	if len(p.publicKey) == ed25519.PublicKeySize {
+	if p.keyID != (keyID{}) {
 		// shorten to reasonable length
-		attrs = append(attrs, slog.String("key", hex.EncodeToString(p.publicKey[:8])))
+		attrs = append(attrs, slog.String("key", hex.EncodeToString(p.keyID[:8])))
 	}
 	return slog.GroupValue(attrs...)
 }
@@ -106,11 +117,11 @@ type peerMap struct {
 	peers sync.Map
 }
 
-func (m *peerMap) Delete(key [ed25519.PublicKeySize]byte) {
+func (m *peerMap) Delete(key keyID) {
 	m.peers.Delete(key)
 }
 
-func (m *peerMap) LoadOrStore(key [ed25519.PublicKeySize]byte, p *peer) (actual *peer, loaded bool) {
+func (m *peerMap) LoadOrStore(key keyID, p *peer) (actual *peer, loaded bool) {
 	v, loaded := m.peers.LoadOrStore(key, p)
 	return v.(*peer), loaded
 }
@@ -149,9 +160,10 @@ func (s *peerUnauthenticated) Process(ctx context.Context, p *peer, msg protocol
 }
 
 func (s *peerUnauthenticated) handleAuthRequest(ctx context.Context, p *peer, msg protocol.AuthRequest) error {
-	if len(*msg.PublicKey) != ed25519.PublicKeySize {
-		failureResponse := protocol.AuthFailure{Reason: "invalid public key size"}
-		return errors.Join(errors.New("invalid public key size"), p.Send(ctx, failureResponse))
+	rsaKey, err := parseRSAPublicKey(*msg.PublicKey)
+	if err != nil {
+		failureResponse := protocol.AuthFailure{Reason: "invalid public key"}
+		return errors.Join(err, p.Send(ctx, failureResponse))
 	}
 
 	// Silently trim the username. Client should enforce this but if it doesn't then whatever.
@@ -160,7 +172,8 @@ func (s *peerUnauthenticated) handleAuthRequest(ctx context.Context, p *peer, ms
 	}
 
 	// accept message fields
-	p.publicKey = ed25519.PublicKey(*msg.PublicKey)
+	p.publicKey = *msg.PublicKey
+	p.rsaKey = rsaKey
 	p.name = msg.Username
 
 	// issue a challenge
@@ -174,24 +187,29 @@ func (s *peerUnauthenticated) handleAuthRequest(ctx context.Context, p *peer, ms
 
 // will add peer to server's connectedPeers map if it doesnt return an error, make sure to defer a removal
 func (s *peerUnauthenticated) handleAuthResponse(ctx context.Context, p *peer, msg protocol.AuthResponse) error {
-	if !ed25519.Verify(p.publicKey, s.challenge, *msg.Signature) {
+	// RSASSA-PKCS1-v1_5 over SHA-256 of the nonce, which is what Godot's Crypto.sign produces
+	digest := sha256.Sum256(s.challenge)
+	if rsa.VerifyPKCS1v15(p.rsaKey, crypto.SHA256, digest[:], *msg.Signature) != nil {
 		failureResponse := protocol.AuthFailure{Reason: "invalid signature"}
 		return errors.Join(errors.New("invalid signature"), p.Send(ctx, failureResponse))
 	}
 
 	// register peer as connected, checking for an existing connection in one
 	// atomic step
-	key := [ed25519.PublicKeySize]byte(p.publicKey)
+	key := sha256.Sum256(p.publicKey)
 	if _, alreadyConnected := p.server.connectedPeers.LoadOrStore(key, p); alreadyConnected {
 		failureResponse := protocol.AuthFailure{Reason: "already connected"}
 		return errors.Join(errors.New("already connected"), p.Send(ctx, failureResponse))
 	}
+	// only set once registered, so a peer that fails auth can never remove another peer's entry
+	p.keyID = key
 
 	if p.name == "" {
 		p.name = generateName(p.publicKey)
 	}
 	if err := p.Send(ctx, protocol.AuthSuccess{Username: p.name}); err != nil {
 		p.server.connectedPeers.Delete(key)
+		p.keyID = keyID{}
 		return err
 	}
 
@@ -199,9 +217,26 @@ func (s *peerUnauthenticated) handleAuthResponse(ctx context.Context, p *peer, m
 	return nil
 }
 
+// parseRSAPublicKey parses a DER SubjectPublicKeyInfo (the body of a "BEGIN PUBLIC KEY" PEM, which is what
+// Godot's CryptoKey.save_to_string(true) gives) and checks that it's an RSA key of an accepted size.
+func parseRSAPublicKey(der []byte) (*rsa.PublicKey, error) {
+	parsed, err := x509.ParsePKIXPublicKey(der)
+	if err != nil {
+		return nil, fmt.Errorf("invalid public key: %w", err)
+	}
+	rsaKey, ok := parsed.(*rsa.PublicKey)
+	if !ok {
+		return nil, fmt.Errorf("invalid public key: not RSA (%T)", parsed)
+	}
+	if bits := rsaKey.N.BitLen(); bits < RSA_MIN_BITS || bits > RSA_MAX_BITS {
+		return nil, fmt.Errorf("invalid public key: %d-bit RSA, want %d to %d", bits, RSA_MIN_BITS, RSA_MAX_BITS)
+	}
+	return rsaKey, nil
+}
+
 // generateName returns a default username which is always the same for a given
 // public key. Different keys may share a name.
-func generateName(publicKey ed25519.PublicKey) string {
+func generateName(publicKey []byte) string {
 	hash := sha256.Sum256(publicKey)
 	num := binary.BigEndian.Uint64(hash[:8])%MAX_GENERATED_NAME_NUMBER + 1
 	return fmt.Sprintf("player-%03d", num)
