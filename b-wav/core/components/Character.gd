@@ -211,7 +211,7 @@ func render(t: int) -> void:
 	var was_hit = ((World.hit_mask >> player) & 1) == 1
 	var hurt_frame = _frames(World.ticks_since_hitstop() + World.HITSTOP_TICKS)
 	var hurt = was_hit and not animations["hurt"].is_finished(hurt_frame)
-	sprite.z_index = 10 if hurt else 0
+	sprite.z_index = 99
 	sprite.texture = animations["hurt"].texture_at(hurt_frame) if hurt else _pick_texture(t)
 
 	# vfx low taper faaade

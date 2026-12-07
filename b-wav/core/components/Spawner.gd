@@ -15,17 +15,18 @@ extends Rollbackable
 enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2, CLAW_3, CLAW_4, CLAW_5 }
 
 ## Collision radius per kind, in pixels
-const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 15, Kind.SMALL: 10, Kind.WIDE: 10,
+const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 25, Kind.SMALL: 10, Kind.WIDE: 10,
 	Kind.CLAW_1: 10, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
 
 ## Grace period before they can actually hit you
-const SPAWN_GRACE = 12
-
-## Pool for the glow that goes under every bullet
+const SPAWN_GRACE = 6
 const GLOW = -1
 
-## One pool per kind, each is a single MultiMesh draw call
+## Their bullets draw on top of ours (this much higher z), so you can always see what's coming at you
+const THEIRS_Z = 1
+
 static var pools: Dictionary[int, ObjectPool] = {}
+static var their_pools: Dictionary[int, ObjectPool] = {}
 static var _pool_parent: Node2D
 
 ## Since bullets are 7-tuples (x, y, vx, vy, kind, born, path)
@@ -159,6 +160,7 @@ func hit_test(x: int, y: int, radius: int, t: int) -> int:
 static func init_pools(parent: Node2D) -> void:
 	_pool_parent = parent
 	pools.clear()
+	their_pools.clear()
 
 	# glow time kek
 	var glow = Sprite2D.new()
@@ -171,14 +173,23 @@ static func add_bullet_pool(kind: int, sprite: Sprite2D, reserve: int = 256) -> 
 	pools[kind] = ObjectPool.new(sprite, _pool_parent)
 	pools[kind].reserve(reserve)
 
+	# same thing again for theirs, just a layer up
+	var above = sprite.duplicate()
+	above.z_index += THEIRS_Z
+	their_pools[kind] = ObjectPool.new(above, _pool_parent)
+	their_pools[kind].reserve(reserve)
+	above.free()
+
 func render(t: int) -> void:
 	if not is_alive(): return
-	var glow_pool: ObjectPool = pools.get(GLOW, null)
+	var ours = player == World.local_id
+	var layer = pools if ours else their_pools
+	var glow_pool: ObjectPool = layer.get(GLOW, null)
 
 	# theirs get tinted like their character, so it's easy to tell whose is whose
-	var tint = Color.WHITE if player == World.local_id else Character.REMOTE_TINT
+	var tint = Color.WHITE if ours else Character.REMOTE_TINT
 	for i in range(0, bullets.size(), STRIDE):
-		var pool: ObjectPool = pools.get(bullets[i + 4], null)
+		var pool: ObjectPool = layer.get(bullets[i + 4], null)
 		if pool == null: continue
 
 		var x = bullets[i] >> World.FP_SHIFT

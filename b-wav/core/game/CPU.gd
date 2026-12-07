@@ -3,16 +3,16 @@ class_name CPU
 ## Utility AI to showoff the PVP system :3
 ## magical
 
-const SPACING = 450.0
-const NEARBY = 200.0
-const DANGER_RADIUS = 15.0
-const LOOKAHEAD = 30.0
-const BEAM_MARGIN = 120.0
-const CIRCLE_TICKS = 50
+const SPACING = 300.0
+const NEARBY = 1000.0
+const DANGER_RADIUS = 45.0
+const LOOKAHEAD = 40.0
+const BEAM_MARGIN = 180.0
+const CIRCLE_TICKS = 45
 const BEAM_TICKS = 75
-const STRAFE_TICKS = 90
-const MOVE_HOLD = 10
-const STILL_BONUS = 0.4
+const STRAFE_TICKS = 45
+const MOVE_HOLD = 8
+const STILL_BONUS = 0.2
 
 static var _combo = ""
 static var _combo_start = 0
@@ -45,8 +45,8 @@ static func think(id: int) -> Vector3i:
 	var danger = _dodge(me).length() * 0.25 # 0 when it's calm
 	var scores = {
 		# (attack slows you down, so not while dodging)
-		Character.Action.ATTACK: 0.5 if me.is_ready(Kat.BASIC_ATTACK_ID) and danger == 0.0 else 0.0,
-		Character.Action.SPECIAL: 1.0 - distance / NEARBY if me.is_ready(Kat.SPECIAL_ATTACK_ID) else 0.0,
+		Character.Action.ATTACK: 0.8 if me.is_ready(Kat.BASIC_ATTACK_ID) and danger == 0.0 else 0.0,
+		Character.Action.SPECIAL: 1.0 if me.is_ready(Kat.SPECIAL_ATTACK_ID) else 0.0,
 		Character.Action.CLAW: _rng.randf() * 0.7 if me.is_ready(Kat.CLAW_ATTACK_ID) else 0.0,
 		"circle": 0.65 - danger if me.current_eye() == null and not me.brushing(World.game_tick) else 0.0,
 		"beam": 0.9 if me.current_eye() != null and me.firing_beam() == null else 0.0,

@@ -36,11 +36,7 @@ func render(t: int) -> void:
 	countdown.timer = (spawned_at + duration * World.TPS - t) / float(World.TPS)
 
 ## raaahhh hack rn >_>
-static func current() -> Round:
-	for i in range(World.entities.size() - 1, -1, -1):
-		var entity = World.entities[i]
-		if entity is Round and entity.is_alive(): return entity
-	return null
+static func current() -> Round: return World.query(Round)[0]
 
 ## Can characters attack and get hit right now? (true when there's no round
 ## at all, so tests without one still work)

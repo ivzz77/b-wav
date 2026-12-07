@@ -49,7 +49,6 @@ func _ready() -> void:
 	
 	# IM testing
 	start(Mode.LOCAL)
-	CPU.reset()
 
 func _exit_tree() -> void:
 	stop()
@@ -83,7 +82,7 @@ func _physics_process(_delta: float) -> void:
 		$Border.material.set_shader_parameter("position_b", World.player(1).get_position())
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: stop()
+	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: start(Mode.LOCAL)
 
 ## [param lobby] and [param password] are only for CREATE / JOIN
 func start(how: Mode, lobby: String = "", password: String = "") -> void:
@@ -99,6 +98,7 @@ func start(how: Mode, lobby: String = "", password: String = "") -> void:
 		Mode.QUICK_PLAY: Network.quick_play()
 		Mode.CREATE: Network.create(lobby, password)
 		Mode.JOIN: Network.join(lobby, password)
+		Mode.LOCAL: CPU.reset()
 
 func stop() -> void:
 	running = false

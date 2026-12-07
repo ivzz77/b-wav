@@ -6,12 +6,12 @@ class_name World
 ##
 ## It is a static class, there is only one world, so call [method reset] before
 ## every match.
-## 
+##
 ## Everything changing is a [Rollbackable], so rollback is one loop.
 ## Also, there are two clocks.
 ## [method get_tick] is the networking clock and goes forward beyond hitstop
 ## [method get_game_tick] is the current ingame time clock and stops at hitstop
-## 
+##
 ## For local play, use [method set_input] on both players, and [method simulate] once per tick.
 ## Please note that [NetworkWorld] does the same (hopefully atleast, lmao.)
 ## magical
@@ -92,7 +92,7 @@ static func simulate() -> void:
 	if _history.is_empty():
 		_history.resize(HISTORY)
 		record()
-	
+
 	if not is_frozen(): step()
 	tick += 1
 	record()
@@ -101,15 +101,15 @@ static func simulate() -> void:
 ## Steps the simulation by one tick
 static func step() -> void:
 	_in_step = true
-	
+
 	# so set the player's inputs
 	var characters = query(Character)
 	for character in characters: character.apply_input(_inputs[character.player])
-	
+
 	# and then check if entities sapwned (also we use shallow cpy to keep refs)
 	for entity in entities.duplicate():
 		if entity.is_alive(): entity.tick(game_tick)
-	
+
 	var hits = 0
 	for character in characters:
 		if character.check_hits(game_tick + 1): hits |= 1 << character.player
@@ -147,7 +147,7 @@ static func rollback(past_tick: int) -> bool:
 		_freeze_until = saved[1]
 		hit_mask = saved[2]
 	tick = past_tick
-	
+
 	# do destruction if they didn't exist back then
 	for entity in entities:
 		if entity.spawned_at > game_tick: entity.destroyed()
@@ -175,7 +175,7 @@ static func reset() -> void:
 	hit_mask = 0
 	tick = 0
 	game_tick = 0
-	
+
 	_in_step = false
 	_freeze_until = -NEVER
 	_inputs = [ NONE, NONE ]

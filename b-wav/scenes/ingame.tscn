@@ -49,7 +49,7 @@ wide_sprite = NodePath("Bullets/WideBullet")
 player_sprites = [NodePath("Kat1"), NodePath("Kat2")]
 
 [node name="Kat1" type="Sprite2D" parent="." unique_id=1906896402]
-z_index = 12
+z_index = 99
 position = Vector2(-862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_kexic")
@@ -116,7 +116,7 @@ grow_vertical = 2
 texture = ExtResource("8_7c6ls")
 
 [node name="Kat2" type="Sprite2D" parent="." unique_id=1604771631]
-z_index = 12
+z_index = 99
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_kexic")

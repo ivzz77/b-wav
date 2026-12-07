@@ -18,10 +18,10 @@ const CLAW_ATTACK_ID = 2
 const BRUSH_TICKS = 1 * World.TPS
 const BRUSH_SPEED_MULTIPLIER = 1.5
 const SAMPLE_DISTANCE = 10.0
-const MIN_DIAMETER = 72.0
-const MIN_ASPECT = 0.55
+const MIN_DIAMETER = 32.0
+const MIN_ASPECT = 0.2
 const CLOSE_FRACTION = 0.25
-const MIN_TURN = TAU * 5.0 / 6.0
+const MIN_TURN = TAU * 2.0 / 6.0
 
 const EYE_LIFETIME_TICKS = 15 * World.TPS
 const EYE_SHOTS = 2
@@ -45,33 +45,81 @@ static func ease_out_expo(t: float) -> float:
 
 ## claw!!
 class Claw extends Spawner:
+	const COUNT = 12
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
-		for i in range(12): spawn_polar(i * 30.0, 10.0, Kind.SMALL, 30.0)
+		var step = 360.0 / COUNT
+		var stagger = step * 0.5 if (World.game_tick / 24) % 2 else 0.0
+		for i in range(COUNT):
+			spawn_polar(i * step + stagger, 10.0, Kind.SMALL, 30.0)
+			spawn_polar(i * step + stagger + step * 0.5, 6.5, Kind.SMALL, 30.0)
 
 ## aimed attack technology ...
 class Hearts extends Spawner:
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
 		length = 31
-		wave()
+		wave(0)
 
 	# second wave re-aims at wherever they went
 	func pattern(age: int) -> void:
-		if age != 30: return
+		if age != 15 && age != 30: return
 		var target = World.player(1 - player)
 		if target == null: return
 		angle = rad_to_deg((target.get_position() - origin).angle())
-		wave()
+		wave(age)
 
-	func wave() -> void:
-		for i in range(10): spawn_polar(i * 36.0, 13.0, Kind.HEART, 20.0)
+	func wave(offset: int) -> void:
+		for i in range(10): spawn_polar(i * 55.0 + offset, 13.0, Kind.HEART, 20.0)
+
+
+#class Hearts extends Spawner:
+	#const PER_WAVE = 10
+	#const WAVES = [ 0, 15, 30 ]
+	#const BRAKE = 0.95
+	#const DIVES = [ 50, 62, 74 ]
+	#const DIVE_SPEED = 11.0
+#
+	#func _init(by: Character, facing: float) -> void:
+		#super(by, facing)
+		#length = DIVES[-1] + 1
+		#wave(0)
+#
+	#func pattern(age: int) -> void:
+		#if age > 0 and age in WAVES:
+			#angle = _aim()
+			#wave(age)
+		#var diving = DIVES.find(age)
+		#if diving >= 0: _dive(diving)
+#
+		## slow down until it's their turn
+		#for n in range(count()):
+			#if n / PER_WAVE >= DIVES.filter(func(d): return age >= d).size():
+				#set_velocity(n, get_velocity(n) * BRAKE)
+#
+	#func wave(offset: int) -> void:
+		#for i in range(PER_WAVE): spawn_polar(i * 55.0 + offset, 13.0, Kind.HEART, 20.0)
+#
+	#func _dive(which: int) -> void:
+		#var target = World.player(1 - player)
+		#if target == null: return
+		#for n in range(which * PER_WAVE, mini((which + 1) * PER_WAVE, count())):
+			#set_velocity(n, (target.get_position() - get_position(n)).normalized() * DIVE_SPEED)
+#
+	#func _aim() -> float:
+		#var target = World.player(1 - player)
+		#return angle if target == null else rad_to_deg((target.get_position() - origin).angle())
 
 ## 3x3 claws :3 (power picks the sprite)
+## then a second volley that pinches in on where you were standing
 class Primary extends Spawner:
+	const PINCH_AT = 20
+	const PINCH_WIDTH = 110.0
+	var kind = Kind.CLAW_1
+
 	func _init(by: Kat, facing: float) -> void:
 		super(by, facing)
-		var kind = Kind.CLAW_1 + clampi(by.power, 1, POWER_LEVELS) - 1
+		kind = Kind.CLAW_1 + clampi(by.power, 1, POWER_LEVELS) - 1
 		length = CLAW_LIFETIME_TICKS
 		for depth in range(CLAW_SPEEDS.size()):
 			for lane in range(-1, 2):
@@ -79,7 +127,21 @@ class Primary extends Spawner:
 				spawn(Vector2(depth * 24.0, lane * 28.0), velocity, kind)
 
 	func pattern(age: int) -> void:
+		if age == PINCH_AT: _pinch()
 		if age == CLAW_LIFETIME_TICKS: bullets.clear()
+
+	# lanes start wide and cross right where they are
+	func _pinch() -> void:
+		var target = World.player(1 - player)
+		if target == null: return
+		var to_them = target.get_position() - origin
+		angle = rad_to_deg(to_them.angle())
+		for depth in range(CLAW_SPEEDS.size()):
+			var speed = CLAW_SPEEDS[depth] / World.TPS
+			var ticks = maxf(to_them.length() / speed, 1.0)
+			for lane in [ -2, -1, 1, 2 ]:
+				var side = lane * PINCH_WIDTH
+				spawn(Vector2(depth * 24.0, side), Vector2(speed, -side / ticks), kind)
 
 class Beam extends Spawner:
 	const START_FADE = 200.0
@@ -87,7 +149,7 @@ class Beam extends Spawner:
 	
 	const LENGTH = 4800.0
 	const WIDTH = 240.0
-	const FADE_IN = 1.5
+	const FADE_IN = 1.1
 	const FADE_OUT = 0.1
 	const IMPACT_FADE_OUT = 0.3
 	const TURN_ACCELERATION = deg_to_rad(80.0)
@@ -285,7 +347,7 @@ func apply_input(input: Vector3i) -> void:
 # woah
 func act(t: int) -> void:
 	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 24, Claw)
-	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 240, Hearts)
+	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
 	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
 ## Spawns a [param type] aimed at them, if [param timer]'s ready
@@ -381,8 +443,7 @@ static func closes_loop(stroke: PackedVector2Array, box: Rect2) -> bool:
 		
 		# Reject strokes that cut across the center on their way back.
 		var nearest = Geometry2D.get_closest_point_to_segment(center, previous, current)
-		if nearest.distance_to(center) < diameter * 0.15:
-			return false
+		if nearest.distance_to(center) < diameter * 0.1: return false
 		winding += (previous - center).angle_to(current - center)
 		previous = current
 	return absf(winding) >= MIN_TURN
