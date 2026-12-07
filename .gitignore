@@ -4,6 +4,10 @@ b-wav/addons/*
 b-wav/build/*
 b-wav/web-build/*
 
+# Krita
+*.png~
+*.kra
+
 # Godot 4+ specific ignores
 .godot/
 .nomedia
