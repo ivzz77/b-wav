@@ -17,6 +17,8 @@ var spawned_at = 0
 var rollback_fields: PackedStringArray = []
 
 var _history = []
+var _nodes: Array[Node] = []
+var _created = false
 
 ## Advances one step. [param t] is the game tick we're stepping from
 func tick(_t: int) -> void: pass
@@ -24,12 +26,27 @@ func tick(_t: int) -> void: pass
 ## Are we alive?
 func is_alive() -> bool: return despawned_at == World.NEVER
 
-## Called when destroyed
-func destroyed() -> void: pass
+## Called when destroyed (rolled back out of existence, pruned, or the world reset).
+## Frees everything we [method own], so call super() if you override this
+func destroyed() -> void:
+	for node in _nodes: node.queue_free()
+	_nodes.clear()
 
-## Helper if you actually want to render custom stuff
-## outside of the renderer if you need it
-func render(_parent: Node2D, _t: int) -> void: pass
+func create(_parent: Node2D) -> void: pass
+func render(_t: int) -> void: pass
+
+## Puts [param node] under [param parent] and frees it once we're destroyed
+func own(parent: Node2D, node: Node) -> Node:
+	parent.add_child(node)
+	_nodes.append(node)
+	return node
+
+## What the renderer calls every frame, makes our nodes the first time
+func draw(parent: Node2D, t: int) -> void:
+	if not _created:
+		_created = true
+		create(parent)
+	render(t)
 
 ## Remember our state for game tick [param t]
 func remember(t: int) -> void:
