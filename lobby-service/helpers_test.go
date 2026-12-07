@@ -6,8 +6,11 @@ package lobbyservice
 
 import (
 	"context"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"crypto/x509"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -66,8 +69,8 @@ type testClient struct {
 	ctx  context.Context
 	conn *websocket.Conn
 
-	pub  ed25519.PublicKey
-	priv ed25519.PrivateKey
+	pub  []byte // DER SubjectPublicKeyInfo, as sent in AUTH_REQUEST
+	priv *rsa.PrivateKey
 
 	username string // set by authenticate
 	id       int    // set by the test from CONNECT_SUCCESS; used by signal
@@ -91,10 +94,15 @@ func dial(t *testing.T, s *testServer) *testClient {
 	url := s.url
 	ctx, cancel := context.WithTimeout(t.Context(), testClientTimeout)
 
-	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	priv, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		cancel()
 		t.Fatalf("generate key: %v", err)
+	}
+	pub, err := x509.MarshalPKIXPublicKey(&priv.PublicKey)
+	if err != nil {
+		cancel()
+		t.Fatalf("marshal public key: %v", err)
 	}
 
 	conn, _, err := websocket.Dial(ctx, url, nil)
@@ -232,7 +240,7 @@ func authenticate(c *testClient, username string) authResult {
 	c.send(protocol.AuthRequest{PublicKey: new([]byte(c.pub)), Username: username})
 	challenge := expect[protocol.AuthChallenge](c)
 
-	c.send(protocol.AuthResponse{Signature: new(ed25519.Sign(c.priv, challenge.Nonce))})
+	c.send(protocol.AuthResponse{Signature: new(signNonce(c.t, c.priv, challenge.Nonce))})
 	success := expect[protocol.AuthSuccess](c)
 
 	c.username = success.Username
@@ -308,4 +316,15 @@ func expectCandidates(to, from *testClient, n int) {
 // CONNECT_SUCCESS, so a small margin is added.
 func waitForSealWindow(joinedAt time.Time) {
 	time.Sleep(time.Until(joinedAt.Add(SEAL_AFTER_JOIN_TIME + 100*time.Millisecond)))
+}
+
+// signNonce signs the way a Godot client does: RSASSA-PKCS1-v1_5 over the SHA-256 of the decoded nonce.
+func signNonce(t *testing.T, priv *rsa.PrivateKey, nonce []byte) []byte {
+	t.Helper()
+	digest := sha256.Sum256(nonce)
+	sig, err := rsa.SignPKCS1v15(rand.Reader, priv, crypto.SHA256, digest[:])
+	if err != nil {
+		t.Fatalf("sign nonce: %v", err)
+	}
+	return sig
 }

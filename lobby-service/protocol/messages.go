@@ -139,7 +139,7 @@ type ServerMessage interface {
 
 // AuthRequest is sent by a client immediately after connecting.
 type AuthRequest struct {
-	PublicKey *[]byte `json:"public_key"` // Ed25519 public key; required
+	PublicKey *[]byte `json:"public_key"` // RSA (2048-4096 bit) public key, DER SubjectPublicKeyInfo; required
 	Username  string  `json:"username"`   // optional; empty means auto-generate
 }
 

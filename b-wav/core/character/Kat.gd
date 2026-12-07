@@ -152,11 +152,11 @@ class Beam extends Spawner:
 	
 	const LENGTH = 4800.0
 	const WIDTH = 240.0
-	const FADE_IN = 1.1
+	const FADE_IN = 1.4
 	const FADE_OUT = 0.1
 	const IMPACT_FADE_OUT = 0.3
-	const TURN_ACCELERATION = deg_to_rad(80.0)
-	const MAX_TURN_SPEED = deg_to_rad(40.0)
+	const TURN_ACCELERATION = deg_to_rad(50.0)
+	const MAX_TURN_SPEED = deg_to_rad(30.0)
 	const COAST_TIME = 1.25
 
 	const FLARE = 4.0

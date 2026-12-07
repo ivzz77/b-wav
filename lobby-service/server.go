@@ -2,7 +2,6 @@ package lobbyservice
 
 import (
 	"context"
-	"crypto/ed25519"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -69,7 +68,7 @@ func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// remove peer from connectedPeers when leaving
-	defer server.connectedPeers.Delete([ed25519.PublicKeySize]byte(peer.publicKey))
+	defer server.connectedPeers.Delete(peer.keyID)
 
 	go keepAlive(ctx, conn)
 
