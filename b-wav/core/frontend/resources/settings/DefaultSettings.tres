@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="DefaultSettingsResource" format=3 uid="uid://bhtfum8esnagk"]
+
+[ext_resource type="Script" uid="uid://blsd7xwsgu01v" path="res://core/frontend/resources/settings/DefaultSettingsResource.gd" id="1_ilxqw"]
+
+[resource]
+script = ExtResource("1_ilxqw")
+metadata/_custom_type_script = "uid://blsd7xwsgu01v"
