@@ -48,10 +48,10 @@ static func ease_out_expo(t: float) -> float:
 
 ## claw!!
 class Claw extends Spawner:
-	const COUNT = 12
+	const COUNT = 4
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
-		var step = 360.0 / COUNT
+		var step = 45.0 / COUNT
 		var stagger = step * 0.5 if (World.game_tick / 24) % 2 else 0.0
 		for i in range(COUNT):
 			spawn_polar(i * step + stagger, 10.0, Kind.SMALL, 30.0)
@@ -66,7 +66,7 @@ class Hearts extends Spawner:
 
 	# second wave re-aims at wherever they went
 	func pattern(age: int) -> void:
-		if age != 15 && age != 30: return
+		if age != 25: return
 		var target = World.player(1 - player)
 		if target == null: return
 		angle = rad_to_deg((target.get_position() - origin).angle())
@@ -349,7 +349,7 @@ func apply_input(input: Vector3i) -> void:
 
 # woah
 func act(t: int) -> void:
-	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 48, Claw)
+	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 100, Claw)
 	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
 	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 

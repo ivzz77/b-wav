@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
 [ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
-[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
+[ext_resource type="Texture2D" uid="uid://mlxvviv13eva" path="res://assets/sprites/eye.png" id="14_eqmqd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
 shader = ExtResource("3_afxy4")

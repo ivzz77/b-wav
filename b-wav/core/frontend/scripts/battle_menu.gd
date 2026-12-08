@@ -8,8 +8,9 @@ var player_2
 var player_1_cooldowns:Array[int] = [0, 0, 0]
 var player_2_cooldowns:Array[int] = [0, 0, 0]
 
-@onready var p_1_curr_health: Label = $MarginContainer/P1_Health_Area/HBoxContainer/P1_Curr_Health
-@onready var p_2_curr_health: Label = $"MarginContainer/P2-Health_Area/HBoxContainer/P2_Curr_Health"
+@onready var p_1_curr_health: Label = $Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area/P1_Curr_Health
+@onready var p_2_curr_health: Label = $Health_And_Stocks_Area/P2_Area/VBoxContainer/HBoxContainer/P2_Curr_Health
+
 
 #Player 1 Stocks
 @onready var p_1_stock_1: PanelContainer = $Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area/P1_Stock1
@@ -28,13 +29,13 @@ var player_2_cooldowns:Array[int] = [0, 0, 0]
 #var p_1_stocks_panel
 #var p_2_stocks_panel
 
-@onready var p_1_hold_ability_cooldoown_progress: TextureProgressBar = $MarginContainer2/P1_AbilityCooldownProgresses/P1_HoldAbilityCooldoownProgress
-@onready var p_1_mobility_ability_cooldoown_progress: TextureProgressBar = $MarginContainer2/P1_AbilityCooldownProgresses/P1_MobilityAbilityCooldoownProgress
-@onready var p_1_ability_3_cooldoown_progress: TextureProgressBar = $MarginContainer2/P1_AbilityCooldownProgresses/P1_Ability3CooldoownProgress
+@onready var p_1_hold_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_HoldAbilityCooldoownProgress
+@onready var p_1_mobility_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_MobilityAbilityCooldoownProgress
+@onready var p_1_ability_3_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_Ability3CooldoownProgress
 
-@onready var p_2_ability_3_cooldoown_progress: TextureProgressBar = $MarginContainer2/P2_AbilityCooldownProgresses/P2_Ability3CooldoownProgress
-@onready var p_2_mobility_ability_cooldoown_progress: TextureProgressBar = $MarginContainer2/P2_AbilityCooldownProgresses/P2_MobilityAbilityCooldoownProgress
-@onready var p_2_hold_ability_cooldoown_progress: TextureProgressBar = $MarginContainer2/P2_AbilityCooldownProgresses/P2_HoldAbilityCooldoownProgress
+@onready var p_2_ability_3_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_Ability3CooldoownProgress
+@onready var p_2_mobility_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_MobilityAbilityCooldoownProgress
+@onready var p_2_hold_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_HoldAbilityCooldoownProgress
 
 
 # Called when the node enters the scene tree for the first time.

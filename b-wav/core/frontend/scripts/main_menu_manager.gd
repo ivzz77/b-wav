@@ -44,9 +44,11 @@ func _prepare_match() -> void:
 	currentMenu._switched_from()
 	$AudioStreamPlayer.stop()
 	battle_menu.visible = true
+	
 
 	#To prepare for next menu being the stats menu (or pause menu?)
-	currentMenu = stats_menu
+	currentMenu = play_menu
+	GameLogic.play(get_tree().current_scene, GameLogic.Mode.LOCAL)
 
 	#Give control over to C layer (double check)
 

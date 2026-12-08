@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="b-wav"
-run/main_scene="uid://dvcel5q2k4rq1"
+run/main_scene="uid://c8wssbfw0yq8r"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="uid://dr2iwr68gfkbg"
 
@@ -21,9 +21,6 @@ buses/default_bus_layout="uid://cxrbr4mah2aws"
 
 [autoload]
 
-Token="*uid://rhjfwpcpw3f1"
-Consts="*uid://cskqrqriom5uy"
-Singletons="*uid://bxc0u8mxgkn01"
 Signals="*uid://075xfw5hjkhg"
 SettingsSignalBus="*uid://fk18b0scthd0"
 SettingsDataContainer="*uid://ck4uxjb6awie"

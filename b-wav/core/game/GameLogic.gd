@@ -55,7 +55,6 @@ static func play(parent: Node, how: Mode, lobby: String = "", password: String =
 	last_error = ""
 	var game: GameLogic = load(INGAME_SCENE).instantiate()
 	parent.add_child(game)
-	parent.move_child(game, 0)
 	return game
 
 func _ready() -> void:
@@ -111,7 +110,6 @@ func _physics_process(_delta: float) -> void:
 	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started):
 		_match_started = true
 		visible = true
-		Signals.match_start.emit()
 
 	# game over? show it for a bit, then back to the menu
 	var current = Round.current()
@@ -156,7 +154,7 @@ func leave() -> void:
 	if _left: return
 	_left = true
 	stop()
-	if _match_started: Signals.match_end.emit()
+	Signals.match_end.emit()
 	left.emit()
 	queue_free()
 
