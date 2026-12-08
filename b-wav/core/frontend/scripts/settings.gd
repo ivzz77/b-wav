@@ -32,6 +32,10 @@ func _on_effects_volume_value_changed(value: float) -> void:
 
 func _on_resolution_select(index) -> void:
 	SettingsSignalBus.emit_on_resolution_selected(index)
+	
+	if Engine.is_embedded_in_editor():
+		return
+		
 	match index:
 		0:
 			DisplayServer.window_set_size(Vector2i(1280, 720))
@@ -43,6 +47,10 @@ func _on_resolution_select(index) -> void:
 
 func _on_window_button_item_selected(index: int) -> void:
 	SettingsSignalBus.emit_on_window_mode_selected(index)
+	
+	if Engine.is_embedded_in_editor():
+		return
+		
 	match index:
 		0:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
