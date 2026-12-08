@@ -7,6 +7,8 @@ extends Menu
 @onready var music_vol_slider: HSlider = $"VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/MusicVolume/HSlider"
 @onready var sfx_vol_slider: HSlider = $"VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/SFXVolume/HSlider"
 @onready var back_button: Button = $VBoxContainer/PanelContainer2/MarginContainer/BackButton
+@onready var username_edit: LineEdit = $VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username/LineEdit
+@onready var server_url_edit: LineEdit = $VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl/LineEdit
 
 
 func _ready() -> void:
@@ -51,6 +53,14 @@ func _on_window_button_item_selected(index: int) -> void:
 
 # Add func vsync later
 
+# Online Settings Controllers
+func _on_username_text_changed(text: String) -> void:
+	SettingsSignalBus.emit_on_username_set(text.strip_edges())
+
+
+func _on_server_url_text_changed(text: String) -> void:
+	SettingsSignalBus.emit_on_server_url_set(text.strip_edges())
+
 # Keybindings Controller
 func load_data() -> void:
 	_on_resolution_select(SettingsDataContainer.get_resolution_index())
@@ -67,6 +77,9 @@ func load_data() -> void:
 	
 	_on_effects_volume_value_changed(SettingsDataContainer.get_sfx_volume())
 	sfx_vol_slider.set_value_no_signal(SettingsDataContainer.get_sfx_volume())
+
+	username_edit.set_text(SettingsDataContainer.get_username())
+	server_url_edit.set_text(SettingsDataContainer.get_server_url())
 
 func _on_back_button_pressed() -> void:
 	SettingsSignalBus.emit_set_settings_dictionary(SettingsDataContainer.create_storage_dictionary())

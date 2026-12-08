@@ -66,7 +66,7 @@ func _ready() -> void:
 	_active = self
 	_unlisten.append(World.player_hit.listen(_on_hit))
 
-	Network.lobby_url = lobby_url
+	if Network.lobby_url == "": Network.lobby_url = lobby_url
 	Network.ice_servers = [ { "urls": [ stun_url ] } ]
 	if turn_url != "": Network.ice_servers.append({ "urls": [ turn_url ], "username": turn_username, "credential": turn_password })
 	_unlisten.append(Network.failed.listen(_on_failed))
