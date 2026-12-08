@@ -50,12 +50,11 @@ static var last_error = ""
 
 ## puts ingame under [param parent] and starts [param how] in it. its so the battle ui and stuff
 ## can do whatever they want
-static func play(parent: Node, how: Mode, lobby: String = "", password: String = "") -> GameLogic:
+static func play(how: Mode, lobby: String = "", password: String = "") -> void:
+	var tree = Engine.get_main_loop() as SceneTree
+	tree.change_scene_to_file("res://scenes/ingame.tscn")
 	_next = [ how, lobby, password ]
 	last_error = ""
-	var game: GameLogic = load(INGAME_SCENE).instantiate()
-	parent.add_child(game)
-	return game
 
 func _ready() -> void:
 	Character.sprites = player_sprites
