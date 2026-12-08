@@ -27,7 +27,7 @@ const THEIRS_Z = 1
 
 static var pools: Dictionary[int, ObjectPool] = {}
 static var their_pools: Dictionary[int, ObjectPool] = {}
-static var _pool_parent: Node2D
+static var _pool_parent: Node
 
 ## Since bullets are 7-tuples (x, y, vx, vy, kind, born, path)
 const STRIDE = 7
@@ -157,7 +157,7 @@ func hit_test(x: int, y: int, radius: int, t: int) -> int:
 	return -1
 
 ## Starts fresh pools under [param parent], call this before adding any (also makes the glow)
-static func init_pools(parent: Node2D) -> void:
+static func init_pools(parent: Node) -> void:
 	_pool_parent = parent
 	pools.clear()
 	their_pools.clear()

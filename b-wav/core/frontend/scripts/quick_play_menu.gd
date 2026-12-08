@@ -33,4 +33,3 @@ func show_error(reason: String) -> void:
 
 func _on_cancel_button_pressed() -> void:
 	Signals.match_cancel_requested.emit()
-

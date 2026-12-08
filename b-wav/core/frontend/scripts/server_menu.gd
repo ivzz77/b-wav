@@ -57,4 +57,3 @@ func _on_join_button_pressed() -> void:
 
 func _on_back_button_pressed() -> void:
 	Signals.menu_transition.emit(previous_menu)
-

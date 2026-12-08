@@ -241,7 +241,7 @@ class Beam extends Spawner:
 		size *= 1.0 + WOBBLE * settled * sin(age / World.TPS * TAU * WOBBLE_HZ)
 		return WIDTH * size * (1.0 - _gone(t))
 
-	func create(parent: Node2D) -> void:
+	func create(parent: Node) -> void:
 		# texture repeats along the beam
 		_core = own(parent, Kat._line(WIDTH))
 		_core.texture = BEAM_TEXTURE
@@ -306,7 +306,7 @@ class Eye extends Rollbackable:
 	func tick(t: int) -> void:
 		if t >= until or (shots_left <= 0 and kat.firing_beam() == null): World.despawn(self)
 
-	func create(parent: Node2D) -> void:
+	func create(parent: Node) -> void:
 		_sprite = own(parent, Sprite2D.new())
 		_sprite.texture = TEXTURE
 		_sprite.top_level = true
@@ -410,7 +410,7 @@ func respawn() -> void:
 
 const PENCIL_TEXTURE = preload("res://assets/sprites/pencil.png")
 
-func create(parent: Node2D) -> void:
+func create(parent: Node) -> void:
 	super(parent)
 	_stroke = own(parent, _line(STROKE_WIDTH))
 	_stroke.texture = PENCIL_TEXTURE

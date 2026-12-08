@@ -1,5 +1,5 @@
 class_name GameLogic
-extends Node2D
+extends Control
 
 # the game!! connecting lives in Network.gd and controls come from the Input Map
 # (left / right / up / down to move, the ones in ACTIONS for the rest, "p2_" ones
@@ -48,13 +48,17 @@ static var _active: GameLogic
 static var _next = [ Mode.LOCAL, "", "" ]
 static var last_error = ""
 
-## puts ingame under [param parent] and starts [param how] in it. its so the battle ui and stuff
-## can do whatever they want
-static func play(how: Mode, lobby: String = "", password: String = "") -> void:
-	var tree = Engine.get_main_loop() as SceneTree
-	tree.change_scene_to_file("res://scenes/ingame.tscn")
-	_next = [ how, lobby, password ]
+static func play(how: Mode, lobby: String = "", password: String = "") -> GameLogic:
+	var tree := Engine.get_main_loop() as SceneTree
+	_next = [how, lobby, password]
 	last_error = ""
+
+	var scene := preload("res://scenes/ingame.tscn").instantiate() as GameLogic
+	tree.current_scene.queue_free()
+	tree.root.add_child(scene)
+	tree.current_scene = scene
+	scene.get_node("Code").text = lobby
+	return scene
 
 func _ready() -> void:
 	Character.sprites = player_sprites
@@ -71,7 +75,6 @@ func _ready() -> void:
 	_unlisten.append(Network.failed.listen(_on_failed))
 	
 	# whatever the menu asked for (hidden till it actually starts, the menu shows the searching)
-	visible = false
 	start(_next[0], _next[1], _next[2])
 	_next = [ Mode.LOCAL, "", "" ]
 
@@ -79,7 +82,6 @@ func _exit_tree() -> void:
 	for unlisten in _unlisten: unlisten.call()
 	_unlisten.clear()
 
-	# (a new match might've started already, that one's not ours to stop)
 	if _active != self: return
 	_active = null
 	stop()
@@ -106,9 +108,7 @@ func _physics_process(_delta: float) -> void:
 		NetworkWorld.update()
 
 	# it's on once we're through to them (straight away for local)
-	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started):
-		_match_started = true
-		visible = true
+	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started): _match_started = true
 
 	# game over? show it for a bit, then back to the menu
 	var current = Round.current()
@@ -153,7 +153,10 @@ func leave() -> void:
 	if _left: return
 	_left = true
 	stop()
+	
+	var tree = Engine.get_main_loop() as SceneTree
 	Signals.match_end.emit()
+	tree.change_scene_to_file("res://scenes/main.tscn")
 	left.emit()
 	queue_free()
 

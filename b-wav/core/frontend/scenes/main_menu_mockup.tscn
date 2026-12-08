@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://clj77gw5bd0ff" path="res://core/frontend/scenes/stats_menu.tscn" id="8_f7c32"]
 [ext_resource type="PackedScene" uid="uid://d15fpvhlcigcl" path="res://core/frontend/scenes/quick_play_menu.tscn" id="8_umhik"]
 [ext_resource type="PackedScene" uid="uid://th37rv6a5pyy" path="res://core/frontend/scenes/server_menu.tscn" id="9_px2nw"]
-[ext_resource type="Script" path="res://core/frontend/scripts/platform_gate.gd" id="10_gate"]
+[ext_resource type="Script" uid="uid://dj7cqn3iadicg" path="res://core/frontend/scripts/platform_gate.gd" id="10_gate"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw80b"]
 bg_color = Color(0.003921569, 0.003921569, 0.07450981, 1)
@@ -111,6 +111,7 @@ script = ExtResource("10_gate")
 visible_on = 1
 
 [node name="Settings" type="Control" parent="." unique_id=765771766]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -503,7 +504,6 @@ autoplay = true
 bus = &"Music"
 
 [node name="CreditsMenu" parent="." unique_id=1135110636 instance=ExtResource("2_5bje1")]
-visible = false
 layout_mode = 1
 
 [node name="PlayMenu" parent="." unique_id=1994176475 instance=ExtResource("6_s3waj")]
@@ -537,6 +537,6 @@ layout_mode = 0
 [connection signal="value_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/SFXVolume/HSlider" to="Settings" method="_on_effects_volume_value_changed"]
 [connection signal="item_selected" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/WindowSelect/OptionButton" to="Settings" method="_on_window_button_item_selected"]
 [connection signal="item_selected" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/ResolutionSelect/OptionButton" to="Settings" method="_on_resolution_select"]
-[connection signal="pressed" from="Settings/VBoxContainer/PanelContainer2/MarginContainer/BackButton" to="Settings" method="_on_back_button_pressed"]
 [connection signal="text_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username/LineEdit" to="Settings" method="_on_username_text_changed"]
 [connection signal="text_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl/LineEdit" to="Settings" method="_on_server_url_text_changed"]
+[connection signal="pressed" from="Settings/VBoxContainer/PanelContainer2/MarginContainer/BackButton" to="Settings" method="_on_back_button_pressed"]

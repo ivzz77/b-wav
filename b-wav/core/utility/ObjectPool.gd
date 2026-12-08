@@ -22,7 +22,7 @@ var _buffer = PackedFloat32Array()
 var _multimesh: MultiMesh
 var _instance: MultiMeshInstance2D
 
-func _init(rect: Sprite2D, parent: Node2D) -> void:
+func _init(rect: Sprite2D, parent: Node) -> void:
 	_original_scale = rect.scale
 	_modulate = rect.modulate
 	rect.visible = false

@@ -82,7 +82,7 @@ var last_attack = -World.NEVER
 var animations: Dictionary[String, AnimationData] = {}
 
 # drawing stuff, not simulation
-var _parent: Node2D
+var _parent: Node
 var _offset = Vector2.ZERO
 var _playing = []
 
@@ -186,7 +186,7 @@ func smooth(delta: Vector2) -> void:
 	_offset += delta
 	if _offset.length() > SNAP_DISTANCE: _offset = Vector2.ZERO
 
-func create(parent: Node2D) -> void:
+func create(parent: Node) -> void:
 	_parent = parent
 
 func destroyed() -> void:
