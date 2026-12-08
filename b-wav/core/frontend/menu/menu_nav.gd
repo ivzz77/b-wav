@@ -3,7 +3,7 @@ extends Control
 @export var selection: ColorRect = null
 @export var buttons: Array[RichTextLabel] = []
 @export var stiffness: float = 12.0
-@export var switch_lag: float = 128
+@export var switch_lag: float = 64
 @export var select_time = 0.1
 @export var music: AudioStreamPlayer
 @export var huh: Sprite2D
@@ -59,7 +59,8 @@ func _ready() -> void:
 	create_tween().tween_property(music, "volume_linear", 1.0, 0.5).set_delay(0.4)
 	set_page(pages)
 	SettingsDataContainer.get_identity_key()
-
+	$dbg.text = GameLogic.last_error
+	
 func pan(direction: int) -> void:
 	_last_select = tick()
 	_cursor = posmod(_cursor + direction, _visible)
@@ -96,20 +97,23 @@ func _button_at(point: Vector2) -> int:
 	return -1
 
 # k just process now
+var _prev_lag = 0.0
+
 func _process(delta: float) -> void:
 	var alpha = 1.0 - exp(delta * -stiffness)
 	var current = buttons[_cursor]
-	var prev = _lag
-	_lag *= exp(-delta * stiffness)
-
+	
 	selection.scale.y = smoothstep(0.0, 1.0, min((tick() - _last_select) / select_time, 1.0))
 	selection.position.y = current.position.y + 48
 
 	for i in range(buttons.size()):
 		var button = buttons[i]
 		var target = sign(abs(i - _cursor)) * 100.0
-		button.offset_transform_position.x = lerp(float(button.offset_transform_position.x) - prev, target, alpha) + _lag
-
+		button.offset_transform_position.x = lerp(float(button.offset_transform_position.x) - _prev_lag, target, alpha) + _lag
+	
+	_lag *= exp(-delta * stiffness * 1.5)
+	_prev_lag = _lag
+	
 ## from what beam made
 func _start_match(mode: GameLogic.Mode, lobby: String = "", password: String = "") -> void:
 	_configure_network()

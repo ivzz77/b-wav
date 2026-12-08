@@ -168,6 +168,7 @@ func _on_hit(_who: int) -> void:
 	_shake = 8.0
 
 func _on_failed(reason: String) -> void:
+	print("fail cuz ", reason)
 	last_error = reason
 	failed.emit(reason)
 	leave.call_deferred()

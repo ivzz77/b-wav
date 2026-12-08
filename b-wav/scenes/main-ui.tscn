@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c8wssbfw0yq8r"]
 
-[ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="3_1bvp3"]
-[ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://core/frontend/scenes/main_menu_mockup.tscn" id="5_lquwl"]
+[ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://core/frontend/scenes/main_menu_mockup.tscn" id="1_1v87o"]
+[ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="2_maol2"]
 
 [node name="Game" type="Node" unique_id=793838029]
 
@@ -16,8 +16,8 @@ handle_input_locally = false
 size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
-[node name="MainMenuManager" parent="ui/ui viewport" unique_id=875885582 instance=ExtResource("5_lquwl")]
+[node name="MainMenuManager" parent="ui/ui viewport" unique_id=875885582 instance=ExtResource("1_1v87o")]
 
-[node name="BattleMenu" parent="ui/ui viewport/MainMenuManager" unique_id=166159243 instance=ExtResource("3_1bvp3")]
+[node name="BattleMenu" parent="ui/ui viewport/MainMenuManager" unique_id=166159243 instance=ExtResource("2_maol2")]
 z_index = -10
 layout_mode = 1
