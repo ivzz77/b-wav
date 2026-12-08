@@ -34,8 +34,7 @@ func create_storage_dictionary() -> Dictionary:
 		"identity_key" : identity_key_pem,
 		#"keybinds" : create_keybinds_dictionary()
 	}
-	
-	print(settings_container_dict)
+
 	return settings_container_dict
 
 

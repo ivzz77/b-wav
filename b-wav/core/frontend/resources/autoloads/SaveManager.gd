@@ -28,8 +28,7 @@ func load_settings_data() -> void:
 		var _parsed_result = json.parse(json_string)
 		
 		loaded_data = json.get_data()
-		print("Settings Loaded: ")
-		print(loaded_data)
+		print("Settings loaded from " + SETTINGS_SAVE_PATH)
 	
 	# Sends the loaded data to the SettingsContainerResource via a signal
 	SettingsSignalBus.emit_load_settings_dictionary(loaded_data)
