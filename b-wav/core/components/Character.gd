@@ -143,6 +143,7 @@ func check_hits(t: int) -> bool:
 		entity.free_bullet(n)
 		bytes = set_byte(bytes, HP_BYTE, get_health() - 1)
 		bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES)
+		Signals.health_changed.emit()
 		return true
 	return false
 
@@ -151,6 +152,8 @@ func respawn() -> void:
 	stocks -= 1
 	bytes = MAX_HEALTH
 	bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES * 2)
+	Signals.stocks_changed.emit()
+	Signals.health_changed.emit()
 
 ## Gets the player's current health
 func get_health() -> int: return get_byte(bytes, HP_BYTE)

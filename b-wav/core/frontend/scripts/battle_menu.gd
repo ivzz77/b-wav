@@ -5,12 +5,15 @@ var in_match:bool = false
 var players #Meant to be an array, double check type later
 var player_1
 var player_2
+var max_health = 3
+var max_stocks = 3
+var player_1_stocks #Both player_n_stocks are meant to be arrays, double check type later
+var player_2_stocks
 var player_1_cooldowns:Array[int] = [0, 0, 0]
 var player_2_cooldowns:Array[int] = [0, 0, 0]
 
 @onready var p_1_curr_health: Label = $Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area/P1_Curr_Health
 @onready var p_2_curr_health: Label = $Health_And_Stocks_Area/P2_Area/VBoxContainer/HBoxContainer/P2_Curr_Health
-
 
 #Player 1 Stocks
 @onready var p_1_stock_1: PanelContainer = $Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area/P1_Stock1
@@ -40,7 +43,15 @@ var player_2_cooldowns:Array[int] = [0, 0, 0]
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	#Maybe set up max_health if it is declared elsewhere
+	#Set up stocks arrays
+	player_1_stocks = [p_1_stock_1, p_1_stock_2, p_1_stock_3]
+	player_2_stocks = [p_2_stock_1, p_2_stock_2, p_2_stock_3]
+	
+	#Connect signals to functions
+	Signals.health_changed.connect(update_health_marker)
+	Signals.stock_changed.connect(update_stocks_marker)
+	Signals.match_requested.connect(set_to_default_values)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -50,20 +61,31 @@ func _process(delta: float) -> void:
 		player_1 = players[0]
 		player_2 = players[1]
 		
-		updateHealthMaker()
-		updateStockMaker()
-		updateAutoAimMarker()
-		updateAbilityCooldowns()
+		update_autoaim_marker()
+		update_ability_cooldowns()
 
+## Resets the health and stock markers back to their default values, meant to be called everytime a match starts
+func set_to_default_values() -> void:
+	#Set health
+	p_1_curr_health.text = max_health
+	p_2_curr_health.text = max_health
+	
+	#Set stocks
+	for i in max_stocks:
+		player_1_stocks[i].visible = true
+		player_2_stocks[i].visible = true
+		
 
-func updateAutoAimMarker() -> void:
+## Points both autoaim markers towards the opponent every frame. Currently not implemented
+func update_autoaim_marker() -> void:
 	#Update Player 1 autoaim
 	
 	#Update Player 2 autoaim
 	pass
 
 
-func updateAbilityCooldowns() -> void:
+## Updates the values of the UI for the cooldowns, called each frame
+func update_ability_cooldowns() -> void:
 	#Get array of both player's cooldowns
 	player_1_cooldowns[0] = player_1.get_cooldown(player_1.BASIC_ATTACK_ID) / float(World.TPS)
 	player_1_cooldowns[1] = player_1.get_cooldown(player_1.SPECIAL_ATTACK_ID) / float(World.TPS)
@@ -84,8 +106,8 @@ func updateAbilityCooldowns() -> void:
 	p_2_ability_3_cooldoown_progress.value = player_2_cooldowns[2]
 	
 
-
-func updateHealthMaker() -> void:
+## Checks and updates the health label for players upon receiving the health_changed signal. It is called with the assumption that the value was changed before being signaled
+func update_health_marker() -> void:
 	#Check Player 1 Health
 	var p1_health = player_1.get_health()
 	p_1_curr_health.text = str(p1_health)
@@ -94,44 +116,22 @@ func updateHealthMaker() -> void:
 	var p2_health = player_2.get_health()
 	p_2_curr_health.text = str(p2_health)
 
-func updateStockMaker() -> void:
+
+## Checks and updates the visible stocks for players upon receiving the stocks_changed signal. It is called with the assumption that the value was changed before being signaled
+func update_stocks_marker() -> void:
 	#Check Player 1 Stocks
 	var p1_stocks = player_1.stocks
-	if p1_stocks == 3:
-		p_1_stock_1.visible = true
-		p_1_stock_2.visible = true
-		p_1_stock_3.visible = true
-	elif p1_stocks == 2:
-		p_1_stock_1.visible = true
-		p_1_stock_2.visible = true
-		p_1_stock_3.visible = false
-	elif p1_stocks == 1:
-		p_1_stock_1.visible = true
-		p_1_stock_2.visible = false
-		p_1_stock_3.visible = false
-	elif p1_stocks == 0:
-		p_1_stock_1.visible = false
-		p_1_stock_2.visible = false
-		p_1_stock_3.visible = false
+	for i in p1_stocks:
+		player_1_stocks[i].visible = true
+	for j in range(p1_stocks, max_stocks, 1):
+		player_1_stocks[j].visible = false
 	
 	#Check Player 2 Stocks
 	var p2_stocks = player_2.stocks
-	if p2_stocks == 3:
-		p_2_stock_1.visible = true
-		p_2_stock_2.visible = true
-		p_2_stock_3.visible = true
-	elif p2_stocks == 2:
-		p_2_stock_1.visible = true
-		p_2_stock_2.visible = true
-		p_2_stock_3.visible = false
-	elif p2_stocks == 1:
-		p_2_stock_1.visible = true
-		p_2_stock_2.visible = false
-		p_2_stock_3.visible = false
-	elif p2_stocks == 0:
-		p_2_stock_1.visible = false
-		p_2_stock_2.visible = false
-		p_2_stock_3.visible = false
+	for i in p2_stocks:
+		player_2_stocks[i].visible = true
+	for j in range(p2_stocks, max_stocks, 1):
+		player_2_stocks[j].visible = false
 
 
 #func updateHealthMaker(player:int) -> void:

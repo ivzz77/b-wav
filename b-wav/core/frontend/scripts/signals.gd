@@ -12,3 +12,9 @@ signal match_cancel_requested
 #Emitted by GameLogic once a match is actually running / over
 signal match_start
 signal match_end
+
+#Emitted by Character idea once a player is hit or loses a stock
+#Only call these after the health and stocks changed, since the Battle UI
+#uses other functions to get the values from the World and the players
+signal health_changed
+signal stocks_changed

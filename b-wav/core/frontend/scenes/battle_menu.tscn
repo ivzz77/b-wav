@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dmdlwyvmtssog" path="res://assets/sprites/Ability Cooldown Outline - Right -  (300x300).png" id="4_hxdi0"]
 [ext_resource type="Texture2D" uid="uid://hwqt0fok3wtg" path="res://assets/sprites/Ability Cooldown Fill - Right -  (300x300).png" id="5_enfg0"]
 
-[node name="BattleMenu" type="Control" unique_id=166159243 node_paths=PackedStringArray("p_1_curr_health")]
+[node name="BattleMenu" type="Control" unique_id=166159243]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,7 +16,6 @@ grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("1_3lyvl")
-p_1_curr_health = NodePath("Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area/P1_Curr_Health")
 
 [node name="Health_And_Stocks_Area" type="MarginContainer" parent="." unique_id=157696635]
 custom_minimum_size = Vector2(0, 100)

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c8wssbfw0yq8r"]
+[gd_scene format=3 uid="uid://c40cfbc56ttr1"]
 
 [ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://core/frontend/scenes/main_menu_mockup.tscn" id="1_1v87o"]
 [ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="2_maol2"]
