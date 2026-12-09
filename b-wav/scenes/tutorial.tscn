@@ -1,0 +1,396 @@
+[gd_scene format=3 uid="uid://b02tf7ndxvbyq"]
+
+[ext_resource type="Theme" uid="uid://kt0fj7ete51y" path="res://assets/objects/ui_default.tres" id="1_cmspm"]
+[ext_resource type="Script" uid="uid://cq8nvswjdr7pk" path="res://core/game/TutorialLogic.gd" id="2_vrdqu"]
+[ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/sprites/kat.png" id="3_dwom6"]
+[ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://assets/shaders/rings.gdshader" id="4_bl2xa"]
+[ext_resource type="Texture2D" uid="uid://cfwjknkuqm7ka" path="res://assets/sprites/glow.png" id="5_15kfc"]
+[ext_resource type="Texture2D" uid="uid://d14o1x1g8naei" path="res://assets/sprites/cloak.png" id="6_7a100"]
+[ext_resource type="Script" uid="uid://vkyodxguewks" path="res://assets/shaders/rotate.gd" id="7_feaue"]
+[ext_resource type="Texture2D" uid="uid://c6y2hy511hxul" path="res://assets/sprites/highlight.png" id="8_210s6"]
+[ext_resource type="Texture2D" uid="uid://e872qunhycbq" path="res://assets/sprites/attacked.png" id="9_5qvs7"]
+[ext_resource type="Shader" uid="uid://cuk433yh4e7iu" path="res://assets/shaders/border.gdshader" id="10_qbchm"]
+[ext_resource type="Texture2D" uid="uid://i6esvftb8mjj" path="res://assets/sprites/bullet.png" id="11_gxgfo"]
+[ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="12_sbw1o"]
+[ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="13_06rsu"]
+[ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="14_4gq6d"]
+[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="15_mjrbb"]
+[ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="16_7kfc1"]
+[ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="18_cmspm"]
+[ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_nr1vm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vrdqu"]
+shader = ExtResource("4_bl2xa")
+shader_parameter/radius = 20.0
+shader_parameter/ring = 600.0
+shader_parameter/size = 800.0
+shader_parameter/blur = 20.0
+shader_parameter/thickness = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
+shader = ExtResource("4_bl2xa")
+shader_parameter/radius = 20.0
+shader_parameter/ring = 600.0
+shader_parameter/size = 800.0
+shader_parameter/blur = 20.0
+shader_parameter/thickness = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7dryt"]
+shader = ExtResource("10_qbchm")
+shader_parameter/ant_color_1 = Color(1, 1, 1, 1)
+shader_parameter/ant_color_2 = Color(0, 0, 0, 0)
+shader_parameter/rect_size = Vector2(1920, 1080)
+shader_parameter/dash_count = 60.0
+shader_parameter/dash_ratio = 0.5
+shader_parameter/ant_width = 10.0
+shader_parameter/ant_speed = 1.0
+shader_parameter/close_radius = 100.0
+shader_parameter/pad_radius = 50.0
+shader_parameter/position_a = Vector2(-862, 0)
+shader_parameter/position_b = Vector2(0, 0)
+
+[sub_resource type="Curve" id="Curve_vrdqu"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_7dryt"]
+curve = SubResource("Curve_vrdqu")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cmspm"]
+lifetime_randomness = 0.71
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(720, 100, 1)
+inherit_velocity_ratio = 100.0
+gravity = Vector3(16, -10, 0)
+linear_accel_min = -2.2351742e-06
+linear_accel_max = 300.0
+scale_min = 2.0
+scale_max = 2.0
+alpha_curve = SubResource("CurveTexture_7dryt")
+
+[sub_resource type="Curve" id="Curve_ikfo1"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.31081083, 0.6629214), 0.0, 0.0, 0, 0, Vector2(0.695946, 0.6741574), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_ukjv3"]
+curve = SubResource("Curve_ikfo1")
+
+[sub_resource type="Gradient" id="Gradient_dwom6"]
+colors = PackedColorArray(0.27515855, 0.81520385, 0.73467374, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ninq1"]
+gradient = SubResource("Gradient_dwom6")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bl2xa"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1440, 100, 1)
+gravity = Vector3(98, -32, 0)
+scale_min = 0.25
+scale_max = 0.25
+color_ramp = SubResource("GradientTexture1D_ninq1")
+alpha_curve = SubResource("CurveTexture_ukjv3")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_15kfc"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1440, 100, 1)
+gravity = Vector3(98, -32, 0)
+scale_min = 0.25
+scale_max = 0.25
+color_ramp = SubResource("GradientTexture1D_ninq1")
+alpha_curve = SubResource("CurveTexture_ukjv3")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ikfo1"]
+shader = ExtResource("18_cmspm")
+shader_parameter/jitter_strength = 12.0
+shader_parameter/fps = 8.0
+shader_parameter/noise_scale = 0.02
+shader_parameter/noise_speed = 1.5
+shader_parameter/invert_amount = 1.0
+shader_parameter/tint_color = Color(1, 1, 1, 1)
+
+[node name="Tutorial" type="Control" unique_id=1530778886 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme = ExtResource("1_cmspm")
+script = ExtResource("2_vrdqu")
+claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
+circle_sprite = NodePath("Bullets/Circle")
+heart_sprite = NodePath("Bullets/Heart")
+small_sprite = NodePath("Bullets/Small")
+wide_sprite = NodePath("Bullets/WideBullet")
+player_sprites = [NodePath("Kat1"), NodePath("Kat2")]
+
+[node name="Kat2" type="Sprite2D" parent="." unique_id=749812003]
+z_index = 99
+position = Vector2(862, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_dwom6")
+flip_h = true
+
+[node name="Circle" type="ColorRect" parent="Kat2" unique_id=958769914]
+material = SubResource("ShaderMaterial_vrdqu")
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = 400.0
+
+[node name="Glow" type="TextureRect" parent="Kat2" unique_id=1202097606]
+self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
+z_index = -2
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+texture = ExtResource("5_15kfc")
+
+[node name="Magic" type="TextureRect" parent="Kat2" unique_id=2038803288]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("6_7a100")
+script = ExtResource("7_feaue")
+
+[node name="Ring" type="TextureRect" parent="Kat2" unique_id=799238312]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_210s6")
+
+[node name="HitVfx" type="TextureRect" parent="Kat2" unique_id=1825508985]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("9_5qvs7")
+
+[node name="Kat1" type="Sprite2D" parent="." unique_id=1906896402]
+z_index = 99
+position = Vector2(-862, 0)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_dwom6")
+
+[node name="Circle" type="ColorRect" parent="Kat1" unique_id=1136150760]
+material = SubResource("ShaderMaterial_cdfhm")
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = 400.0
+
+[node name="Glow" type="TextureRect" parent="Kat1" unique_id=749117708]
+self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
+z_index = -2
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+texture = ExtResource("5_15kfc")
+
+[node name="Magic" type="TextureRect" parent="Kat1" unique_id=1010498915]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(210, 210)
+texture = ExtResource("6_7a100")
+script = ExtResource("7_feaue")
+speed = 30.0
+
+[node name="Ring" type="TextureRect" parent="Kat1" unique_id=691175593]
+self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -160.0
+offset_right = -160.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("8_210s6")
+
+[node name="HitVfx" type="TextureRect" parent="Kat1" unique_id=1919602617]
+self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
+z_index = -2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1776.0
+offset_top = -864.0
+offset_right = 1456.0
+offset_bottom = 544.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("9_5qvs7")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1843081622]
+zoom = Vector2(0.6, 0.6)
+
+[node name="Border" type="ColorRect" parent="." unique_id=1309550316]
+material = SubResource("ShaderMaterial_7dryt")
+layout_mode = 0
+offset_left = -920.0
+offset_top = -500.0
+offset_right = 920.0
+offset_bottom = 500.0
+
+[node name="Bullets" type="Node2D" parent="." unique_id=2115403234]
+
+[node name="Circle" type="Sprite2D" parent="Bullets" unique_id=533620555]
+texture = ExtResource("11_gxgfo")
+
+[node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+texture = ExtResource("12_sbw1o")
+
+[node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
+texture = ExtResource("13_06rsu")
+
+[node name="Claw3" type="Sprite2D" parent="Bullets" unique_id=1662143044]
+texture = ExtResource("14_4gq6d")
+
+[node name="Eye" type="Sprite2D" parent="Bullets" unique_id=167543793]
+visible = false
+texture = ExtResource("15_mjrbb")
+
+[node name="WideBullet" type="Sprite2D" parent="Bullets" unique_id=230222176]
+scale = Vector2(1, 0.5)
+texture = ExtResource("11_gxgfo")
+
+[node name="Heart" type="Sprite2D" parent="Bullets" unique_id=1661895222]
+texture = ExtResource("16_7kfc1")
+
+[node name="Small" type="Sprite2D" parent="Bullets" unique_id=1511162157]
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("11_gxgfo")
+
+[node name="Fade" type="ColorRect" parent="." unique_id=2054249775]
+modulate = Color(1, 1, 1, 0)
+z_index = 4096
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3840.0
+offset_top = -2160.0
+offset_right = 3840.0
+offset_bottom = 2160.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("18_nr1vm")
+
+[node name="Code" type="RichTextLabel" parent="." unique_id=2145601398]
+layout_mode = 0
+offset_left = -960.0
+offset_top = 440.0
+offset_right = -660.0
+offset_bottom = 540.0
+vertical_alignment = 1
+
+[node name="background" type="ColorRect" parent="." unique_id=1395290958]
+z_index = -5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3861.0
+offset_top = -2159.0
+offset_right = 3819.0
+offset_bottom = 2161.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1271037, 0.04150854, 0.08430612, 1)
+
+[node name="particles" type="Node" parent="." unique_id=71633202]
+
+[node name="beeg" type="GPUParticles2D" parent="particles" unique_id=1477112439]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.1254902)
+z_index = -5
+position = Vector2(-856, 675)
+amount = 64
+texture = ExtResource("5_15kfc")
+lifetime = 10.0
+preprocess = 5.0
+speed_scale = 0.25
+visibility_rect = Rect2(-500, -500, 1000, 1000)
+process_material = SubResource("ParticleProcessMaterial_cmspm")
+
+[node name="small" type="GPUParticles2D" parent="particles" unique_id=2088674501]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.24705882)
+z_index = -5
+position = Vector2(-263, 376)
+amount = 128
+texture = ExtResource("5_15kfc")
+lifetime = 10.0
+preprocess = 5.0
+speed_scale = 0.2
+visibility_rect = Rect2(-500, -500, 1000, 1000)
+process_material = SubResource("ParticleProcessMaterial_bl2xa")
+
+[node name="small2" type="GPUParticles2D" parent="particles" unique_id=1235712752]
+modulate = Color(0.8627451, 0.43137255, 0.64705884, 1)
+z_index = -5
+position = Vector2(-263, 376)
+amount = 256
+texture = ExtResource("5_15kfc")
+lifetime = 10.0
+preprocess = 5.0
+speed_scale = 0.2
+visibility_rect = Rect2(-500, -500, 1000, 1000)
+process_material = SubResource("ParticleProcessMaterial_15kfc")
+
+[node name="selection" type="ColorRect" parent="." unique_id=1716571450]
+z_index = 2
+material = SubResource("ShaderMaterial_ikfo1")
+layout_mode = 0
+offset_left = -1056.0
+offset_top = -516.0
+offset_right = -606.0
+offset_bottom = -451.0
+pivot_offset = Vector2(0, 32)
+
+[node name="dbg" type="RichTextLabel" parent="." unique_id=2091103025]
+layout_mode = 0
+offset_left = -1041.0
+offset_top = -573.0
+offset_right = 92.0
+offset_bottom = -375.0
+scale = Vector2(1, 1.2)
+theme_override_font_sizes/normal_font_size = 64
+text = "attack: press J"

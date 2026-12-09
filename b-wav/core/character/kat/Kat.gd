@@ -53,9 +53,10 @@ class Claw extends Spawner:
 		super(by, facing)
 		var step = 45.0 / COUNT
 		var stagger = step * 0.5 if (World.game_tick / 24) % 2 else 0.0
+		var phase = COUNT * 0.5
 		for i in range(COUNT):
-			spawn_polar(i * step + stagger, 10.0, Kind.SMALL, 30.0)
-			spawn_polar(i * step + stagger + step * 0.5, 6.5, Kind.SMALL, 30.0)
+			spawn_polar((i - phase) * step + stagger, 10.0, Kind.SMALL, 30.0)
+			spawn_polar((i - phase) * step + stagger + step * 0.5, 6.5, Kind.SMALL, 30.0)
 
 ## aimed attack technology ...
 class Hearts extends Spawner:

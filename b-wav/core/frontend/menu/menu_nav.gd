@@ -20,6 +20,7 @@ var _lag: float = 0.0
 var _code_box: LineEdit
 
 static func tick() -> float: return Time.get_ticks_msec() / 1000.0
+
 var pages = [
 	[ "play", [
 		[ "quickplay", func() -> void: _start_match(GameLogic.Mode.QUICK_PLAY) ],
@@ -32,7 +33,7 @@ var pages = [
 		[ "back", func() -> void: set_page(pages) ],
 	] ],
 
-	[ "tutorial", func() -> void: pass ],
+	[ "tutorial", func() -> void: TutorialLogic.play(TutorialLogic.Mode.LOCAL) ],
 	[ "options", func() -> void: pass ],
 	[ "quit", func() -> void: get_tree().quit() ]
 ]

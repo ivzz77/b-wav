@@ -8,7 +8,6 @@ extends Control
 signal failed(reason: String)
 signal left
 enum Mode { LOCAL, LAN_HOST, LAN_JOIN, QUICK_PLAY, CREATE, JOIN }
-const INGAME_SCENE = "res://scenes/ingame.tscn"
 
 const GAME_OVER_SECONDS = 5.0
 
@@ -49,11 +48,11 @@ static var _next = [ Mode.LOCAL, "", "" ]
 static var last_error = ""
 
 static func play(how: Mode, lobby: String = "", password: String = "") -> GameLogic:
-	var tree := Engine.get_main_loop() as SceneTree
+	var tree = Engine.get_main_loop() as SceneTree
 	_next = [how, lobby, password]
 	last_error = ""
 
-	var scene := preload("res://scenes/ingame.tscn").instantiate() as GameLogic
+	var scene = preload("res://scenes/ingame.tscn").instantiate() as GameLogic
 	tree.current_scene.queue_free()
 	tree.root.add_child(scene)
 	tree.current_scene = scene
