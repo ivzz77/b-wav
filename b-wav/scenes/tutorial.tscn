@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="16_7kfc1"]
 [ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="18_cmspm"]
 [ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_nr1vm"]
+[ext_resource type="AudioStream" uid="uid://dp6xuob44ekra" path="res://assets/sounds/xnor.mp3" id="19_ikfo1"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vrdqu"]
 shader = ExtResource("4_bl2xa")
@@ -394,3 +395,7 @@ offset_bottom = -375.0
 scale = Vector2(1, 1.2)
 theme_override_font_sizes/normal_font_size = 64
 text = "attack: press J"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=564390941]
+stream = ExtResource("19_ikfo1")
+autoplay = true

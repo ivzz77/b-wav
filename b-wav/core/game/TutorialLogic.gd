@@ -1,7 +1,8 @@
 class_name TutorialLogic
 extends GameLogic
 
-static var tutorial = [
+var tutorial = [
+	[ func() -> bool: return (tick() - _current_timer) > 4.0, "you are kat!! say hi!!" ],
 	[ func() -> bool: return (World.player(0).actions & Character.Action.ATTACK) != 0, "press J to basic attack" ],
 	[ func() -> bool: return (World.player(0).actions & Character.Action.SPECIAL) != 0, "press K to special attack" ],
 	[ func() -> bool: return (World.player(0).actions & Character.Action.CLAW) != 0, "press L to primary attack" ],
@@ -11,8 +12,10 @@ static var tutorial = [
 	[ func() -> bool: return (World.player(0).actions & Character.Action.BEAM) != 0, "press Semicolon to use the laser" ],
 	[ func() -> bool:
 		CPU.reset()
+		$AudioStreamPlayer.play(76.0)
 		return true, "..." ],
-	[ func() -> bool: return false, "okie you know the controls.... baii :3" ]
+	[ func() -> bool: return (tick() - _current_timer) > 5.0, "okie you know the controls.... baii :3" ],
+	[ func() -> bool: return false, "you can leave with escape now!!" ]
 ]
 
 var _current_cursor = 0
@@ -50,7 +53,7 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	if not running: return
 	World.set_input(0, _read_input(""))
-	World.set_input(1, CPU.think(1) if _current_cursor == tutorial.size() - 1 else Vector3i.ZERO)
+	World.set_input(1, CPU.think(1) if _current_cursor >= tutorial.size() - 2 else Vector3i.ZERO)
 	World.simulate()
 	
 	var tutorial = tutorial[_current_cursor]
