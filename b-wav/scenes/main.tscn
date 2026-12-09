@@ -214,6 +214,7 @@ process_material = SubResource("ParticleProcessMaterial_6chr3")
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1399467940]
 stream = ExtResource("7_o6xl0")
 bus = &"Music"
+parameters/looping = true
 
 [node name="What" type="Sprite2D" parent="." unique_id=2095999092]
 z_index = 4096
