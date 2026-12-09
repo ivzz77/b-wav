@@ -14,15 +14,12 @@ extends Rollbackable
 
 enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2, CLAW_3, CLAW_4, CLAW_5 }
 
-## Collision radius per kind, in pixels
-const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 25, Kind.SMALL: 10, Kind.WIDE: 10,
-	Kind.CLAW_1: 10, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
+const RADIUS = { Kind.CIRCLE: 15, Kind.HEART: 25, Kind.SMALL: 12, Kind.WIDE: 12,
+	Kind.CLAW_1: 18, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
 
-## Grace period before they can actually hit you
-const SPAWN_GRACE = 6
+const SPAWN_GRACE = 10
 const GLOW = -1
 
-## Their bullets draw on top of ours (this much higher z), so you can always see what's coming at you
 const THEIRS_Z = 1
 
 static var pools: Dictionary[int, ObjectPool] = {}

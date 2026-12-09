@@ -139,7 +139,6 @@ func start(how: Mode, lobby: String = "", password: String = "") -> void:
 		Mode.QUICK_PLAY: Network.quick_play()
 		Mode.CREATE: Network.create(lobby, password)
 		Mode.JOIN: Network.join(lobby, password)
-		Mode.LOCAL: CPU.reset()
 
 func stop() -> void:
 	running = false
@@ -167,7 +166,6 @@ func _on_hit(_who: int) -> void:
 	_shake = 8.0
 
 func _on_failed(reason: String) -> void:
-	print("fail cuz ", reason)
 	last_error = reason
 	failed.emit(reason)
 	leave.call_deferred()

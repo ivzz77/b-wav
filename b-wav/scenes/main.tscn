@@ -24,7 +24,7 @@ shader_parameter/tint_color = Color(1, 1, 1, 1)
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_7dryt"]
+[sub_resource type="CurveTexture" id="CurveTexture_choun"]
 curve = SubResource("Curve_73vwm")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cdfhm"]
@@ -38,19 +38,19 @@ linear_accel_min = -2.2351742e-06
 linear_accel_max = 300.0
 scale_min = 2.0
 scale_max = 2.0
-alpha_curve = SubResource("CurveTexture_7dryt")
+alpha_curve = SubResource("CurveTexture_choun")
 
 [sub_resource type="Curve" id="Curve_tuok5"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.31081083, 0.6629214), 0.0, 0.0, 0, 0, Vector2(0.695946, 0.6741574), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="CurveTexture" id="CurveTexture_ukjv3"]
+[sub_resource type="CurveTexture" id="CurveTexture_ya4ey"]
 curve = SubResource("Curve_tuok5")
 
 [sub_resource type="Gradient" id="Gradient_6chr3"]
 colors = PackedColorArray(0.27515855, 0.81520385, 0.73467374, 1, 1, 1, 1, 1)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_ninq1"]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_eb6dy"]
 gradient = SubResource("Gradient_6chr3")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_v5fc5"]
@@ -60,8 +60,8 @@ emission_box_extents = Vector3(1440, 100, 1)
 gravity = Vector3(98, -32, 0)
 scale_min = 0.25
 scale_max = 0.25
-color_ramp = SubResource("GradientTexture1D_ninq1")
-alpha_curve = SubResource("CurveTexture_ukjv3")
+color_ramp = SubResource("GradientTexture1D_eb6dy")
+alpha_curve = SubResource("CurveTexture_ya4ey")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6chr3"]
 particle_flag_disable_z = true
@@ -70,8 +70,8 @@ emission_box_extents = Vector3(1440, 100, 1)
 gravity = Vector3(98, -32, 0)
 scale_min = 0.25
 scale_max = 0.25
-color_ramp = SubResource("GradientTexture1D_ninq1")
-alpha_curve = SubResource("CurveTexture_ukjv3")
+color_ramp = SubResource("GradientTexture1D_eb6dy")
+alpha_curve = SubResource("CurveTexture_ya4ey")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tipki"]
 shader = ExtResource("8_85g3d")

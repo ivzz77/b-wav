@@ -14,7 +14,7 @@ const STEER_GAIN = 2.0
 const STEER_WEIGHT = 1.5
 const BEAM_RISK = 5.0
 const STRAFE_TICKS = 45
-const MOVE_HOLD = 8
+const MOVE_HOLD = 20
 const STILL_BONUS = 0.2
 
 static var _combo = ""
@@ -25,9 +25,16 @@ static var _strafe_until = 0
 static var _held = Vector2.ZERO
 static var _held_until = 0
 static var _rng = RandomNumberGenerator.new()
+static var _difficulty = Difficulty.HARD
 
-static func reset() -> void:
+enum Difficulty { EASY, MEDIUM, HARD }
+
+static var hold_timings: PackedInt64Array = [ 60, 30, 15 ]
+static var should_steer: PackedByteArray = [ 0, 0, 1 ]
+
+static func init(difficulty: Difficulty) -> void:
 	_combo = ""
+	_difficulty = difficulty
 	_strafe_until = 0
 	_held_until = 0
 
@@ -93,7 +100,7 @@ static func _combo_step(me: Kat, to_them: Vector2, t: int) -> Vector3i:
 		actions |= Character.Action.ATTACK
 		actions |= Character.Action.SPECIAL
 	
-	if _risk(me, Vector2.ZERO) > 0.5: return _pack(_move(me, to_them), actions)
+	if _risk(me, Vector2.ZERO) > 0.5 or should_steer[_difficulty] == 0: return _pack(_move(me, to_them), actions)
 	return _pack(_move(me, to_them, _steer(beam, me, me.opponent()), true), actions)
 
 # which way to brush so [param beam] swings onto [param target]
@@ -222,5 +229,5 @@ static func _pack(direction: Vector2, actions: int) -> Vector3i:
 		if World.tick < _held_until: direction = _held
 		else:
 			_held = direction
-			_held_until = World.tick + MOVE_HOLD
+			_held_until = World.tick + hold_timings[_difficulty]
 	return Vector3i(roundi(direction.x * World.QUANT), roundi(direction.y * World.QUANT), actions)

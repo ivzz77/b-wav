@@ -29,7 +29,18 @@ var pages = [
 			[ "join", func() -> void: _ask_code("code") ],
 			[ "back", func() -> void: set_page(pages[0][1]) ],
 		] ],
-		[ "cpu", func() -> void: _start_match(GameLogic.Mode.LOCAL) ],
+		[ "cpu", [
+			[ "easy", func() -> void:
+				_start_match(GameLogic.Mode.LOCAL);
+				CPU.init(CPU.Difficulty.EASY) ],
+			[ "medium", func() -> void:
+				_start_match(GameLogic.Mode.LOCAL);
+				CPU.init(CPU.Difficulty.MEDIUM) ],
+			[ "hard", func() -> void:
+				_start_match(GameLogic.Mode.LOCAL);
+				CPU.init(CPU.Difficulty.HARD) ],
+			[ "back", func() -> void: set_page(pages[0][1]) ]
+		] ],
 		[ "back", func() -> void: set_page(pages) ],
 	] ],
 

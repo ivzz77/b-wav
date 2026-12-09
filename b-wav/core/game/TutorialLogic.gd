@@ -1,17 +1,20 @@
 class_name TutorialLogic
 extends GameLogic
 
+func is_action_down(what: Character.Action) -> bool:
+	return Round.is_fighting() and (World.player(0).actions & what) != 0
+
 var tutorial = [
-	[ func() -> bool: return (tick() - _current_timer) > 4.0, "you are kat!! say hi!!" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.ATTACK) != 0, "press J to basic attack" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.SPECIAL) != 0, "press K to special attack" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.CLAW) != 0, "press L to primary attack" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.FOCUSING) != 0, "press Space to focus" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.BRUSH) != 0, "press Left-Shift to use mobility" ],
+	[ func() -> bool: return (tick() - _current_timer) > 8.0, "you are kat!! say hi!!" ],
+	[ func() -> bool: return is_action_down(Character.Action.ATTACK), "press J to basic attack" ],
+	[ func() -> bool: return is_action_down(Character.Action.SPECIAL), "press K to special attack" ],
+	[ func() -> bool: return is_action_down(Character.Action.CLAW), "press L to primary attack" ],
+	[ func() -> bool: return is_action_down(Character.Action.FOCUSING), "press Space to focus" ],
+	[ func() -> bool: return is_action_down(Character.Action.BRUSH), "press Left-Shift to use mobility" ],
 	[ func() -> bool: return (World.player(0) as Kat).current_eye() != null, "use the brush and go in a circle to make an eye" ],
-	[ func() -> bool: return (World.player(0).actions & Character.Action.BEAM) != 0, "press Semicolon to use the laser" ],
+	[ func() -> bool: return is_action_down(Character.Action.BEAM), "press Semicolon to use the laser" ],
 	[ func() -> bool:
-		CPU.reset()
+		CPU.init(CPU.Difficulty.EASY)
 		$AudioStreamPlayer.play(76.0)
 		return true, "..." ],
 	[ func() -> bool: return (tick() - _current_timer) > 5.0, "okie you know the controls.... baii :3" ],

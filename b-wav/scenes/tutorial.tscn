@@ -277,6 +277,7 @@ offset_bottom = 500.0
 texture = ExtResource("11_gxgfo")
 
 [node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("12_sbw1o")
 
 [node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
