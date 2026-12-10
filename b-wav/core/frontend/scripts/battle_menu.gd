@@ -101,6 +101,8 @@ func update_ability_cooldowns() -> void:
 	player_2_cooldowns[0] = player_2.get_cooldown(player_2.BASIC_ATTACK_ID) / float(World.TPS)
 	player_2_cooldowns[1] = player_2.get_cooldown(player_2.SPECIAL_ATTACK_ID) / float(World.TPS)
 	player_2_cooldowns[2] = player_2.get_cooldown(player_2.CLAW_ATTACK_ID) / float(World.TPS)
+	#NTS: get_cooldown returns how much ticks UNTIL it's full, not how much it has progressed
+	
 	
 	#Update Player 1's cooldown
 	p_1_hold_ability_cooldoown_progress.value = player_1_cooldowns[0]
