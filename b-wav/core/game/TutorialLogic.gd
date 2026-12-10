@@ -5,7 +5,7 @@ func is_action_down(what: Character.Action) -> bool:
 	return Round.is_fighting() and (World.player(0).actions & what) != 0
 
 var tutorial = [
-	[ func() -> bool: return (tick() - _current_timer) > 8.0, "you are kat!! say hi!!" ],
+	[ func() -> bool: return (tick() - _current_timer) > 4.0, "you are kat!! say hi!!" ],
 	[ func() -> bool: return is_action_down(Character.Action.ATTACK), "press J to basic attack" ],
 	[ func() -> bool: return is_action_down(Character.Action.SPECIAL), "press K to special attack" ],
 	[ func() -> bool: return is_action_down(Character.Action.CLAW), "press L to primary attack" ],
@@ -18,6 +18,8 @@ var tutorial = [
 		$AudioStreamPlayer.play(76.0)
 		return true, "..." ],
 	[ func() -> bool: return (tick() - _current_timer) > 5.0, "okie you know the controls.... baii :3" ],
+	[ func() -> bool: return (tick() - _current_timer) > 10.0, "also, hello ecs179!!" ],
+	[ func() -> bool: return (tick() - _current_timer) > 10.0, "wonder if this person survives..." ],
 	[ func() -> bool: return false, "you can leave with escape now!!" ]
 ]
 
@@ -38,6 +40,7 @@ static func play(how: Mode, lobby: String = "", password: String = "") -> Tutori
 	return scene
 
 func _ready() -> void:
+	_current_timer = tick()
 	Character.sprites = player_sprites
 	Spawner.init_pools(self)
 	
@@ -56,7 +59,7 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	if not running: return
 	World.set_input(0, _read_input(""))
-	World.set_input(1, CPU.think(1) if _current_cursor >= tutorial.size() - 2 else Vector3i.ZERO)
+	World.set_input(1, CPU.think(1) if _current_cursor >= 9 else Vector3i.ZERO)
 	World.simulate()
 	
 	var tutorial = tutorial[_current_cursor]
