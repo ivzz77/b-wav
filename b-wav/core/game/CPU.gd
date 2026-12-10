@@ -1,5 +1,10 @@
 class_name CPU
 
+# currently does not work lmoa
+# need to rename things correctly
+# this is hardcoded to be for kat
+
+
 ## Utility AI to showoff the PVP system :3
 ## magical
 
@@ -223,4 +228,4 @@ static func _pack(direction: Vector2, actions: int) -> Vector3i:
 		else:
 			_held = direction
 			_held_until = World.tick + MOVE_HOLD
-	return Vector3i(roundi(direction.x * World.QUANT), roundi(direction.y * World.QUANT), actions)
+	return Vector3i(roundi(direction.x * I.INPUT_SUBDIV), roundi(direction.y * I.INPUT_SUBDIV), actions)

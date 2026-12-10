@@ -19,25 +19,39 @@ class_name World
 const MAX_ROLLBACK = 64
 const HISTORY = MAX_ROLLBACK + 1
 const NEVER = 0x7fffffff
-const TPS = 60
-const HITSTOP_TICKS = 45
 
+const TPS = 100
+# should reflect godot project settings tbh
 ## Since we're doing fixed point, we'll let positions and velocities be 1/256s of a pixel
 const FP_SHIFT = 8
-const FP = 1 << FP_SHIFT
+const POS_SUBDIV = 1 << FP_SHIFT
 
-## Half of the arena size in pixels
+
+
+## Half of the arena size in **pixels**!!!
 const ARENA = Vector2i(920, 500)
+# how far offscreen to despawn bullet
 const BULLET_MARGIN = 256
 
-const QUANT = 127
+
+
+const HITSTOP_TICKS = 50
+
+
+
+
 const NONE = Vector3i.ZERO
+
+
+
 
 ## Emitted after every step (also during resim)
 static var post_tick: Event = Event.new()
 static var player_hit: Event = Event.new()
 
+# suppose this is actually pooled
 static var entities: Array[Rollbackable] = []
+
 
 # Tracking current state...
 static var tick = 0
@@ -55,6 +69,8 @@ static var _inputs = [ NONE, NONE ]
 # for rollback history
 static var _history = []
 
+
+
 ## Utility for checking if in hitstop
 static func is_frozen() -> bool: return tick < _freeze_until
 static func get_hitstop_left() -> int: return maxi(_freeze_until - tick, 0)
@@ -62,6 +78,8 @@ static func ticks_since_hitstop() -> int: return tick - _freeze_until
 
 ## Freezes the entire game for [param x] ticks.
 static func freeze_for(x: int) -> void: _freeze_until = tick + x + 1
+
+
 
 ## Every living entity that's a [param type] (subclasses count), like [code]World.query(Spawner)[/code]
 static func query(type: Variant) -> Array:
@@ -83,10 +101,13 @@ static func spawn(entity: Rollbackable) -> void:
 static func despawn(entity: Rollbackable) -> void:
 	if entity.is_alive(): entity.despawned_at = game_tick + 1 if _in_step else game_tick
 
+
 ## Set the input of player [param player] at this step
 static func set_input(player: int, input: Vector3i) -> void:
 	_inputs[player] = input
 
+
+# in local play will just be called every tick
 ## Simulate the next tick (or wait, if we're in hitstop.. LOL)
 static func simulate() -> void:
 	if _history.is_empty():
@@ -107,12 +128,17 @@ static func step() -> void:
 	for character in characters: character.apply_input(_inputs[character.player])
 
 	# and then check if entities sapwned (also we use shallow cpy to keep refs)
+	# bruhhhh be so fr
+	# copying the entire entities list 
+	# well at least we know it works & doesn't lag 
 	for entity in entities.duplicate():
 		if entity.is_alive(): entity.tick(game_tick)
+
 
 	var hits = 0
 	for character in characters:
 		if character.check_hits(game_tick + 1): hits |= 1 << character.player
+
 
 	game_tick += 1
 	_in_step = false
@@ -131,6 +157,10 @@ static func step() -> void:
 	for entity in entities:
 		if entity.despawned_at <= limit: entity.destroyed()
 	entities.assign(entities.filter(func(entity): return entity.despawned_at > limit))
+
+
+
+
 
 ## Records the tick, freeze timer, and hit mask
 static func record() -> void:

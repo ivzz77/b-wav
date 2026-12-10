@@ -65,8 +65,8 @@ func state() -> Array:
 
 # Move everything to be on game tick [param t]. Stuff beyond the arena is gone
 func _move(t: int) -> void:
-	var edge_x = (World.ARENA.x + World.BULLET_MARGIN) * World.FP
-	var edge_y = (World.ARENA.y + World.BULLET_MARGIN) * World.FP
+	var edge_x = (World.ARENA.x + World.BULLET_MARGIN) * World.POS_SUBDIV
+	var edge_y = (World.ARENA.y + World.BULLET_MARGIN) * World.POS_SUBDIV
 	var i = 0
 	while i < bullets.size():
 		var nx = bullets[i] + bullets[i + 2]
@@ -95,7 +95,7 @@ func _free_at(i: int) -> void:
 
 # Helper utility for fixed pt to pixels onscreen
 static func _fixed(pixels: Vector2) -> Vector2i:
-	return Vector2i(roundi(pixels.x * World.FP), roundi(pixels.y * World.FP))
+	return Vector2i(roundi(pixels.x * World.POS_SUBDIV), roundi(pixels.y * World.POS_SUBDIV))
 
 ## Spawns a bullet [param offset] away from [member origin] moving at
 ## [param velocity] (pixels/tick), rotated by [member angle]
@@ -129,10 +129,10 @@ func spawn_path(path: Callable, kind: int) -> void:
 func count() -> int: return bullets.size() / STRIDE
 
 ## Get the position of bullet n
-func get_position(n: int) -> Vector2: return Vector2(bullets[n * STRIDE], bullets[n * STRIDE + 1]) / World.FP
+func get_position(n: int) -> Vector2: return Vector2(bullets[n * STRIDE], bullets[n * STRIDE + 1]) / World.POS_SUBDIV
 
 ## Get teh velocity of bullet n
-func get_velocity(n: int) -> Vector2: return Vector2(bullets[n * STRIDE + 2], bullets[n * STRIDE + 3]) / World.FP
+func get_velocity(n: int) -> Vector2: return Vector2(bullets[n * STRIDE + 2], bullets[n * STRIDE + 3]) / World.POS_SUBDIV
 
 ## Sets bullet [param n]'s velocity in pixels per tick (not rotated).
 ## Does nothing to bullets on a fixed path.
@@ -150,7 +150,7 @@ func free_bullet(n: int) -> void:
 func hit_test(x: int, y: int, radius: int, t: int) -> int:
 	for i in range(0, bullets.size(), STRIDE):
 		if t - bullets[i + 5] < SPAWN_GRACE: continue
-		var r = radius + RADIUS.get(bullets[i + 4], 8) * World.FP
+		var r = radius + RADIUS.get(bullets[i + 4], 8) * World.POS_SUBDIV
 		var dx = bullets[i] - x
 		var dy = bullets[i + 1] - y
 		if dx * dx + dy * dy <= r * r: return i / STRIDE

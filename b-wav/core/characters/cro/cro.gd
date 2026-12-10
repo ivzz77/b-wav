@@ -46,7 +46,7 @@ func destroyed() -> void:
 func record_aim(input_tick: int, position: Vector2) -> void:
 	if position.is_finite():
 		var edge := Vector2(World.ARENA)
-		_aim_inputs[input_tick] = position.snappedf(1.0 / World.FP).clamp(-edge, edge)
+		_aim_inputs[input_tick] = position.snappedf(1.0 / World.POS_SUBDIV).clamp(-edge, edge)
 
 func _sample_aim() -> void:
 	_aim_inputs.erase(World.tick - World.MAX_ROLLBACK)
@@ -67,8 +67,8 @@ func _sample_aim() -> void:
 			var aim := _aim_inputs[t]
 			if t <= NetworkWorld._state.acked or not aim.is_finite(): continue
 			message.put_32(t)
-			message.put_32(roundi(aim.x * World.FP))
-			message.put_32(roundi(aim.y * World.FP))
+			message.put_32(roundi(aim.x * World.POS_SUBDIV))
+			message.put_32(roundi(aim.y * World.POS_SUBDIV))
 		if message.get_size() > 0: NetworkWorld.fire_peer(WING_AIM_MESSAGE, message)
 
 func _receive_aim(kind: int, message: StreamPeerBuffer) -> void:
@@ -83,7 +83,7 @@ func _receive_aim(kind: int, message: StreamPeerBuffer) -> void:
 		if _aim_inputs.has(t):
 			if _aim_inputs[t].is_finite(): continue
 			if t <= World.tick: rewind = mini(rewind, t - 1)
-		record_aim(t, Vector2(x_fixed, y_fixed) / World.FP)
+		record_aim(t, Vector2(x_fixed, y_fixed) / World.POS_SUBDIV)
 	# late cursor can change a shot 
 	if rewind != World.NEVER: NetworkWorld._resimulate(rewind)
 
@@ -104,7 +104,7 @@ func _retreat(t: int) -> void:
 	if forward == Vector2.ZERO:
 		forward = Vector2.RIGHT if player == 0 else Vector2.LEFT
 	set_cooldown(RETREAT_SLOT, RETREAT_COOLDOWN)
-	retreat_step = Vector2i((-forward * RETREAT_DISTANCE * World.FP / RETREAT_TICKS).round())
+	retreat_step = Vector2i((-forward * RETREAT_DISTANCE * World.POS_SUBDIV / RETREAT_TICKS).round())
 	retreat_until = t + RETREAT_TICKS
 	World.spawn(WindCurrent.new(self, forward))
 
@@ -297,7 +297,7 @@ class Wing extends Spawner:
 		sprite.free()
 
 	func hit_test(x: int, y: int, radius: int, t: int) -> int:
-		return super(x, y, radius + (BULLET_RADIUS - 8) * World.FP, t)
+		return super(x, y, radius + (BULLET_RADIUS - 8) * World.POS_SUBDIV, t)
 
 	func _wing_position(age: int, offset: Vector2) -> Vector2:
 		var distance := age * SPEED_PER_TICK
