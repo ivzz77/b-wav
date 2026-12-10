@@ -232,7 +232,7 @@ func render(t: int) -> void:
 	if sprite.has_node("HitVfx"): sprite.get_node("HitVfx").self_modulate.a = vfx
 
 	# i-frames blink once we're moving again
-	var tint = Color.WHITE if player == World.local_id else REMOTE_TINT
+	var tint = Color.WHITE if player == 0 else REMOTE_TINT
 	if hitstop == 0 and get_iframes() != 0: tint /= _invuln_transparency(IFRAMES - get_iframes())
 	sprite.self_modulate = tint
 

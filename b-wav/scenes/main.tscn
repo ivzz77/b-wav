@@ -77,7 +77,7 @@ alpha_curve = SubResource("CurveTexture_ya4ey")
 shader = ExtResource("8_85g3d")
 shader_parameter/sampled_texture = ExtResource("8_tipki")
 
-[node name="main" type="Control" unique_id=558126573 node_paths=PackedStringArray("selection", "buttons", "music", "huh")]
+[node name="main2" type="Control" unique_id=558126573 node_paths=PackedStringArray("selection", "buttons", "music", "huh")]
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
