@@ -27,7 +27,7 @@ func _init(_number: int = 1) -> void:
 	number = _number
 	duration = GAMEOVER_DURATION if number < 0 else COUNTDOWN_DURATION
 
-func create(parent: Node2D) -> void:
+func create(parent: Node) -> void:
 	countdown = own(parent, (GAMEOVER_PREFAB if number < 0 else COUNTDOWN_PREFAB).instantiate())
 
 func render(t: int) -> void:

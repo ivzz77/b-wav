@@ -22,9 +22,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -250.0
-offset_top = -60.0
+offset_top = -120.0
 offset_right = 250.0
-offset_bottom = 60.0
+offset_bottom = 120.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -34,24 +34,43 @@ layout_mode = 2
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1970266065]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
-text = "Search Servers"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SearchLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=546003415]
-layout_mode = 2
+text = "Find a Lobby"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LineEdit" type="LineEdit" parent="PanelContainer/VBoxContainer" unique_id=2000135218]
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
-placeholder_text = "Enter Server Code"
+placeholder_text = "Lobby name"
+max_length = 64
+
+[node name="PasswordEdit" type="LineEdit" parent="PanelContainer/VBoxContainer" unique_id=1844210394]
+layout_mode = 2
+placeholder_text = "Password (optional)"
+secret = true
+
+[node name="Buttons" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1844210395]
+layout_mode = 2
+
+[node name="CreateButton" type="Button" parent="PanelContainer/VBoxContainer/Buttons" unique_id=1844210396]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CREATE"
+
+[node name="JoinButton" type="Button" parent="PanelContainer/VBoxContainer/Buttons" unique_id=1844210397]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "JOIN"
 
 [node name="BackButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=153183284]
 layout_mode = 2
 text = "BACK"
 
-[connection signal="text_changed" from="PanelContainer/VBoxContainer/LineEdit" to="." method="mock_search_text_changed_edition"]
-[connection signal="text_submitted" from="PanelContainer/VBoxContainer/LineEdit" to="." method="mock_search_enter_edition"]
+[connection signal="text_changed" from="PanelContainer/VBoxContainer/LineEdit" to="." method="_on_lobby_name_text_changed"]
+[connection signal="text_submitted" from="PanelContainer/VBoxContainer/LineEdit" to="." method="_on_text_submitted"]
+[connection signal="text_submitted" from="PanelContainer/VBoxContainer/PasswordEdit" to="." method="_on_text_submitted"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Buttons/CreateButton" to="." method="_on_create_button_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Buttons/JoinButton" to="." method="_on_join_button_pressed"]
 [connection signal="pressed" from="PanelContainer/VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]

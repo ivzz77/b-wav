@@ -11,8 +11,10 @@ config_version=5
 [application]
 
 config/name="b-wav"
-run/main_scene="uid://c8wssbfw0yq8r"
+run/main_scene="uid://bs83vha5wgpuh"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="uid://dr2iwr68gfkbg"
 
 [audio]
@@ -32,7 +34,6 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep_height"
-window/dpi/allow_hidpi=false
 
 [dotnet]
 

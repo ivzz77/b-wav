@@ -53,9 +53,10 @@ class Claw extends Spawner:
 		super(by, facing)
 		var step = 45.0 / COUNT
 		var stagger = step * 0.5 if (World.game_tick / 24) % 2 else 0.0
+		var phase = COUNT * 0.5
 		for i in range(COUNT):
-			spawn_polar(i * step + stagger, 10.0, Kind.SMALL, 30.0)
-			spawn_polar(i * step + stagger + step * 0.5, 6.5, Kind.SMALL, 30.0)
+			spawn_polar((i - phase) * step + stagger, 10.0, Kind.SMALL, 30.0)
+			spawn_polar((i - phase) * step + stagger + step * 0.5, 6.5, Kind.SMALL, 30.0)
 
 ## aimed attack technology ...
 class Hearts extends Spawner:
@@ -149,7 +150,7 @@ class Primary extends Spawner:
 class Beam extends Spawner:
 	const START_FADE = 200.0
 	const END_FADE = 200.0
-	
+
 	const LENGTH = 4800.0
 	const WIDTH = 240.0
 	const FADE_IN = 1.4
@@ -165,7 +166,7 @@ class Beam extends Spawner:
 	const WOBBLE_HZ = 9.0
 
 	const CHARGE_ALPHA = 0.5
-	
+
 	const BEAM_TEXTURE = preload("res://assets/sprites/laser_beam.png")
 
 	var _core: Line2D
@@ -175,11 +176,12 @@ class Beam extends Spawner:
 	var heading = 0.0
 	var turn_speed = 0.0
 	var stopped = -1
+	var stopped_length := LENGTH
 	var hit = false
 
 	func _init(by: Kat, from: Vector2, target: Vector2) -> void:
 		super(by)
-		rollback_fields.append_array([ "heading", "turn_speed", "stopped", "hit" ])
+		rollback_fields.append_array([ "heading", "turn_speed", "stopped", "stopped_length", "hit" ])
 		player = -1
 		kat = by
 		origin = from
@@ -189,7 +191,9 @@ class Beam extends Spawner:
 		return stopped < 0
 
 	func stop(t: int) -> void:
-		if firing(): stopped = t
+		if firing():
+			stopped_length = _reach(Vector2.from_angle(heading))
+			stopped = t
 
 	func tick(t: int) -> void:
 		if not firing():
@@ -206,7 +210,7 @@ class Beam extends Spawner:
 		heading += (previous + turn_speed) * 0.5 / World.TPS
 
 	func state() -> Array:
-		return [ heading, turn_speed, stopped, hit ]
+		return [ heading, turn_speed, stopped, stopped_length, hit ]
 
 	# how long we take to go away once stopped (a hit lingers)
 	func _fade_ticks() -> int:
@@ -241,14 +245,14 @@ class Beam extends Spawner:
 		size *= 1.0 + WOBBLE * settled * sin(age / World.TPS * TAU * WOBBLE_HZ)
 		return WIDTH * size * (1.0 - _gone(t))
 
-	func create(parent: Node2D) -> void:
+	func create(parent: Node) -> void:
 		# texture repeats along the beam
 		_core = own(parent, Kat._line(WIDTH))
 		_core.texture = BEAM_TEXTURE
 		_core.texture_mode = Line2D.LINE_TEXTURE_TILE
 		_core.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		_core.z_index = 5
-		
+
 		var gradient = Gradient.new()
 		gradient.offsets = PackedFloat32Array([ 0.0, START_FADE / LENGTH, 1.0 - END_FADE / LENGTH, 1.0 ])
 		gradient.colors = PackedColorArray([ Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0) ])
@@ -257,13 +261,28 @@ class Beam extends Spawner:
 	func render(t: int) -> void:
 		var w = width(t)
 		var direction = Vector2.from_angle(heading)
-		_core.points = PackedVector2Array([ origin, origin + direction * START_FADE, tip() - direction * END_FADE, tip() ])
+		var distance := _reach(direction)
+		_core.visible = is_alive() and w > 0.5 and distance > 0.01
+		if not _core.visible: return
+		var start_fade := minf(START_FADE, distance * 0.45)
+		var end_fade := minf(12.0 if distance < LENGTH else END_FADE, distance * 0.45)
+		var end: Vector2 = origin + direction * distance
+		_core.gradient.offsets = PackedFloat32Array([0.0, start_fade / distance, 1.0 - end_fade / distance, 1.0])
+		_core.points = PackedVector2Array([origin, origin + direction * start_fade, end - direction * end_fade, end])
 		_core.width = w
-		_core.self_modulate = Color(Color.WHITE if kat.player == World.local_id else Character.REMOTE_TINT, alpha(t))
-		_core.visible = is_alive() and w > 0.5
+		_core.self_modulate = Color(Color.WHITE if kat.player == 0 else Character.REMOTE_TINT, alpha(t))
 
-	func tip() -> Vector2:
-		return origin + Vector2.from_angle(heading) * LENGTH
+	func _reach(direction: Vector2) -> float:
+		if not firing(): return stopped_length
+		var distance := LENGTH
+		for wall: Suzu.Wall in World.query(Suzu.Wall):
+			if wall.player != kat.player:
+				distance = wall.clip_distance(origin, direction, WIDTH * 0.5, distance)
+		return distance
+
+	func tip(at_heading: float = heading) -> Vector2:
+		var direction := Vector2.from_angle(at_heading)
+		return origin + direction * _reach(direction)
 
 	func hit_test(x: int, y: int, radius: int, t: int) -> int:
 		if not firing() or t - spawned_at < roundi(FADE_IN * World.TPS): return -1
@@ -306,10 +325,11 @@ class Eye extends Rollbackable:
 	func tick(t: int) -> void:
 		if t >= until or (shots_left <= 0 and kat.firing_beam() == null): World.despawn(self)
 
-	func create(parent: Node2D) -> void:
+	func create(parent: Node) -> void:
 		_sprite = own(parent, Sprite2D.new())
 		_sprite.texture = TEXTURE
 		_sprite.top_level = true
+		_sprite.self_modulate = Color.WHITE if kat.player == 0 else Character.REMOTE_TINT
 		_sprite.z_index = Z_INDEX
 
 	func render(t: int) -> void:
@@ -410,7 +430,7 @@ func respawn() -> void:
 
 const PENCIL_TEXTURE = preload("res://assets/sprites/pencil.png")
 
-func create(parent: Node2D) -> void:
+func create(parent: Node) -> void:
 	super(parent)
 	_stroke = own(parent, _line(STROKE_WIDTH))
 	_stroke.texture = PENCIL_TEXTURE
