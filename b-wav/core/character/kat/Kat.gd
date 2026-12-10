@@ -150,7 +150,7 @@ class Primary extends Spawner:
 class Beam extends Spawner:
 	const START_FADE = 200.0
 	const END_FADE = 200.0
-	
+
 	const LENGTH = 4800.0
 	const WIDTH = 240.0
 	const FADE_IN = 1.4
@@ -166,7 +166,7 @@ class Beam extends Spawner:
 	const WOBBLE_HZ = 9.0
 
 	const CHARGE_ALPHA = 0.5
-	
+
 	const BEAM_TEXTURE = preload("res://assets/sprites/laser_beam.png")
 
 	var _core: Line2D
@@ -252,7 +252,7 @@ class Beam extends Spawner:
 		_core.texture_mode = Line2D.LINE_TEXTURE_TILE
 		_core.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		_core.z_index = 5
-		
+
 		var gradient = Gradient.new()
 		gradient.offsets = PackedFloat32Array([ 0.0, START_FADE / LENGTH, 1.0 - END_FADE / LENGTH, 1.0 ])
 		gradient.colors = PackedColorArray([ Color(1, 1, 1, 0), Color.WHITE, Color.WHITE, Color(1, 1, 1, 0) ])
@@ -270,7 +270,7 @@ class Beam extends Spawner:
 		_core.gradient.offsets = PackedFloat32Array([0.0, start_fade / distance, 1.0 - end_fade / distance, 1.0])
 		_core.points = PackedVector2Array([origin, origin + direction * start_fade, end - direction * end_fade, end])
 		_core.width = w
-		_core.self_modulate = Color(Color.WHITE if kat.player == World.local_id else Character.REMOTE_TINT, alpha(t))
+		_core.self_modulate = Color(Color.WHITE if kat.player == 0 else Character.REMOTE_TINT, alpha(t))
 
 	func _reach(direction: Vector2) -> float:
 		if not firing(): return stopped_length
@@ -333,6 +333,7 @@ class Eye extends Rollbackable:
 		_sprite = own(parent, Sprite2D.new())
 		_sprite.texture = TEXTURE
 		_sprite.top_level = true
+		_sprite.self_modulate = Color.WHITE if kat.player == 0 else Character.REMOTE_TINT
 		_sprite.z_index = Z_INDEX
 
 	func render(t: int) -> void:

@@ -184,7 +184,7 @@ func render(t: int) -> void:
 	var glow_pool: ObjectPool = layer.get(GLOW, null)
 
 	# theirs get tinted like their character, so it's easy to tell whose is whose
-	var tint = Color.WHITE if ours else Character.REMOTE_TINT
+	var tint = Color.WHITE if player == 0 else Character.REMOTE_TINT
 	for i in range(0, bullets.size(), STRIDE):
 		var pool: ObjectPool = layer.get(bullets[i + 4], null)
 		if pool == null: continue

@@ -21,6 +21,8 @@ var _code_box: LineEdit
 
 static func tick() -> float: return Time.get_ticks_msec() / 1000.0
 
+# [ "name", func() -> void: ... ]
+# [ "name", [ ] ]
 var pages = [
 	[ "play", [
 		[ "quickplay", func() -> void: _start_match(GameLogic.Mode.QUICK_PLAY) ],
