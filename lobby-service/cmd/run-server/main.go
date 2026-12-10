@@ -16,12 +16,8 @@ import (
 const SHUTDOWN_TIME = time.Second * 10
 
 func main() {
-	// log to stdout. Info covers lobby lifecycle events; set LOBBY_DEBUG (to anything) for a per-message trace
-	level := slog.LevelInfo
-	if os.Getenv("LOBBY_DEBUG") != "" {
-		level = slog.LevelDebug
-	}
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
+	// log to stdout
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	// make all calls use this one (could pass it as a param to server later)
 	slog.SetDefault(logger)
 
@@ -47,8 +43,6 @@ func run() error {
 		return err
 	}
 	slog.Info("listening on", "addr", "wss://"+l.Addr().String(), "net", l.Addr().Network())
-	// clients only sign challenges for the origin they connected to, so a mismatch here makes every login hang
-	slog.Info("config", "origin", os.Args[2], "debug", slog.Default().Enabled(context.Background(), slog.LevelDebug))
 
 	server := &http.Server{
 		Handler: lobbyservice.NewLobbyServer(os.Args[2]),

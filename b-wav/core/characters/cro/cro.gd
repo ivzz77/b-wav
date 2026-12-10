@@ -16,7 +16,7 @@ const RETREAT_DISTANCE := 320.0
 
 var retreat_until := -1
 var retreat_step := Vector2i.ZERO
-var _wingbeat: Node
+var _wingbeat: Node2D
 var _game: GameLogic
 var _unlisten_aim: Callable
 var _last_sampled := -1
@@ -119,9 +119,9 @@ func respawn() -> void:
 	retreat_until = -1
 	retreat_step = Vector2i.ZERO
 
-func create(parent: Node) -> void:
+func create(parent: Node2D) -> void:
 	super(parent)
-	_wingbeat = own(parent, Node.new())
+	_wingbeat = own(parent, Node2D.new())
 	_wingbeat.z_index = 100
 	for side in [-1.0, 1.0]:
 		var wing := Polygon2D.new()
@@ -176,7 +176,7 @@ class WindCurrent extends Rollbackable:
 	var player: int
 	var origin: Vector2
 	var forward: Vector2
-	var _streaks: Node
+	var _streaks: Node2D
 
 	func _init(by: Cro, direction: Vector2) -> void:
 		player = by.player
@@ -215,8 +215,8 @@ class WindCurrent extends Rollbackable:
 	func state() -> Array:
 		return [player, origin, forward, spawned_at]
 
-	func create(parent: Node) -> void:
-		_streaks = own(parent, Node.new())
+	func create(parent: Node2D) -> void:
+		_streaks = own(parent, Node2D.new())
 		_streaks.rotation = forward.angle()
 		_streaks.z_index = 4
 		for i in range(-1, 2):
@@ -239,7 +239,7 @@ class WindCurrent extends Rollbackable:
 			var bounds := Rect2(-RADIUS, -RADIUS, 2 * RADIUS, 2 * RADIUS)
 			while is_instance_valid(_streaks) and _streaks.is_inside_tree() and World.game_tick >= despawned_at:
 				gust.render(World.game_tick)
-				var on_canvas = _streaks.get_global_transform_with_canvas() * bounds
+				var on_canvas := _streaks.get_global_transform_with_canvas() * bounds
 				if not _streaks.get_viewport_rect().intersects(on_canvas, true): break
 				await _streaks.get_tree().process_frame
 		super()
@@ -288,7 +288,7 @@ class Wing extends Spawner:
 				var offset := Vector2(lane * LANE_SPACING, side * rank * RANK_SPACING) * spacing_scale
 				spawn_path(_wing_position.bind(offset), BULLET_KIND)
 
-	func create(_parent_node: Node) -> void:
+	func create(_parent_node: Node2D) -> void:
 		if pools.has(BULLET_KIND): return
 		var sprite := Sprite2D.new()
 		sprite.texture = preload("res://assets/sprites/claw_2.png")

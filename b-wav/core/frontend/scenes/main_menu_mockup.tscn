@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://brp188w2g5ata"]
 
-[ext_resource type="Theme" uid="uid://dqu0whk0cvm53" path="res://assets/objects/theme_test.tres" id="1_li3to"]
+[ext_resource type="FontFile" uid="uid://dl3wos3w63k0q" path="res://assets/font/arimo_bold_italic.ttf" id="1_1h0t8"]
 [ext_resource type="Script" uid="uid://bb1lq61e221x" path="res://core/frontend/scripts/main_menu_manager.gd" id="1_rdnpq"]
 [ext_resource type="Script" uid="uid://bp145h76t83fg" path="res://core/frontend/scripts/settings.gd" id="1_yo5cw"]
 [ext_resource type="PackedScene" uid="uid://byt0ch1xgdxi1" path="res://core/frontend/scenes/credits_menu.tscn" id="2_5bje1"]
@@ -11,7 +11,19 @@
 [ext_resource type="PackedScene" uid="uid://clj77gw5bd0ff" path="res://core/frontend/scenes/stats_menu.tscn" id="8_f7c32"]
 [ext_resource type="PackedScene" uid="uid://d15fpvhlcigcl" path="res://core/frontend/scenes/quick_play_menu.tscn" id="8_umhik"]
 [ext_resource type="PackedScene" uid="uid://th37rv6a5pyy" path="res://core/frontend/scenes/server_menu.tscn" id="9_px2nw"]
-[ext_resource type="Script" uid="uid://dj7cqn3iadicg" path="res://core/frontend/scripts/platform_gate.gd" id="10_gate"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw80b"]
+bg_color = Color(0.003921569, 0.003921569, 0.07450981, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_8qlwb"]
+Button/constants/h_separation = 4
+Button/fonts/font = ExtResource("1_1h0t8")
+Button/styles/normal = SubResource("StyleBoxFlat_tw80b")
+Label/fonts/font = ExtResource("1_1h0t8")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0xig"]
 corner_radius_top_left = 5
@@ -27,27 +39,23 @@ corner_radius_bottom_left = 5
 
 [node name="MainMenuManager" type="Control" unique_id=875885582]
 layout_mode = 3
-anchor_left = -0.5
-anchor_top = -0.48900002
-anchor_right = 0.5
-anchor_bottom = 0.51100004
-offset_top = 0.08001709
-offset_bottom = 0.07998657
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("1_li3to")
+theme = SubResource("Theme_8qlwb")
 script = ExtResource("1_rdnpq")
-metadata/_edit_use_anchors_ = true
 
 [node name="Main" type="Control" parent="." unique_id=1215098983]
+visible = false
 layout_mode = 1
-anchor_top = -0.011111114
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.98888886
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_f7c32")
-metadata/_edit_use_anchors_ = true
 
 [node name="PanelContainer" type="PanelContainer" parent="Main" unique_id=110855023]
 custom_minimum_size = Vector2(280, 264)
@@ -97,12 +105,7 @@ text = "Credits"
 layout_mode = 2
 text = "Quit"
 
-[node name="PlatformGate" type="Node" parent="Main/PanelContainer/MarginContainer/VBoxContainer/Quit" unique_id=1844210390]
-script = ExtResource("10_gate")
-visible_on = 1
-
 [node name="Settings" type="Control" parent="." unique_id=765771766]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -418,61 +421,6 @@ visible = false
 layout_mode = 2
 metadata/_tab_index = 2
 
-[node name="Online" type="MarginContainer" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer" unique_id=1844210377]
-visible = false
-layout_mode = 2
-theme_override_constants/margin_left = 5
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 5
-theme_override_constants/margin_bottom = 5
-metadata/_tab_index = 3
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online" unique_id=1844210378]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer" unique_id=1844210379]
-layout_mode = 2
-text = "Online"
-
-[node name="HSeparator" type="HSeparator" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer" unique_id=1844210380]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-
-[node name="Username" type="HBoxContainer" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer" unique_id=1844210381]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username" unique_id=1844210382]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-text = "Username"
-
-[node name="VSeparator" type="VSeparator" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username" unique_id=1844210383]
-custom_minimum_size = Vector2(50, 0)
-layout_mode = 2
-
-[node name="LineEdit" type="LineEdit" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username" unique_id=1844210384]
-layout_mode = 2
-size_flags_horizontal = 3
-placeholder_text = "random if empty"
-max_length = 32
-
-[node name="ServerUrl" type="HBoxContainer" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer" unique_id=1844210385]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl" unique_id=1844210386]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-text = "Server URL"
-
-[node name="VSeparator" type="VSeparator" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl" unique_id=1844210387]
-custom_minimum_size = Vector2(50, 0)
-layout_mode = 2
-
-[node name="LineEdit" type="LineEdit" parent="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl" unique_id=1844210388]
-layout_mode = 2
-size_flags_horizontal = 3
-placeholder_text = "wss://bwav.lightbeam.fun/lobby"
-
 [node name="PanelContainer2" type="PanelContainer" parent="Settings/VBoxContainer" unique_id=6544535]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_t1jsv")
@@ -522,13 +470,13 @@ layout_mode = 0
 
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Play" to="Main" method="_on_play_pressed"]
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Options" to="Main" method="_on_options_pressed"]
+[connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Credits" to="." method="_on_credits_pressed"]
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Credits" to="Main" method="_on_credits_pressed"]
+[connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
 [connection signal="pressed" from="Main/PanelContainer/MarginContainer/VBoxContainer/Quit" to="Main" method="_on_quit_pressed"]
 [connection signal="value_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/MasterVolume/HSlider" to="Settings" method="_on_master_volume_value_changed"]
 [connection signal="value_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/MusicVolume/HSlider" to="Settings" method="_on_music_volume_value_changed"]
 [connection signal="value_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/SFXVolume/HSlider" to="Settings" method="_on_effects_volume_value_changed"]
 [connection signal="item_selected" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/WindowSelect/OptionButton" to="Settings" method="_on_window_button_item_selected"]
 [connection signal="item_selected" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Game Settings/VBoxContainer/ResolutionSelect/OptionButton" to="Settings" method="_on_resolution_select"]
-[connection signal="text_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/Username/LineEdit" to="Settings" method="_on_username_text_changed"]
-[connection signal="text_changed" from="Settings/VBoxContainer/PanelContainer/MarginContainer/TabContainer/Online/VBoxContainer/ServerUrl/LineEdit" to="Settings" method="_on_server_url_text_changed"]
 [connection signal="pressed" from="Settings/VBoxContainer/PanelContainer2/MarginContainer/BackButton" to="Settings" method="_on_back_button_pressed"]

@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://d0kk46fy36bdv"]
 
 [ext_resource type="Script" uid="uid://ui86jjoi7anr" path="res://core/frontend/scripts/play_menu.gd" id="1_5iv01"]
-[ext_resource type="Script" path="res://core/frontend/scripts/platform_gate.gd" id="2_gate"]
 
 [node name="PlayMenu" type="Control" unique_id=1994176475]
 layout_mode = 3
@@ -73,10 +72,6 @@ text = "Server
 
 [node name="Tutorial Area" type="PanelContainer" parent="VBoxContainer" unique_id=462606414]
 layout_mode = 2
-
-[node name="PlatformGate" type="Node" parent="VBoxContainer/Tutorial Area" unique_id=1844210391]
-script = ExtResource("2_gate")
-visible_on = 3
 
 [node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Tutorial Area" unique_id=289605357]
 layout_mode = 2

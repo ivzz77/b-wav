@@ -52,7 +52,6 @@ func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.CloseNow() // force close if we fail to do so later
-	slog.Debug("connection accepted", "addr", r.RemoteAddr)
 
 	// see coder/websocket sample code
 	limiter := rate.NewLimiter(rate.Every(RATE_LIMIT_INTERVAL), RATE_BURST_LIMIT)
@@ -115,7 +114,6 @@ func (server *lobbyServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		peer.lobby.Leave(peer)
 	}
 
-	slog.Debug("connection closed", "peer", peer, "status", closeStatus, "reason", closeReason)
 	conn.Close(closeStatus, closeReason)
 }
 
@@ -143,7 +141,6 @@ func (server *lobbyServer) FindQuickLobby() *lobby {
 	l := newQuickLobby(server)
 	l.mu.Lock() // uncontended, nobody else can see it yet
 	server.quickLobbies = append(server.quickLobbies, l)
-	slog.Info("quick-play lobby created", "lobby", l, "open_quick_lobbies", len(server.quickLobbies))
 	return l
 }
 

@@ -17,11 +17,11 @@ func _process(delta: float) -> void:
 func _on_local_play_pressed() -> void:
 	#Signals.menu_transition.emit(character_select_menu)
 	#EDIT BACK IN ONCE HAVE TWO OR MORE CHARACTERS
-	Signals.match_requested.emit(GameLogic.Mode.LOCAL, "", "")
+	Signals.match_start.emit()
 
 func _on_quick_play_pressed() -> void:
-	#MainMenuManager shows the connecting screen
-	Signals.match_requested.emit(GameLogic.Mode.QUICK_PLAY, "", "")
+	Signals.quick_play_search.emit()
+	Signals.menu_transition.emit(quick_play_menu)
 
 func _on_server_pressed() -> void:
 	Signals.menu_transition.emit(server_menu)

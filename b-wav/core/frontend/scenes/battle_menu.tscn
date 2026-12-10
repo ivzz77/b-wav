@@ -1,39 +1,12 @@
 [gd_scene format=3 uid="uid://chhlt1fm65ptv"]
 
 [ext_resource type="Script" uid="uid://bk7p50qs2166s" path="res://core/frontend/scripts/battle_menu.gd" id="1_3lyvl"]
-[ext_resource type="FontFile" uid="uid://q6pc67ssrjeu" path="res://assets/font/playfair_regular.ttf" id="1_r2vd7"]
 [ext_resource type="Texture2D" uid="uid://b0adrp23gmf1y" path="res://assets/sprites/Ability_Cooldown_Fill.png" id="2_etnys"]
 [ext_resource type="Texture2D" uid="uid://b8hibdp25bix8" path="res://assets/sprites/Ability_Cooldown_Outline.png" id="3_v0n17"]
-[ext_resource type="Theme" uid="uid://dqu0whk0cvm53" path="res://assets/objects/theme_test.tres" id="3_vet75"]
 [ext_resource type="Texture2D" uid="uid://dmdlwyvmtssog" path="res://assets/sprites/Ability Cooldown Outline - Right -  (300x300).png" id="4_hxdi0"]
 [ext_resource type="Texture2D" uid="uid://hwqt0fok3wtg" path="res://assets/sprites/Ability Cooldown Fill - Right -  (300x300).png" id="5_enfg0"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tefeu"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o6xl0"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tipki"]
-
-[sub_resource type="Theme" id="Theme_yhi1k"]
-default_font = ExtResource("1_r2vd7")
-default_font_size = 64
-LineEdit/styles/focus = SubResource("StyleBoxEmpty_tefeu")
-LineEdit/styles/normal = SubResource("StyleBoxEmpty_o6xl0")
-LineEdit/styles/read_only = SubResource("StyleBoxEmpty_tipki")
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ai6ho"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y3t0m"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4jc1f"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bdv4n"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g01tg"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4stsp"]
-
-[node name="BattleMenu" type="Control" unique_id=166159243]
+[node name="BattleMenu" type="Control" unique_id=166159243 node_paths=PackedStringArray("p_1_curr_health")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,8 +15,8 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme = SubResource("Theme_yhi1k")
 script = ExtResource("1_3lyvl")
+p_1_curr_health = NodePath("Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area/P1_Curr_Health")
 
 [node name="Health_And_Stocks_Area" type="MarginContainer" parent="." unique_id=157696635]
 custom_minimum_size = Vector2(0, 100)
@@ -60,8 +33,6 @@ theme_override_constants/margin_bottom = 20
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 0
-theme = ExtResource("3_vet75")
-theme_type_variation = &"HealthPanelTest"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Health_And_Stocks_Area/P1_Area" unique_id=853804173]
 layout_mode = 2
@@ -70,18 +41,15 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area" unique_id=1438386736]
-custom_minimum_size = Vector2(150, 75)
+custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "PLAYER 1
 HEALTH"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="P1_Curr_Health" type="Label" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area" unique_id=949674488]
-custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 64
 text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -93,17 +61,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_ai6ho")
 
 [node name="P1_Stock2" type="PanelContainer" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area" unique_id=676331718]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_y3t0m")
 
 [node name="P1_Stock3" type="PanelContainer" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area" unique_id=303568488]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_4jc1f")
 
 [node name="P2_Area" type="PanelContainer" parent="Health_And_Stocks_Area" unique_id=750464730]
 custom_minimum_size = Vector2(200, 0)
@@ -117,16 +82,14 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Label2" type="Label" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/HBoxContainer" unique_id=1530241778]
-custom_minimum_size = Vector2(150, 75)
+custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 text = "PLAYER 2
 HEALTH"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="P2_Curr_Health" type="Label" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/HBoxContainer" unique_id=54949266]
-custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 text = "3"
 horizontal_alignment = 1
@@ -139,17 +102,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bdv4n")
 
 [node name="P2_Stock2" type="PanelContainer" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area" unique_id=816333699]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_g01tg")
 
 [node name="P2_Stock1" type="PanelContainer" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area" unique_id=1040220068]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_4stsp")
 
 [node name="Ability_Cooldown_Area" type="MarginContainer" parent="." unique_id=1414246295]
 custom_minimum_size = Vector2(0, 100)

@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
@@ -118,15 +117,6 @@ func (l *lobby) Name() string {
 	return l.name
 }
 
-// implements slog.LogValuer, so logs can pass the lobby itself. Only reads fields that never change, so it is safe
-// without the lock. Quick-play lobbies have no name, so they're told apart by address
-func (l *lobby) LogValue() slog.Value {
-	if l.IsQuickPlay() {
-		return slog.StringValue(fmt.Sprintf("quick-play@%p", l))
-	}
-	return slog.StringValue(l.name)
-}
-
 type CachedPeer struct {
 	Username  string
 	PublicKey []byte
@@ -205,7 +195,6 @@ func (l *lobby) Open(ctx context.Context, p *peer) error {
 		// %v rather than %w, so this is never mistaken for a connectFailure and the connection is closed
 		return fmt.Errorf("failed to join newly created lobby: %v", err)
 	}
-	slog.Info("lobby created", "lobby", l, "private", l.Private(), "host", p)
 	return nil
 }
 
@@ -256,7 +245,6 @@ func (l *lobby) joinLocked(ctx context.Context, p *peer) error {
 	l.lastJoinTime = time.Now()
 
 	l.updateCachedPeers()
-	slog.Info("peer joined", "lobby", l, "id", peer_id, "peer", p, "host_id", l.hostId, "peers", len(l.id_map))
 
 	// notify existing peers concurrently. the join has already happened, so don't let the new peer's context
 	// cancel these writes, since cancelling a websocket write closes the other peer's connection
@@ -293,7 +281,6 @@ func (l *lobby) Leave(p *peer) {
 
 	delete(l.id_map, peer_id)
 	l.updateCachedPeers()
-	slog.Info("peer left", "lobby", l, "id", peer_id, "peer", p, "peers", len(l.id_map))
 
 	// last one out removes the lobby. sealing (rather than only removing it) to make sure essential sealing
 	// logic is always ran. Prevents a peer that already loaded this lobby and is waiting on the lock from joining
@@ -306,7 +293,6 @@ func (l *lobby) Leave(p *peer) {
 	// host left, so the next smallest id takes over
 	if peer_id == l.hostId {
 		l.hostId = slices.Min(slices.Collect(maps.Keys(l.id_map)))
-		slog.Info("host changed", "lobby", l, "host_id", l.hostId)
 	}
 
 	// notify remaining peers concurrently. nothing cancels a leave, so there's no parent context is required
@@ -327,7 +313,7 @@ func (l *lobby) Leave(p *peer) {
 
 // remove an unresponsive peer from the lobby. Kills connection immediately to not mess with things
 func (l *lobby) kick(p *peer) {
-	slog.Warn("kicking unresponsive peer", "peer", p, "lobby", l)
+	slog.Warn("kicking unresponsive peer", "peer", p, "lobby", l.Name())
 	p.conn.CloseNow()
 	// separate goroutine since the caller may hold the lobby lock
 	go l.Leave(p)
@@ -358,47 +344,20 @@ func (l *lobby) Relay(ctx context.Context, p *peer, msg protocol.RelayMessage) e
 	// once sealed, the WebRTC mesh is final. either all clients are already connected (the host should have
 	// waited for this peer to connect, and SEAL_AFTER_JOIN_TIME gives it time to hear about this client) or
 	// the server is killing this lobby
-	dest_id := msg.Destination()
 	if l.sealed {
-		slog.Debug("relay dropped", "type", msg.Type(), "lobby", l, "from", src_id, "to", dest_id, "reason", "lobby sealed")
 		return nil
 	}
 
+	dest_id := msg.Destination()
 	dest, ok := l.id_map[dest_id]
-	if !ok {
-		slog.Debug("relay dropped", "type", msg.Type(), "lobby", l, "from", src_id, "to", dest_id, "reason", "unknown destination")
-		return nil
-	}
-	if dest == p {
-		slog.Debug("relay dropped", "type", msg.Type(), "lobby", l, "from", src_id, "to", dest_id, "reason", "addressed to self")
+	if !ok || dest == p {
 		return nil
 	}
 
 	if err := sendWithTimeout(context.WithoutCancel(ctx), dest, msg.WithSource(src_id)); err != nil {
 		l.kick(dest)
-		return nil
-	}
-	slog.Debug("relay", append([]any{"type", msg.Type(), "lobby", l, "from", src_id, "to", dest_id}, relayDetails(msg)...)...)
-	return nil
-}
-
-// relayDetails returns extra log attributes for a relayed WebRTC message. Candidates log the candidate line itself
-// (its type, host/srflx/relay, and address), offers and answers how many candidates they carry inline. Debug only:
-// candidates contain IP addresses
-func relayDetails(msg protocol.RelayMessage) []any {
-	switch m := msg.(type) {
-	case protocol.Candidate:
-		return []any{"mid", *m.Mid, "index", *m.Index, "candidate", *m.SDP}
-	case protocol.Offer:
-		return sdpDetails(*m.Offer)
-	case protocol.Answer:
-		return sdpDetails(*m.Answer)
 	}
 	return nil
-}
-
-func sdpDetails(sdp string) []any {
-	return []any{"sdp_bytes", len(sdp), "sdp_candidates", strings.Count(sdp, "a=candidate")}
 }
 
 // SealRequest handles a SEAL_REQUEST from p. If p is allowed to seal, the lobby is sealed with GAME_STARTING.
@@ -410,7 +369,6 @@ func (l *lobby) SealRequest(ctx context.Context, p *peer) error {
 	defer l.mu.Unlock()
 
 	if rejection := l.sealRejection(p); rejection != nil {
-		slog.Info("seal rejected", "lobby", l, "peer", p, "code", rejection.Code, "reason", rejection.Reason)
 		return sendWithTimeout(ctx, p, *rejection)
 	}
 
@@ -422,7 +380,7 @@ func (l *lobby) SealRequest(ctx context.Context, p *peer) error {
 func (l *lobby) sealRejection(p *peer) *protocol.SealFailure {
 	if _, ok := l.idOf(p); !ok {
 		// state machine should prevent this
-		slog.Warn("peer tried to seal a lobby it isn't in (shouldn't be possible)", "peer", p, "lobby", l)
+		slog.Warn("peer tried to seal a lobby it isn't in (shouldn't be possible)", "peer", p, "lobby", l.Name())
 		return &protocol.SealFailure{Code: protocol.NotInLobby, Reason: "not in a lobby"}
 	}
 	if l.sealed {
@@ -452,7 +410,6 @@ func (l *lobby) sealLocked(msg protocol.Seal) {
 		return
 	}
 	l.sealed = true
-	slog.Info("lobby sealed", "lobby", l, "code", msg.Code, "reason", msg.Reason, "peers", len(l.id_map))
 
 	// remove from the server now, so the name is free for a new lobby even while peers are still disconnecting.
 	if l.IsQuickPlay() {
