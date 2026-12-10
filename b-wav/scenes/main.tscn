@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cyrv5dso0vrxt" path="res://core/frontend/menu/menu_nav.gd" id="1_tefeu"]
 [ext_resource type="Texture2D" uid="uid://cfwjknkuqm7ka" path="res://assets/sprites/glow.png" id="2_o6xl0"]
 [ext_resource type="Texture2D" uid="uid://hberwaxib23e" path="res://assets/sprites/kat_damaged.png" id="3_tipki"]
-[ext_resource type="Texture2D" uid="uid://yxwv5dkwjbur" path="res://assets/sprites/logo.png" id="4_85g3d"]
+[ext_resource type="Texture2D" uid="uid://c1t6nbh80x47x" path="res://assets/sprites/logo.png" id="4_85g3d"]
 [ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="6_ya4ey"]
 [ext_resource type="AudioStream" uid="uid://4j48pyvntbxp" path="res://assets/sounds/ambi2.mp3" id="7_o6xl0"]
 [ext_resource type="Shader" uid="uid://b4se7wbo4loeq" path="res://assets/shaders/ontop.gdshader" id="8_85g3d"]

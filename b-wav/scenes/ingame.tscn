@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
 [ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
 [ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_eypxg"]
+[ext_resource type="PackedScene" uid="uid://cfhwh530s775d" path="res://assets/objects/player_label.tscn" id="20_y3t0m"]
+[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="21_4jc1f"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
 shader = ExtResource("3_afxy4")
@@ -202,6 +204,7 @@ offset_right = 920.0
 offset_bottom = 500.0
 
 [node name="BattleMenu" parent="." unique_id=166159243 instance=ExtResource("11_ai6ho")]
+visible = false
 layout_mode = 1
 offset_left = -920.0
 offset_top = -500.0
@@ -262,4 +265,48 @@ offset_left = -960.0
 offset_top = 440.0
 offset_right = -660.0
 offset_bottom = 540.0
+vertical_alignment = 1
+
+[node name="PlayerLabel" parent="." unique_id=1200019448 instance=ExtResource("20_y3t0m")]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -560.0
+offset_right = -624.0
+offset_bottom = -390.0
+color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+player_color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel" unique_id=209624702]
+layout_mode = 0
+offset_left = 155.0
+offset_top = -6.0
+offset_right = 455.0
+offset_bottom = 94.0
+theme_override_fonts/normal_font = ExtResource("21_4jc1f")
+theme_override_font_sizes/normal_font_size = 64
+text = "P1"
+vertical_alignment = 1
+
+[node name="PlayerLabel2" parent="." unique_id=213889685 instance=ExtResource("20_y3t0m")]
+layout_mode = 0
+offset_left = 1024.0
+offset_top = -560.0
+offset_right = 1424.0
+offset_bottom = -390.0
+scale = Vector2(-1, 1)
+color = Color(0.6, 0.8, 1, 1)
+player_id = 1
+player_color = Color(0.6, 0.8, 1, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel2" unique_id=46509870]
+layout_mode = 0
+offset_left = 455.0
+offset_top = -6.0
+offset_right = 755.0
+offset_bottom = 94.0
+scale = Vector2(-1, 1)
+theme_override_fonts/normal_font = ExtResource("21_4jc1f")
+theme_override_font_sizes/normal_font_size = 64
+text = "P2"
+horizontal_alignment = 2
 vertical_alignment = 1

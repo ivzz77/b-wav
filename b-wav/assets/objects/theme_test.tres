@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://dqu0whk0cvm53"]
 
-[ext_resource type="FontFile" uid="uid://q6pc67ssrjeu" path="res://assets/font/playfair_regular.ttf" id="1_7svr7"]
+[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="1_7svr7"]
 [ext_resource type="Texture2D" uid="uid://hgs70lwtd70e" path="res://assets/sprites/player_frame.svg" id="2_it8yq"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw80b"]

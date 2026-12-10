@@ -19,6 +19,8 @@
 [ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="18_cmspm"]
 [ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_nr1vm"]
 [ext_resource type="AudioStream" uid="uid://dp6xuob44ekra" path="res://assets/sounds/xnor.mp3" id="19_ikfo1"]
+[ext_resource type="PackedScene" uid="uid://cfhwh530s775d" path="res://assets/objects/player_label.tscn" id="20_dwom6"]
+[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="21_bl2xa"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vrdqu"]
 shader = ExtResource("4_bl2xa")
@@ -110,7 +112,7 @@ shader_parameter/fps = 8.0
 shader_parameter/noise_scale = 0.02
 shader_parameter/noise_speed = 1.5
 shader_parameter/invert_amount = 1.0
-shader_parameter/tint_color = Color(1, 1, 1, 1)
+shader_parameter/tint_color = Color(0.8509804, 0.43137255, 0.6431373, 1)
 
 [node name="Tutorial" type="Control" unique_id=1530778886 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
 layout_mode = 3
@@ -119,28 +121,28 @@ offset_right = 40.0
 offset_bottom = 40.0
 theme = ExtResource("1_cmspm")
 script = ExtResource("2_vrdqu")
-claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
-circle_sprite = NodePath("Bullets/Circle")
-heart_sprite = NodePath("Bullets/Heart")
-small_sprite = NodePath("Bullets/Small")
-wide_sprite = NodePath("Bullets/WideBullet")
-player_sprites = [NodePath("Kat1"), NodePath("Kat2")]
+claw_sprites = [NodePath("bullets/Claw1"), NodePath("bullets/Claw1"), NodePath("bullets/Claw2"), NodePath("bullets/Claw2"), NodePath("bullets/Claw3")]
+circle_sprite = NodePath("bullets/Circle")
+heart_sprite = NodePath("bullets/Heart")
+small_sprite = NodePath("bullets/Small")
+wide_sprite = NodePath("bullets/WideBullet")
+player_sprites = [NodePath("kat1"), NodePath("kat2")]
 
-[node name="Kat2" type="Sprite2D" parent="." unique_id=749812003]
+[node name="kat2" type="Sprite2D" parent="." unique_id=749812003]
 z_index = 99
 position = Vector2(862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_dwom6")
 flip_h = true
 
-[node name="Circle" type="ColorRect" parent="Kat2" unique_id=958769914]
+[node name="Circle" type="ColorRect" parent="kat2" unique_id=958769914]
 material = SubResource("ShaderMaterial_vrdqu")
 offset_left = -400.0
 offset_top = -400.0
 offset_right = 400.0
 offset_bottom = 400.0
 
-[node name="Glow" type="TextureRect" parent="Kat2" unique_id=1202097606]
+[node name="Glow" type="TextureRect" parent="kat2" unique_id=1202097606]
 self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
 z_index = -2
 offset_left = -200.0
@@ -149,7 +151,7 @@ offset_right = 200.0
 offset_bottom = 200.0
 texture = ExtResource("5_15kfc")
 
-[node name="Magic" type="TextureRect" parent="Kat2" unique_id=2038803288]
+[node name="Magic" type="TextureRect" parent="kat2" unique_id=2038803288]
 self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
 z_index = -2
 anchors_preset = 15
@@ -165,7 +167,7 @@ pivot_offset = Vector2(210, 210)
 texture = ExtResource("6_7a100")
 script = ExtResource("7_feaue")
 
-[node name="Ring" type="TextureRect" parent="Kat2" unique_id=799238312]
+[node name="Ring" type="TextureRect" parent="kat2" unique_id=799238312]
 self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
 z_index = -2
 anchors_preset = 15
@@ -179,7 +181,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("8_210s6")
 
-[node name="HitVfx" type="TextureRect" parent="Kat2" unique_id=1825508985]
+[node name="HitVfx" type="TextureRect" parent="kat2" unique_id=1825508985]
 self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
 z_index = -2
 anchors_preset = 15
@@ -193,20 +195,20 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("9_5qvs7")
 
-[node name="Kat1" type="Sprite2D" parent="." unique_id=1906896402]
+[node name="kat1" type="Sprite2D" parent="." unique_id=1906896402]
 z_index = 99
 position = Vector2(-862, 0)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("3_dwom6")
 
-[node name="Circle" type="ColorRect" parent="Kat1" unique_id=1136150760]
+[node name="Circle" type="ColorRect" parent="kat1" unique_id=1136150760]
 material = SubResource("ShaderMaterial_cdfhm")
 offset_left = -400.0
 offset_top = -400.0
 offset_right = 400.0
 offset_bottom = 400.0
 
-[node name="Glow" type="TextureRect" parent="Kat1" unique_id=749117708]
+[node name="Glow" type="TextureRect" parent="kat1" unique_id=749117708]
 self_modulate = Color(0.85882354, 0.43137255, 0.64705884, 1)
 z_index = -2
 offset_left = -200.0
@@ -215,7 +217,7 @@ offset_right = 200.0
 offset_bottom = 200.0
 texture = ExtResource("5_15kfc")
 
-[node name="Magic" type="TextureRect" parent="Kat1" unique_id=1010498915]
+[node name="Magic" type="TextureRect" parent="kat1" unique_id=1010498915]
 self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.10980392)
 z_index = -2
 anchors_preset = 15
@@ -232,7 +234,7 @@ texture = ExtResource("6_7a100")
 script = ExtResource("7_feaue")
 speed = 30.0
 
-[node name="Ring" type="TextureRect" parent="Kat1" unique_id=691175593]
+[node name="Ring" type="TextureRect" parent="kat1" unique_id=691175593]
 self_modulate = Color(0.8627451, 0.43137255, 0.64705884, 0.5372549)
 z_index = -2
 anchors_preset = 15
@@ -246,7 +248,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("8_210s6")
 
-[node name="HitVfx" type="TextureRect" parent="Kat1" unique_id=1919602617]
+[node name="HitVfx" type="TextureRect" parent="kat1" unique_id=1919602617]
 self_modulate = Color(16.425175, 8.706554, 12.565865, 0)
 z_index = -2
 anchors_preset = 15
@@ -271,37 +273,37 @@ offset_top = -500.0
 offset_right = 920.0
 offset_bottom = 500.0
 
-[node name="Bullets" type="Node2D" parent="." unique_id=2115403234]
+[node name="bullets" type="Node2D" parent="." unique_id=2115403234]
 
-[node name="Circle" type="Sprite2D" parent="Bullets" unique_id=533620555]
+[node name="Circle" type="Sprite2D" parent="bullets" unique_id=533620555]
 texture = ExtResource("11_gxgfo")
 
-[node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+[node name="Claw1" type="Sprite2D" parent="bullets" unique_id=163473472]
 scale = Vector2(1.5, 1.5)
 texture = ExtResource("12_sbw1o")
 
-[node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
+[node name="Claw2" type="Sprite2D" parent="bullets" unique_id=264361312]
 texture = ExtResource("13_06rsu")
 
-[node name="Claw3" type="Sprite2D" parent="Bullets" unique_id=1662143044]
+[node name="Claw3" type="Sprite2D" parent="bullets" unique_id=1662143044]
 texture = ExtResource("14_4gq6d")
 
-[node name="Eye" type="Sprite2D" parent="Bullets" unique_id=167543793]
+[node name="Eye" type="Sprite2D" parent="bullets" unique_id=167543793]
 visible = false
 texture = ExtResource("15_mjrbb")
 
-[node name="WideBullet" type="Sprite2D" parent="Bullets" unique_id=230222176]
+[node name="WideBullet" type="Sprite2D" parent="bullets" unique_id=230222176]
 scale = Vector2(1, 0.5)
 texture = ExtResource("11_gxgfo")
 
-[node name="Heart" type="Sprite2D" parent="Bullets" unique_id=1661895222]
+[node name="Heart" type="Sprite2D" parent="bullets" unique_id=1661895222]
 texture = ExtResource("16_7kfc1")
 
-[node name="Small" type="Sprite2D" parent="Bullets" unique_id=1511162157]
+[node name="Small" type="Sprite2D" parent="bullets" unique_id=1511162157]
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("11_gxgfo")
 
-[node name="Fade" type="ColorRect" parent="." unique_id=2054249775]
+[node name="fade" type="ColorRect" parent="." unique_id=2054249775]
 modulate = Color(1, 1, 1, 0)
 z_index = 4096
 layout_mode = 1
@@ -316,14 +318,6 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 script = ExtResource("18_nr1vm")
-
-[node name="Code" type="RichTextLabel" parent="." unique_id=2145601398]
-layout_mode = 0
-offset_left = -960.0
-offset_top = 440.0
-offset_right = -660.0
-offset_bottom = 540.0
-vertical_alignment = 1
 
 [node name="background" type="ColorRect" parent="." unique_id=1395290958]
 z_index = -5
@@ -381,18 +375,18 @@ process_material = SubResource("ParticleProcessMaterial_15kfc")
 z_index = 2
 material = SubResource("ShaderMaterial_ikfo1")
 layout_mode = 0
-offset_left = -1056.0
-offset_top = -516.0
-offset_right = -606.0
-offset_bottom = -451.0
+offset_left = -1026.0
+offset_top = 512.0
+offset_right = -576.0
+offset_bottom = 577.0
 pivot_offset = Vector2(0, 32)
 
 [node name="dbg" type="RichTextLabel" parent="." unique_id=2091103025]
 layout_mode = 0
-offset_left = -1041.0
-offset_top = -573.0
-offset_right = 92.0
-offset_bottom = -375.0
+offset_left = -1011.0
+offset_top = 455.0
+offset_right = 489.0
+offset_bottom = 653.0
 scale = Vector2(1, 1.2)
 theme_override_font_sizes/normal_font_size = 64
 text = "attack: press J"
@@ -400,3 +394,47 @@ text = "attack: press J"
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=564390941]
 stream = ExtResource("19_ikfo1")
 autoplay = true
+
+[node name="PlayerLabel" parent="." unique_id=1200019448 instance=ExtResource("20_dwom6")]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -560.0
+offset_right = -624.0
+offset_bottom = -390.0
+color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+player_color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel" unique_id=310990328]
+layout_mode = 0
+offset_left = 155.0
+offset_top = -6.0
+offset_right = 455.0
+offset_bottom = 94.0
+theme_override_fonts/normal_font = ExtResource("21_bl2xa")
+theme_override_font_sizes/normal_font_size = 64
+text = "P1"
+vertical_alignment = 1
+
+[node name="PlayerLabel2" parent="." unique_id=1891808699 instance=ExtResource("20_dwom6")]
+layout_mode = 0
+offset_left = 1024.0
+offset_top = -560.0
+offset_right = 1424.0
+offset_bottom = -390.0
+scale = Vector2(-1, 1)
+color = Color(0.6, 0.8, 1, 1)
+player_id = 1
+player_color = Color(0.6, 0.8, 1, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel2" unique_id=247426533]
+layout_mode = 0
+offset_left = 455.0
+offset_top = -6.0
+offset_right = 755.0
+offset_bottom = 94.0
+scale = Vector2(-1, 1)
+theme_override_fonts/normal_font = ExtResource("21_bl2xa")
+theme_override_font_sizes/normal_font_size = 64
+text = "P2"
+horizontal_alignment = 2
+vertical_alignment = 1
