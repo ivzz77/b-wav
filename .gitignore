@@ -30,6 +30,8 @@ data_*/
 mono_crash.*.json
 
 # Export outputs
+*.DS_Store
+*.zip
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
