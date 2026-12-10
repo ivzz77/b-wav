@@ -176,11 +176,12 @@ class Beam extends Spawner:
 	var heading = 0.0
 	var turn_speed = 0.0
 	var stopped = -1
+	var stopped_length := LENGTH
 	var hit = false
 
 	func _init(by: Kat, from: Vector2, target: Vector2) -> void:
 		super(by)
-		rollback_fields.append_array([ "heading", "turn_speed", "stopped", "hit" ])
+		rollback_fields.append_array([ "heading", "turn_speed", "stopped", "stopped_length", "hit" ])
 		player = -1
 		kat = by
 		origin = from
@@ -190,7 +191,9 @@ class Beam extends Spawner:
 		return stopped < 0
 
 	func stop(t: int) -> void:
-		if firing(): stopped = t
+		if firing():
+			stopped_length = _reach(Vector2.from_angle(heading))
+			stopped = t
 
 	func tick(t: int) -> void:
 		if not firing():
@@ -207,7 +210,7 @@ class Beam extends Spawner:
 		heading += (previous + turn_speed) * 0.5 / World.TPS
 
 	func state() -> Array:
-		return [ heading, turn_speed, stopped, hit ]
+		return [ heading, turn_speed, stopped, stopped_length, hit ]
 
 	# how long we take to go away once stopped (a hit lingers)
 	func _fade_ticks() -> int:
@@ -258,18 +261,37 @@ class Beam extends Spawner:
 	func render(t: int) -> void:
 		var w = width(t)
 		var direction = Vector2.from_angle(heading)
-		_core.points = PackedVector2Array([ origin, origin + direction * START_FADE, tip() - direction * END_FADE, tip() ])
+		var distance := _reach(direction)
+		_core.visible = is_alive() and w > 0.5 and distance > 0.01
+		if not _core.visible: return
+		var start_fade := minf(START_FADE, distance * 0.45)
+		var end_fade := minf(12.0 if distance < LENGTH else END_FADE, distance * 0.45)
+		var end: Vector2 = origin + direction * distance
+		_core.gradient.offsets = PackedFloat32Array([0.0, start_fade / distance, 1.0 - end_fade / distance, 1.0])
+		_core.points = PackedVector2Array([origin, origin + direction * start_fade, end - direction * end_fade, end])
 		_core.width = w
 		_core.self_modulate = Color(Color.WHITE if kat.player == World.local_id else Character.REMOTE_TINT, alpha(t))
-		_core.visible = is_alive() and w > 0.5
 
-	func tip() -> Vector2:
-		return origin + Vector2.from_angle(heading) * LENGTH
+	func _reach(direction: Vector2) -> float:
+		if not firing(): return stopped_length
+		var distance := LENGTH
+		for wall: Suzu.Wall in World.query(Suzu.Wall):
+			if wall.player != kat.player:
+				distance = wall.clip_distance(origin, direction, WIDTH * 0.5, distance)
+		return distance
+
+	func tip(at_heading: float = heading) -> Vector2:
+		var direction := Vector2.from_angle(at_heading)
+		return origin + direction * _reach(direction)
 
 	func hit_test(x: int, y: int, radius: int, t: int) -> int:
 		if not firing() or t - spawned_at < roundi(FADE_IN * World.TPS): return -1
 		var center = Vector2(x, y) / World.FP
-		var nearest = Geometry2D.get_closest_point_to_segment(center, origin, tip())
+		var direction := Vector2.from_angle(heading)
+		var distance := _reach(direction)
+		#flat end of blocked beam
+		if distance <= 0.0 or (distance < LENGTH and (center - origin).dot(direction) > distance): return -1
+		var nearest = Geometry2D.get_closest_point_to_segment(center, origin, origin + direction * distance)
 		var reach = float(radius) / World.FP + WIDTH * 0.5
 		return 0 if center.distance_squared_to(nearest) <= reach * reach else -1
 
