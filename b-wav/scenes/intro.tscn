@@ -119,10 +119,11 @@ offset_right = 720.0
 offset_bottom = 250.0
 scale = Vector2(1, 1.2)
 text = "ELLY
-BRENTT
+LONGJIE
 COLIN
 NATHALIA
-JIMMY"
+JIMMY
+BRENTT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
