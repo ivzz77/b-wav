@@ -1,23 +1,43 @@
 [gd_scene format=3 uid="uid://c8wssbfw0yq8r"]
 
-[ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="3_1bvp3"]
-[ext_resource type="PackedScene" uid="uid://brp188w2g5ata" path="res://core/frontend/scenes/main_menu_mockup.tscn" id="5_lquwl"]
+[ext_resource type="Shader" uid="uid://burh6jycn4cvc" path="res://assets/shaders/fractal.gdshader" id="1_o5qli"]
 
-[node name="Game" type="Node" unique_id=793838029]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73vwm"]
+shader = ExtResource("1_o5qli")
+shader_parameter/max_steps = 24
+shader_parameter/ambient_light = 0.06
+shader_parameter/max_distance = 40.0
+shader_parameter/palette_color1 = Vector3(0.95, 0.95, 0.95)
+shader_parameter/palette_color2 = Vector3(0.03, 0.03, 0.03)
+shader_parameter/bg_color = Vector3(0, 0, 0)
+shader_parameter/refraction_intensity = 1.0
+shader_parameter/refraction_sharpness = 8.0
+shader_parameter/zoom_speed = 0.12
+shader_parameter/world_scale = 5.0
+shader_parameter/dive_center = Vector3(1, 1, 1)
+shader_parameter/camera_back = 2.4
 
-[node name="ui" type="SubViewportContainer" parent="." unique_id=1325181361]
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="Background" type="CanvasLayer" unique_id=1592671837]
+layer = -10
 
-[node name="ui viewport" type="SubViewport" parent="ui" unique_id=1353751431]
-disable_3d = true
-transparent_bg = true
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=90208708]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 2
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1581245113]
 handle_input_locally = false
-size = Vector2i(1280, 720)
+size = Vector2i(640, 360)
 render_target_update_mode = 4
 
-[node name="MainMenuManager" parent="ui/ui viewport" unique_id=875885582 instance=ExtResource("5_lquwl")]
-
-[node name="BattleMenu" parent="ui/ui viewport/MainMenuManager" unique_id=166159243 instance=ExtResource("3_1bvp3")]
-z_index = -10
-layout_mode = 1
+[node name="ColorRect" type="ColorRect" parent="SubViewportContainer/SubViewport" unique_id=1882785101]
+material = SubResource("ShaderMaterial_73vwm")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
