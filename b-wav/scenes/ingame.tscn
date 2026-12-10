@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="9_xcqtk"]
 [ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="11_4nbfl"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
+[ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="11_ai6ho"]
 [ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
 [ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
@@ -199,6 +200,13 @@ offset_left = -920.0
 offset_top = -500.0
 offset_right = 920.0
 offset_bottom = 500.0
+
+[node name="BattleMenu" parent="." unique_id=166159243 instance=ExtResource("11_ai6ho")]
+layout_mode = 1
+offset_left = -920.0
+offset_top = -500.0
+offset_right = -920.0
+offset_bottom = -500.0
 
 [node name="Bullets" type="Node2D" parent="." unique_id=2115403234]
 

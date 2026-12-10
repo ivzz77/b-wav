@@ -21,6 +21,18 @@ LineEdit/styles/focus = SubResource("StyleBoxEmpty_tefeu")
 LineEdit/styles/normal = SubResource("StyleBoxEmpty_o6xl0")
 LineEdit/styles/read_only = SubResource("StyleBoxEmpty_tipki")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ai6ho"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y3t0m"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4jc1f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bdv4n"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g01tg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4stsp"]
+
 [node name="BattleMenu" type="Control" unique_id=166159243]
 layout_mode = 3
 anchors_preset = 15
@@ -49,6 +61,7 @@ custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 0
 theme = ExtResource("3_vet75")
+theme_type_variation = &"HealthPanelTest"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Health_And_Stocks_Area/P1_Area" unique_id=853804173]
 layout_mode = 2
@@ -80,14 +93,17 @@ layout_mode = 2
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
 size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ai6ho")
 
 [node name="P1_Stock2" type="PanelContainer" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area" unique_id=676331718]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_y3t0m")
 
 [node name="P1_Stock3" type="PanelContainer" parent="Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Stocks_Area" unique_id=303568488]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4jc1f")
 
 [node name="P2_Area" type="PanelContainer" parent="Health_And_Stocks_Area" unique_id=750464730]
 custom_minimum_size = Vector2(200, 0)
@@ -123,14 +139,17 @@ layout_mode = 2
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
 size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bdv4n")
 
 [node name="P2_Stock2" type="PanelContainer" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area" unique_id=816333699]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_g01tg")
 
 [node name="P2_Stock1" type="PanelContainer" parent="Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area" unique_id=1040220068]
 custom_minimum_size = Vector2(50, 25)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4stsp")
 
 [node name="Ability_Cooldown_Area" type="MarginContainer" parent="." unique_id=1414246295]
 custom_minimum_size = Vector2(0, 100)

@@ -13,7 +13,7 @@ signal match_cancel_requested
 signal match_start
 signal match_end
 
-#Emitted by Character idea once a player is hit or loses a stock
+#Emitted by Character script once a player is hit or loses a stock
 #Only call these after the health and stocks changed, since the Battle UI
 #uses other functions to get the values from the World and the players
 signal health_changed

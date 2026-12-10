@@ -63,7 +63,8 @@ func _start_match(mode: GameLogic.Mode, lobby: String, password: String) -> void
 	_configure_network()
 
 	#Root of main.tscn, so the game draws behind the menu's viewport
-	_game = GameLogic.play(get_tree().current_scene, mode, lobby, password)
+	#_game = GameLogic.play(get_tree().current_scene, mode, lobby, password)
+	_game = GameLogic.play(mode, lobby, password)
 	_game.left.connect(_on_game_left)
 
 	if mode != GameLogic.Mode.LOCAL:
@@ -108,7 +109,8 @@ func _prepare_match() -> void:
 
 	#To prepare for next menu being the stats menu (or pause menu?)
 	currentMenu = play_menu
-	GameLogic.play(get_tree().current_scene, GameLogic.Mode.LOCAL)
+	#GameLogic.play(get_tree().current_scene, GameLogic.Mode.LOCAL)
+	GameLogic.play(GameLogic.Mode.LOCAL)
 
 	#Give control over to C layer (double check)
 

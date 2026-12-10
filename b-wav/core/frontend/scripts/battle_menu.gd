@@ -45,20 +45,23 @@ func _ready() -> void:
 	
 	#Connect signals to functions
 	Signals.health_changed.connect(update_health_marker)
-	Signals.stock_changed.connect(update_stocks_marker)
+	Signals.stocks_changed.connect(update_stocks_marker)
 	Signals.match_requested.connect(reset)
 	#Don't believe it needs anything connected for when the match ends, since menu manager is supposed to handle toggling it off
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if in_match:
-		players = World.query(Character)
-		player_1 = players[0]
-		player_2 = players[1]
-		
-		update_autoaim_marker()
-		update_ability_cooldowns()
+	#if in_match:
+	#players = World.query(Character)
+	#player_1 = players[0]
+	#player_2 = players[1]
+	
+	player_1 = World.player(0)
+	player_2 = World.player(1)
+	
+	update_autoaim_marker()
+	update_ability_cooldowns()
 
 
 ## Resets the health and stock markers back to their default values, meant to be called everytime a match starts. Also sets in_match to true
@@ -87,10 +90,14 @@ func update_autoaim_marker() -> void:
 ## Updates the values of the UI for the cooldowns, called each frame
 func update_ability_cooldowns() -> void:
 	#Get array of both player's cooldowns
+	if not player_1:
+		return
 	player_1_cooldowns[0] = player_1.get_cooldown(player_1.BASIC_ATTACK_ID) / float(World.TPS)
 	player_1_cooldowns[1] = player_1.get_cooldown(player_1.SPECIAL_ATTACK_ID) / float(World.TPS)
 	player_1_cooldowns[2] = player_1.get_cooldown(player_1.CLAW_ATTACK_ID) / float(World.TPS)
 	
+	if not player_2:
+		return
 	player_2_cooldowns[0] = player_2.get_cooldown(player_2.BASIC_ATTACK_ID) / float(World.TPS)
 	player_2_cooldowns[1] = player_2.get_cooldown(player_2.SPECIAL_ATTACK_ID) / float(World.TPS)
 	player_2_cooldowns[2] = player_2.get_cooldown(player_2.CLAW_ATTACK_ID) / float(World.TPS)
