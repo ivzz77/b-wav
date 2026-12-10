@@ -5,16 +5,16 @@ extends Rollbackable
 ## simultaneously because we can do that now.
 ## implementation by magical :3
 
+enum Action { FOCUSING = 1, ATTACK = 2, SPECIAL = 4, BRUSH = 8, BEAM = 16, CLAW = 32 }
 
-# character class consts
+const MAX_STOCKS = 3
 const MAX_HEALTH = 3
 const IFRAMES = 30
 const HP_BYTE = 0
 const IFRAME_BYTE = 1
 
-
-
-## rendering stuff
+const HIT_RADIUS = 6
+const BODY_RADIUS = 10
 
 const ASSET_DIR = "res://assets/sprites/"
 const FPS = 30
@@ -25,17 +25,8 @@ const SNAP_DISTANCE = 200.0
 const VFX_FADE_TICKS = 20.0
 
 ## How a character that isn't you gets tinted
-# should be generalized but whatever
 const REMOTE_TINT = Color(0.6, 0.8, 1.0)
 const TOTAL_BLINKS = 7.5
-
-
-var _parent: Node2D
-var _offset = Vector2.ZERO
-var _playing = []
-
-## Needs "idle" (looped) and "hurt", plus anything you [method play]
-var animations: Dictionary[String, AnimationData] = {}
 
 class AnimationData:
 	## Admittedly, this is so stupidly easy after doing GPU animations.
@@ -70,26 +61,12 @@ class AnimationData:
 ## One Sprite2D per player, the scene hands these over
 static var sprites: Array[Sprite2D] = []
 
-
-
-# character state for match related stuff
+# yo who are we
+var speed = 600.0 / World.TPS
+var focus_multiplier = 0.333
+var attack_multiplier = 0.5
 var player = 0
 var stocks = 3
-
-
-
-# character attributes
-# generally should not be changed after initializing
-# speed in pixels/s
-@warning_ignore("integer_division")
-var speed 			= 3* 	World.POS_SUBDIV/World.TPS
-@warning_ignore("integer_division")
-var focus_speed 	= 1*	World.POS_SUBDIV/World.TPS
-var radius = 6
-var body_radius = 10
-# these are just defaults
-
-
 
 # everything below rolls back
 var x = 0
@@ -101,16 +78,20 @@ var actions = 0
 var previous_actions = 0
 var last_attack = -World.NEVER
 
+## Needs "idle" (looped) and "hurt", plus anything you [method play]
+var animations: Dictionary[String, AnimationData] = {}
 
-# REMEMBER TO CALL super() IF EXTENDING
+# drawing stuff, not simulation
+var _parent: Node2D
+var _offset = Vector2.ZERO
+var _playing = []
+
 ## [param _player] is who's controlling us, starting at [param position] (px)
-func _init(_player: int = 0, pos: Vector2 = Vector2.ZERO) -> void:
+func _init(_player: int = 0, position: Vector2 = Vector2.ZERO) -> void:
 	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack", "stocks" ]
 	player = _player
-	x = roundi(pos.x * World.POS_SUBDIV)
-	y = roundi(pos.y * World.POS_SUBDIV)
-
-
+	x = roundi(position.x * World.FP)
+	y = roundi(position.y * World.FP)
 
 static func get_byte(state: int, n: int) -> int:
 	return (state >> (n * 8)) & 0xFF
@@ -118,7 +99,6 @@ static func get_byte(state: int, n: int) -> int:
 static func set_byte(state: int, n: int, value: int) -> int:
 	var shift = n * 8
 	return (state & ~(0xFF << shift)) | (clampi(value, 0, 0xFF) << shift)
-
 
 ## You will override this basically on every step a button is held. So you can do stuff
 ## like spawners and such
@@ -130,25 +110,23 @@ func apply_input(input: Vector3i) -> void:
 	previous_actions = actions
 	actions = input.z
 
-	var v = Vector2i(input.x, input.y) * speed * World.POS_SUBDIV / I.INPUT_SUBDIV 
+	var multiplier = 1.0
+	if (actions & Action.ATTACK) != 0: multiplier = attack_multiplier
+	if (actions & Action.FOCUSING) != 0: multiplier = focus_multiplier
+	var v = Vector2(input.x, input.y) / World.QUANT * speed * multiplier * World.FP
 	vx = roundi(v.x)
 	vy = roundi(v.y)
 
-
 func tick(t: int) -> void:
 	# every fourth tick we decrement iframes
-	## huh whast why -ivzz77
-	
 	if t % 4 == 0:
 		for i in range(1, 8): bytes = set_byte(bytes, i, get_byte(bytes, i) - 1)
 
-	var edge = (World.ARENA - Vector2i.ONE * body_radius) * World.POS_SUBDIV
+	var edge = (World.ARENA - Vector2i.ONE * BODY_RADIUS) * World.FP
 	x = clampi(x + vx, -edge.x, edge.x)
 	y = clampi(y + vy, -edge.y, edge.y)
 
-	if Round.is_fighting(): act(t)
-
-
+	if ((actions & ~Action.FOCUSING) != 0 && Round.is_fighting()): act(t)
 
 ## Called by World after everything moved. Takes one hit from someone else's
 ## bullets (which gets freed) and returns true if we got hit.
@@ -158,7 +136,7 @@ func check_hits(t: int) -> bool:
 
 	for entity in World.query(Spawner):
 		if entity.player == player: continue
-		var n = entity.hit_test(x, y, radius * World.POS_SUBDIV, t)
+		var n = entity.hit_test(x, y, HIT_RADIUS * World.FP, t)
 		if n < 0: continue
 
 		# ok we got hit nooo (or yay)
@@ -190,7 +168,7 @@ func set_cooldown(timer: int, ticks: int) -> void: bytes = set_byte(bytes, timer
 func get_cooldown(timer: int) -> int: return get_byte(bytes, timer + 2)
 
 ## Where we are in px
-func get_position() -> Vector2: return Vector2(x, y) / World.POS_SUBDIV
+func get_position() -> Vector2: return Vector2(x, y) / World.FP
 
 ## Ight this our opp (null once they're out)
 func opponent() -> Character: return World.player(1 - player)

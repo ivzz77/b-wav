@@ -12,6 +12,10 @@ const INGAME_SCENE = "res://scenes/ingame.tscn"
 
 const GAME_OVER_SECONDS = 5.0
 
+const ACTIONS = {
+	"focus": Character.Action.FOCUSING, "attack": Character.Action.ATTACK, "special": Character.Action.SPECIAL,
+	"mobility_atk": Character.Action.BRUSH, "first_atk": Character.Action.CLAW, "second_atk": Character.Action.BEAM,
+}
 
 @export var lobby_url = "ws://localhost:8765"
 @export var input_delay = 2
@@ -82,8 +86,6 @@ func _exit_tree() -> void:
 	stop()
 	NetworkWorld.disconnect_all()
 
-
-
 func _process(delta: float) -> void:
 	# everything draws itself
 	for entity in World.entities: entity.draw(self, World.game_tick)
@@ -92,22 +94,16 @@ func _process(delta: float) -> void:
 	_shake *= exp(-8 * delta)
 	$Camera2D.global_position = _shake * Vector2(randf() - 0.5, randf() - 0.5) * 20
 
-
-
-
 ## Called at World.TPS hz, so 60 times per second
 func _physics_process(_delta: float) -> void:
 	if not running: return
-	
-	I.update_inputs()
-	
 	if mode == Mode.LOCAL:
-		World.set_input(0, I.p1_inputs)
+		World.set_input(0, _read_input(""))
 		World.set_input(1, CPU.think(1))
 		World.simulate()
 	else:
 		Network.poll()
-		NetworkWorld.set_local_input(I.p1_inputs)
+		NetworkWorld.set_local_input(_read_input(""))
 		NetworkWorld.update()
 
 	# it's on once we're through to them (straight away for local)
@@ -173,3 +169,12 @@ func _on_failed(reason: String) -> void:
 	last_error = reason
 	failed.emit(reason)
 	leave.call_deferred()
+
+# a player's (x, y, actions). [param prefix] is "" or "p2_"
+func _read_input(prefix: String) -> Vector3i:
+	var direction = Vector2.ZERO
+	if InputMap.has_action(prefix + "left"): direction = Input.get_vector(prefix + "left", prefix + "right", prefix + "up", prefix + "down")
+	var actions = 0
+	for action in ACTIONS:
+		if InputMap.has_action(prefix + action) and Input.is_action_pressed(prefix + action): actions |= ACTIONS[action]
+	return Vector3i(roundi(direction.x * World.QUANT), roundi(direction.y * World.QUANT), actions)

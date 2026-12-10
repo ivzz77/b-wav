@@ -199,7 +199,7 @@ class Beam extends Spawner:
 		# steering, only while kat is brushing
 		var motion = Vector2.ZERO
 		if kat.brushing(t):
-			var full_step = kat.speed * BRUSH_SPEED_MULTIPLIER * World.POS_SUBDIV
+			var full_step = kat.speed * BRUSH_SPEED_MULTIPLIER * World.FP
 			motion = (Vector2(kat.vx, kat.vy) / full_step).limit_length()
 		var previous = turn_speed
 		turn_speed = next_turn_speed(previous, heading, motion)
@@ -267,9 +267,9 @@ class Beam extends Spawner:
 
 	func hit_test(x: int, y: int, radius: int, t: int) -> int:
 		if not firing() or t - spawned_at < roundi(FADE_IN * World.TPS): return -1
-		var center = Vector2(x, y) / World.POS_SUBDIV
+		var center = Vector2(x, y) / World.FP
 		var nearest = Geometry2D.get_closest_point_to_segment(center, origin, tip())
-		var reach = float(radius) / World.POS_SUBDIV + WIDTH * 0.5
+		var reach = float(radius) / World.FP + WIDTH * 0.5
 		return 0 if center.distance_squared_to(nearest) <= reach * reach else -1
 
 	# we "lose the bullet" when it hits someone, so it stops right there
