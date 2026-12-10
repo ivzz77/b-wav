@@ -5,12 +5,12 @@ var in_match:bool = false
 var players #Meant to be an array, double check type later
 var player_1
 var player_2
-var max_health = 3
-var max_stocks = 3
-var player_1_stocks #Both player_n_stocks are meant to be arrays, double check type later
-var player_2_stocks
-var player_1_cooldowns:Array[int] = [0, 0, 0]
-var player_2_cooldowns:Array[int] = [0, 0, 0]
+var max_health = Character.MAX_HEALTH
+var max_stocks = Character.MAX_STOCKS
+var player_1_stocks:Array[PanelContainer] #Change type if decide to use something that isn't panels for the stocks
+var player_2_stocks:Array[PanelContainer]
+var player_1_cooldowns:Array[int] = [100, 100, 100]
+var player_2_cooldowns:Array[int] = [100, 100, 100]
 
 @onready var p_1_curr_health: Label = $Health_And_Stocks_Area/P1_Area/VBoxContainer/P1_Health_Area/P1_Curr_Health
 @onready var p_2_curr_health: Label = $Health_And_Stocks_Area/P2_Area/VBoxContainer/HBoxContainer/P2_Curr_Health
@@ -25,17 +25,12 @@ var player_2_cooldowns:Array[int] = [0, 0, 0]
 @onready var p_2_stock_2: PanelContainer = $Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area/P2_Stock2
 @onready var p_2_stock_3: PanelContainer = $Health_And_Stocks_Area/P2_Area/VBoxContainer/P2_Stocks_Area/P2_Stock3
 
-
-#var p_1_health_panel
-#var p_2_health_panel
-#
-#var p_1_stocks_panel
-#var p_2_stocks_panel
-
+#Player 1 Cooldown Bars
 @onready var p_1_hold_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_HoldAbilityCooldoownProgress
 @onready var p_1_mobility_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_MobilityAbilityCooldoownProgress
 @onready var p_1_ability_3_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P1_AbilityCooldownProgresses/P1_Ability3CooldoownProgress
 
+#Player 2 Cooldown Bars
 @onready var p_2_ability_3_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_Ability3CooldoownProgress
 @onready var p_2_mobility_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_MobilityAbilityCooldoownProgress
 @onready var p_2_hold_ability_cooldoown_progress: TextureProgressBar = $Ability_Cooldown_Area/P2_AbilityCooldownProgresses/P2_HoldAbilityCooldoownProgress
@@ -51,7 +46,8 @@ func _ready() -> void:
 	#Connect signals to functions
 	Signals.health_changed.connect(update_health_marker)
 	Signals.stock_changed.connect(update_stocks_marker)
-	Signals.match_requested.connect(set_to_default_values)
+	Signals.match_requested.connect(reset)
+	#Don't believe it needs anything connected for when the match ends, since menu manager is supposed to handle toggling it off
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -64,8 +60,11 @@ func _process(delta: float) -> void:
 		update_autoaim_marker()
 		update_ability_cooldowns()
 
-## Resets the health and stock markers back to their default values, meant to be called everytime a match starts
-func set_to_default_values() -> void:
+
+## Resets the health and stock markers back to their default values, meant to be called everytime a match starts. Also sets in_match to true
+func reset() -> void:
+	in_match = true
+	
 	#Set health
 	p_1_curr_health.text = max_health
 	p_2_curr_health.text = max_health
@@ -75,6 +74,7 @@ func set_to_default_values() -> void:
 		player_1_stocks[i].visible = true
 		player_2_stocks[i].visible = true
 		
+
 
 ## Points both autoaim markers towards the opponent every frame. Currently not implemented
 func update_autoaim_marker() -> void:
@@ -132,11 +132,3 @@ func update_stocks_marker() -> void:
 		player_2_stocks[i].visible = true
 	for j in range(p2_stocks, max_stocks, 1):
 		player_2_stocks[j].visible = false
-
-
-#func updateHealthMaker(player:int) -> void:
-	#pass
-	#if player == 0: #Player 1
-		#p_1_health_panel.(text) = World.characters[player].get_health()
-	#else if player = 1: #Player 2
-		#p_2_health_panel.(text) = World.characters[player].get_health()

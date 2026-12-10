@@ -2,9 +2,11 @@
 
 [ext_resource type="FontFile" uid="uid://dl3wos3w63k0q" path="res://assets/font/arimo_bold_italic.ttf" id="1_1h0t8"]
 [ext_resource type="Script" uid="uid://bb1lq61e221x" path="res://core/frontend/scripts/main_menu_manager.gd" id="1_rdnpq"]
+[ext_resource type="FontFile" uid="uid://q6pc67ssrjeu" path="res://assets/font/playfair_regular.ttf" id="1_ush3d"]
 [ext_resource type="Script" uid="uid://bp145h76t83fg" path="res://core/frontend/scripts/settings.gd" id="1_yo5cw"]
 [ext_resource type="PackedScene" uid="uid://byt0ch1xgdxi1" path="res://core/frontend/scenes/credits_menu.tscn" id="2_5bje1"]
 [ext_resource type="Script" uid="uid://djv12kxpq24pt" path="res://core/frontend/scripts/main_menu.gd" id="2_f7c32"]
+[ext_resource type="Texture2D" uid="uid://b0adrp23gmf1y" path="res://assets/sprites/Ability_Cooldown_Fill.png" id="2_veojm"]
 [ext_resource type="AudioStream" uid="uid://4j48pyvntbxp" path="res://assets/sounds/ambi2.mp3" id="3_whhv8"]
 [ext_resource type="PackedScene" uid="uid://d0kk46fy36bdv" path="res://core/frontend/scenes/play_menu.tscn" id="6_s3waj"]
 [ext_resource type="PackedScene" uid="uid://b638db5ceur4j" path="res://core/frontend/scenes/character_select_menu.tscn" id="7_coe1k"]
@@ -20,10 +22,16 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_veojm"]
+texture = ExtResource("2_veojm")
+region_rect = Rect2(20.426262, 30.360867, 53.44874, 37.737583)
+
 [sub_resource type="Theme" id="Theme_8qlwb"]
 Button/constants/h_separation = 4
-Button/fonts/font = ExtResource("1_1h0t8")
+Button/fonts/font = ExtResource("1_ush3d")
 Button/styles/normal = SubResource("StyleBoxFlat_tw80b")
+HealthPanelTest/base_type = &"PanelContainer"
+HealthPanelTest/styles/panel = SubResource("StyleBoxTexture_veojm")
 Label/fonts/font = ExtResource("1_1h0t8")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0xig"]
@@ -40,23 +48,27 @@ corner_radius_bottom_left = 5
 
 [node name="MainMenuManager" type="Control" unique_id=875885582]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_left = -0.5
+anchor_top = -0.48900002
+anchor_right = 0.5
+anchor_bottom = 0.51100004
+offset_top = 0.08001709
+offset_bottom = 0.07998657
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_8qlwb")
 script = ExtResource("1_rdnpq")
+metadata/_edit_use_anchors_ = true
 
 [node name="Main" type="Control" parent="." unique_id=1215098983]
-visible = false
 layout_mode = 1
-anchors_preset = 15
+anchor_top = -0.011111114
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.98888886
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_f7c32")
+metadata/_edit_use_anchors_ = true
 
 [node name="PanelContainer" type="PanelContainer" parent="Main" unique_id=110855023]
 custom_minimum_size = Vector2(280, 264)
@@ -504,6 +516,7 @@ autoplay = true
 bus = &"Music"
 
 [node name="CreditsMenu" parent="." unique_id=1135110636 instance=ExtResource("2_5bje1")]
+visible = false
 layout_mode = 1
 
 [node name="PlayMenu" parent="." unique_id=1994176475 instance=ExtResource("6_s3waj")]
