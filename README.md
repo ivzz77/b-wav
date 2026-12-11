@@ -29,6 +29,9 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 ## External structure
 * //TODO: something?
 
+## External assets
+* Public domain: https://github.com/FluffyStuff/riichi-mahjong-tiles
+
 # Team Member Contributions
 ## Brentt (magicoal-nerb)
 ### Main Role (Movement and Interaction systems, later extended to Networking)
