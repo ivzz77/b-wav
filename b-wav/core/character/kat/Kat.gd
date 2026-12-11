@@ -5,6 +5,8 @@ extends Character
 ## https://github.com/ivzz77/b-wav/tree/character-skills/b-wav/character
 ## ported to new system :3
 
+static var attack_sfx = [ preload("res://assets/sounds/sound_generic_attack_0.wav"), preload("res://assets/sounds/sound_generic_attack_1.wav") ]
+
 const CLAW_COOLDOWN_TICKS = 5 * World.TPS
 const CLAW_LIFETIME_TICKS = 4 * World.TPS
 const CLAW_SPEEDS = [ 480.0, 545.0, 650.0 ]
@@ -399,6 +401,8 @@ func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
 		if i == timer: continue
 		if get_cooldown(i) < DRY_COOLDOWN: set_cooldown(i, DRY_COOLDOWN)
 
+	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+	
 	set_cooldown(timer, cooldown)
 	World.spawn(type.new(self, aim()))
 	play("attack")

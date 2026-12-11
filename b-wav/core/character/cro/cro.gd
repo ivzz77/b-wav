@@ -3,6 +3,8 @@ extends Character
 #Change GameLogic.gd to test Cro
 #World.spawn(Cro.new(0, Vector2(-862.0, 0)))
 
+static var attack_sfx = [ preload("res://assets/sounds/sound_generic_attack_0.wav"), preload("res://assets/sounds/sound_generic_attack_1.wav") ]
+
 enum WingSide { LEFT = -1, RIGHT = 1 }
 
 const LEFT_WING_SLOT := 0
@@ -164,6 +166,8 @@ func act(t: int) -> void:
 	var aim_offset := aim - get_position()
 	if aim_offset == Vector2.ZERO:
 		return
+
+	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
 	if left:
 		World.spawn(Wing.new(self, aim_offset, WingSide.LEFT))
 		set_cooldown(LEFT_WING_SLOT, WING_COOLDOWN_TICKS)
