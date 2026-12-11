@@ -60,6 +60,9 @@ class Claw extends Spawner:
 
 ## aimed attack technology ...
 class Hearts extends Spawner:
+	const ACCEL = 0.03
+	const BRAKE = 1.0
+	
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
 		length = 31
@@ -67,18 +70,25 @@ class Hearts extends Spawner:
 
 	# second wave re-aims at wherever they went
 	func pattern(age: int) -> void:
-		if age != 25: return
+		## slow down until it's their turn
 		var target = World.player(1 - player)
 		if target == null: return
+		
+		var tp = target.get_position()
+		for n in range(count()):
+			var delta = (tp - get_position(n)).normalized()
+			var new_vel = (get_velocity(n) * BRAKE) + (delta * ACCEL)
+			set_velocity(n, new_vel)
+		if age != 25: return
 		angle = rad_to_deg((target.get_position() - origin).angle())
 		wave(age)
 
 	func wave(offset: int) -> void:
-		for i in range(10): spawn_polar(i * 55.0 + offset, 13.0, Kind.HEART, 20.0)
+		for i in range(8): spawn_polar(i * 45.0 + offset, 13.0, Kind.HEART, 20.0)
 
-
+#
 #class Hearts extends Spawner:
-	#const PER_WAVE = 10
+	#const PER_WAVE = 4
 	#const WAVES = [ 0, 15, 30 ]
 	#const BRAKE = 0.95
 	#const DIVES = [ 50, 62, 74 ]
@@ -374,8 +384,14 @@ func apply_input(input: Vector3i) -> void:
 # woah
 func act(t: int) -> void:
 	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 100, Claw)
-	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
-	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
+	elif actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
+	elif actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
+	else: return
+	
+	# ok apply cooldowns if needed
+	for i in range(6):
+		var r = get_cooldown(i)
+		if r < 5: set_cooldown(i, 5)
 
 ## Spawns a [param type] aimed at them, if [param timer]'s ready
 func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
