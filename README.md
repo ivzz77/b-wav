@@ -179,13 +179,20 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
     * [adjust ability to prepare support power level system 1 ](https://github.com/ivzz77/b-wav/commit/c883544ce7afe85a9442ea1893c8c9c0419bbc0b) , [2](https://github.com/ivzz77/b-wav/commit/12a503df15b5f420bbad262a85ac1c8468f828a3)
 * Contribution: I have rewritten the character implementation to ensure compatibility with the 2nd and 3rd generation rollback systems, the skill system, and the movement system, while also adjusting the interfaces for the rhythm system.
 * Explanation and Evaluation;
-    * I have extensively refactored my code to accommodate new and modified systems. For instance, in the case of Kat, I categorized her attacks into "standard" and "special" data types, enabling the rollback system to process them separately. Furthermore, I implemented the interaction logic between Kat’s laser and Suzu’s shield within the character skill system. When the laser strikes Suzu’s shield, it identifies the point on the shield closest to the laser’s path, calculates the intersection with the shield’s rectangular boundary, and instructs the rendering system to truncate the laser at that point—thereby facilitating a dynamic interaction between the laser and shield systems.
+    * I have extensively refactored my code to accommodate new and modified systems. For instance, in the case of Kat, I categorized her attacks into "standard" and "special" data types, enabling the rollback system to process them separately. Furthermore, I implemented the interaction logic between Kat’s laser and Suzu’s shield within the character skill system. When the laser strikes Suzu’s shield, it identifies the point on the shield closest to the laser’s path, calculates the intersection with the shield’s rectangular boundary, and instructs the rendering system to truncate the laser at that point—thereby facilitating a dynamic interaction between the laser and shield systems. Suzu's skill cooldown calculations have also been rewritten to match the new cooldown UI.
 * Assistance; none.
 
 ### Claim 3 [Evaluation and Iteration], Developed
 * Evidence: [kat laser fade out after hitting](https://github.com/ivzz77/b-wav/commit/013d74e8a4d445a92a6da22017dcd036b4fadf98)
 * Contribution: Force the laser to terminate upon hitting its target, reducing the frustration players feel when struck by the laser multiple times in succession.
 * Explanation and Evaluation; In the initial design, the lasers were limited only by duration. This meant that after hitting a player, a laser could continue to persist, effectively restricting the player’s movement area for an extended period at no cost to the opponent. I felt this was unfair to a player who had already lost a life. In my view, once a player is hit, the match should essentially undergo a "soft reset," returning both players to a fair states to resume the fight. Consequently, I decided that lasers should disappear upon hitting a player, thereby reducing player frustration.
+
+* Assistance; None.
+
+### Claim 4 [Debugging and Testing], Developed
+* Evidence: [bug fix](https://github.com/ivzz77/b-wav/commit/9984c8a78c91015a8f5bb9535d68befb63070032)
+* Contribution: Fixed issues with the Godot editor displaying incorrectly and displaying blurry graph.
+* During development we discovered the game would not enter full-screen mode properly in the Godot Embedded Editor, but when we exported to the web version it ran normally(switch between full-screen and windowed modes). After investigating, I found that the Godot Embedded Editor does not behave exactly the same way as a standard window. Any attempt to call functions of the `DisplayServer` class in the unsupported Godot Embedded Editor which will cause it fail. Our current solution is to specifically check whether the game is running in the Godot Embedded Editor; if so, we force the resolution to remain unchanged. This allows us to resume using the Godot Embedded Editor to debug the game. Additionally, one of our teammates find that the game’s visuals became unusually blurry after a merge. After performing a binary search through the commit history, we discovered that hiDPI had been disabled in one of the commits and have identified the actual cause of issue.
 
 * Assistance; None.
 
