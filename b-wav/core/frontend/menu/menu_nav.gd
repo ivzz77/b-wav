@@ -21,6 +21,9 @@ var _code_box: LineEdit
 @onready var _click_sound: AudioStream = load("res://assets/sounds/Simple Click 4.wav")
 @onready var _hover_sound: AudioStream = load("res://assets/sounds/menu-play-hover.wav")
 
+static var _key_presses = [ load("res://assets/sounds/key-press-1.mp3"), load("res://assets/sounds/key-press-2.mp3"),
+	load("res://assets/sounds/key-press-3.mp3"), load("res://assets/sounds/key-press-4.mp3") ]
+
 static func tick() -> float: return Time.get_ticks_msec() / 1000.0
 
 # [ "name", func() -> void: ... ]
@@ -55,8 +58,8 @@ func _select_cpu_character(difficulty: CPU.Difficulty) -> void:
 		[ "back", set_page.bind(_current_page) ],
 	])
 
-func set_page(what: Variant, clicked := false) -> void:
-	if clicked: GameLogic.play_sfx(_click_sound)
+func set_page(what: Variant, clicked = false) -> void:
+	GameLogic.play_sfx(_click_sound, 0.8, 0.6)
 	if what is Callable: return what.call()
 
 	_lag = switch_lag
@@ -124,7 +127,7 @@ func _process(delta: float) -> void:
 	var current = buttons[_cursor]
 	
 	if _cursor != _prev_cursor:
-		GameLogic.play_sfx(_hover_sound, 0.2, 0.8)
+		GameLogic.play_sfx(_key_presses[randi_range(0, _key_presses.size() - 1)], 0.2, 0.8)
 		_prev_cursor = _cursor
 	
 	selection.scale.y = smoothstep(0.0, 1.0, min((tick() - _last_select) / select_time, 1.0))
@@ -169,7 +172,7 @@ func _ask_code(why: String) -> void:
 	_code_box.grab_focus()
 
 func _close_code() -> void:
-	GameLogic.play_sfx(_click_sound)
+	GameLogic.play_sfx(_click_sound, 0.8, 0.8)
 	if _code_box: _code_box.queue_free()
 	_code_box = null
 
