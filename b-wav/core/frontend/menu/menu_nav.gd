@@ -32,15 +32,9 @@ var pages = [
 			[ "back", func() -> void: set_page(pages[0][1]) ],
 		] ],
 		[ "cpu", [
-			[ "easy", func() -> void:
-				_start_match(GameLogic.Mode.LOCAL);
-				CPU.init(CPU.Difficulty.EASY) ],
-			[ "medium", func() -> void:
-				_start_match(GameLogic.Mode.LOCAL);
-				CPU.init(CPU.Difficulty.MEDIUM) ],
-			[ "hard", func() -> void:
-				_start_match(GameLogic.Mode.LOCAL);
-				CPU.init(CPU.Difficulty.HARD) ],
+			[ "easy", func() -> void: _select_cpu_character(CPU.Difficulty.EASY) ],
+			[ "medium", func() -> void: _select_cpu_character(CPU.Difficulty.MEDIUM) ],
+			[ "hard", func() -> void: _select_cpu_character(CPU.Difficulty.HARD) ],
 			[ "back", func() -> void: set_page(pages[0][1]) ]
 		] ],
 		[ "back", func() -> void: set_page(pages) ],
@@ -50,6 +44,14 @@ var pages = [
 	[ "options", func() -> void: pass ],
 	[ "quit", func() -> void: get_tree().quit() ]
 ]
+
+func _select_cpu_character(difficulty: CPU.Difficulty) -> void:
+	set_page([
+		[ "Kat", GameLogic.play_cpu.bind(difficulty, Kat) ],
+		[ "Cro", GameLogic.play_cpu.bind(difficulty, Cro) ],
+		[ "Suzu", GameLogic.play_cpu.bind(difficulty, Suzu) ],
+		[ "Back", set_page.bind(_current_page) ],
+	])
 
 func set_page(what: Variant) -> void:
 	if what is Callable: return what.call()

@@ -38,6 +38,7 @@ const ACTIONS = {
 @export var hard_resync = 0.25
 
 var mode = Mode.LOCAL
+var _player_one_type: GDScript = Kat
 var running = false
 var _shake = 0.0
 var _match_started = false
@@ -50,11 +51,19 @@ static var _next = [ Mode.LOCAL, "", "" ]
 static var last_error = ""
 
 static func play(how: Mode, lobby: String = "", password: String = "") -> GameLogic:
+	return _play_match(how, lobby, password, Kat)
+
+static func play_cpu(difficulty: CPU.Difficulty, player_one_type: GDScript) -> GameLogic:
+	CPU.init(difficulty)
+	return _play_match(Mode.LOCAL, "", "", player_one_type)
+
+static func _play_match(how: Mode, lobby: String, password: String, player_one_type: GDScript) -> GameLogic:
 	var tree = Engine.get_main_loop() as SceneTree
 	_next = [how, lobby, password]
 	last_error = ""
 
 	var scene = preload("res://scenes/ingame.tscn").instantiate() as GameLogic
+	scene._player_one_type = player_one_type
 	tree.current_scene.queue_free()
 	tree.root.add_child(scene)
 	tree.current_scene = scene
@@ -147,7 +156,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: leave()
 
 func _create_player_one(position: Vector2) -> Character:
-	return Kat.new(0, position)
+	return _player_one_type.new(0, position)
 
 ## [param lobby] and [param password] are only for CREATE / JOIN
 func start(how: Mode, lobby: String = "", password: String = "") -> void:
