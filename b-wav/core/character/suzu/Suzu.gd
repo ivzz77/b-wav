@@ -10,7 +10,7 @@ const TILE_TEXTURES = [
 ]
 const BACK_KIND = 32
 const ENHANCED_SCALE = 1.2
-const TILE_HEIGHT = 42.0
+const TILE_HEIGHT = 84.0
 const TILE_ASPECT = 0.75 
 const TILE_SPEED = 11.0 
 const HAND_SPREAD = 24.0
@@ -23,15 +23,16 @@ const REDEAL_DELAY = 100
 const CHARGE_STAGE = 40
 const WALL_COOLDOWN = 600
 
-const BASIC_ATTACK_ID = 0
-const SPECIAL_ATTACK_ID = 1
-const CLAW_ATTACK_ID = 2
+const WALL_SLOT := 1
+const GROUP_SLOT := 2
+const HAND_SLOT := 3
+
+const BASIC_ATTACK_ID = HAND_SLOT
+const SPECIAL_ATTACK_ID = WALL_SLOT
+const CLAW_ATTACK_ID = GROUP_SLOT
 
 var hand := PackedInt32Array()
 var groups := PackedInt32Array()
-var group_ready_at := 0
-var hand_ready_at := 0
-var wall_ready_at := 0
 var charge_started := -1
 var _rng := RandomNumberGenerator.new()
 var draw_state: int:
@@ -42,8 +43,7 @@ var _charge_ring: Line2D
 
 func _init(id: int = 0, position: Vector2 = Vector2.ZERO, hand_seed: int = 1) -> void:
 	super(id, position)
-	rollback_fields.append_array(["hand", "groups", "group_ready_at", "hand_ready_at",
-		"wall_ready_at", "charge_started", "draw_state"])
+	rollback_fields.append_array(["hand", "groups", "charge_started", "draw_state"])
 	_rng.seed = hand_seed
 	_deal()
 	animations["idle"] = AnimationData.new(["kat.png"], [0], 8, true)
@@ -63,17 +63,18 @@ func _deal() -> void:
 func apply_input(input: Vector3i) -> void:
 	super(input)
 	if (actions & Action.BEAM) == 0: return
-	var starting: bool = (previous_actions & Action.BEAM) == 0 and Round.is_fighting() and World.game_tick >= hand_ready_at
+	var starting: bool = (previous_actions & Action.BEAM) == 0 and Round.is_fighting() and is_ready(HAND_SLOT)
 	if charge_started >= 0 or starting:
 		vx = roundi(vx * CHARGE_MOVE_MULTIPLIER)
 		vy = roundi(vy * CHARGE_MOVE_MULTIPLIER)
 
 func tick(t: int) -> void:
+	var redeal := hand.is_empty() and is_ready(HAND_SLOT)
 	super(t)
 	if not Round.is_fighting() or opponent() == null:
 		charge_started = -1
 		return
-	if hand.is_empty() and t >= hand_ready_at: _deal()
+	if redeal: _deal()
 	if charge_started >= 0:
 		if (actions & Action.BEAM) == 0:
 			_fire_hand(t, true)
@@ -83,10 +84,10 @@ func tick(t: int) -> void:
 	if pressed & Action.BEAM and not hand.is_empty():
 		charge_started = t
 		return
-	if pressed & Action.BRUSH and t >= wall_ready_at:
+	if pressed & Action.BRUSH and is_ready(WALL_SLOT):
 		World.spawn(Wall.new(self, aim(), _rng.randi_range(1, TILE_TEXTURES.size() - 1)))
-		wall_ready_at = t + WALL_COOLDOWN
-	if pressed & Action.CLAW and not hand.is_empty() and t >= group_ready_at:
+		set_cooldown(WALL_SLOT, WALL_COOLDOWN)
+	if pressed & Action.CLAW and not hand.is_empty() and is_ready(GROUP_SLOT):
 		_fire_hand(t, false)
 
 func _fire_hand(t: int, riichi: bool) -> void:
@@ -117,8 +118,11 @@ func _fire_hand(t: int, riichi: bool) -> void:
 		if volley != null: World.spawn(volley)
 	hand = hand.slice(count)
 	groups = groups.slice(groups.size() if riichi else 1)
-	group_ready_at = t + GROUP_DELAY
-	if hand.is_empty(): hand_ready_at = t + REDEAL_DELAY
+	if hand.is_empty():
+		set_cooldown(HAND_SLOT, REDEAL_DELAY)
+		set_cooldown(GROUP_SLOT, REDEAL_DELAY)
+	else:
+		set_cooldown(GROUP_SLOT, GROUP_DELAY)
 	last_attack = t
 
 func _reveal(tiles: PackedInt32Array, amount: int) -> void:
@@ -132,17 +136,6 @@ func _reveal(tiles: PackedInt32Array, amount: int) -> void:
 
 func rhythm_power_bonus(_t: int) -> int: return 0
 
-func get_cooldown(slot: int) -> int:
-	var ready_at: int
-	match slot:
-		BASIC_ATTACK_ID: ready_at = hand_ready_at
-		SPECIAL_ATTACK_ID: ready_at = wall_ready_at
-		CLAW_ATTACK_ID: ready_at = maxi(group_ready_at, hand_ready_at)
-		_: return super(slot)
-	return ceili(maxi(0, ready_at - World.game_tick) / 4.0)
-
-func is_ready(slot: int) -> bool: return get_cooldown(slot) == 0
-
 func check_hits(t: int) -> bool:
 	for wall in World.query(Wall):
 		if wall.player == player: wall.intercept(t)
@@ -153,9 +146,6 @@ func check_hits(t: int) -> bool:
 func respawn() -> void:
 	super()
 	charge_started = -1
-	group_ready_at = 0
-	hand_ready_at = 0
-	wall_ready_at = 0
 	_deal()
 
 func create(parent: Node) -> void:
