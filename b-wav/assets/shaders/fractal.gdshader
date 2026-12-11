@@ -243,5 +243,5 @@ void fragment() {
 	col = pow(col, vec3(0.4545));
 	col = vec3(dot(col, vec3(0.299, 0.587, 0.114))); // keep it black and white
 
-	COLOR = vec4(agx(col * tonemap * 0.05), 1.0);
+	COLOR *= vec4(agx(col * tonemap * 0.05), 1.0);
 }

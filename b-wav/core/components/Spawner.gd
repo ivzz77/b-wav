@@ -14,20 +14,17 @@ extends Rollbackable
 
 enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2, CLAW_3, CLAW_4, CLAW_5 }
 
-## Collision radius per kind, in pixels
-const RADIUS = { Kind.CIRCLE: 12, Kind.HEART: 25, Kind.SMALL: 10, Kind.WIDE: 10,
-	Kind.CLAW_1: 10, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
+const RADIUS = { Kind.CIRCLE: 15, Kind.HEART: 25, Kind.SMALL: 12, Kind.WIDE: 12,
+	Kind.CLAW_1: 18, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
 
-## Grace period before they can actually hit you
-const SPAWN_GRACE = 6
+const SPAWN_GRACE = 10
 const GLOW = -1
 
-## Their bullets draw on top of ours (this much higher z), so you can always see what's coming at you
 const THEIRS_Z = 1
 
 static var pools: Dictionary[int, ObjectPool] = {}
 static var their_pools: Dictionary[int, ObjectPool] = {}
-static var _pool_parent: Node2D
+static var _pool_parent: Node
 
 ## Since bullets are 7-tuples (x, y, vx, vy, kind, born, path)
 const STRIDE = 7
@@ -157,7 +154,7 @@ func hit_test(x: int, y: int, radius: int, t: int) -> int:
 	return -1
 
 ## Starts fresh pools under [param parent], call this before adding any (also makes the glow)
-static func init_pools(parent: Node2D) -> void:
+static func init_pools(parent: Node) -> void:
 	_pool_parent = parent
 	pools.clear()
 	their_pools.clear()
@@ -187,7 +184,7 @@ func render(t: int) -> void:
 	var glow_pool: ObjectPool = layer.get(GLOW, null)
 
 	# theirs get tinted like their character, so it's easy to tell whose is whose
-	var tint = Color.WHITE if ours else Character.REMOTE_TINT
+	var tint = Color.WHITE if player == 0 else Character.REMOTE_TINT
 	for i in range(0, bullets.size(), STRIDE):
 		var pool: ObjectPool = layer.get(bullets[i + 4], null)
 		if pool == null: continue

@@ -95,6 +95,19 @@ not enough players to start, it instead adds this player to that lobby. Quick-pl
 have no name so they can only be joined through this method. These
 lobbies act as regular lobbies in all other ways.
 
+## Logging
+
+The server logs to stdout. By default it logs lobby lifecycle events: authentication, lobby creation, joins and
+leaves, host changes, seals and rejected requests.
+
+For a per-message trace, set the `LOBBY_DEBUG` environment variable to any value. Every message received and sent is
+then logged, along with every relayed `OFFER` / `ANSWER` / `CANDIDATE` (or why it was dropped). This is useful when
+a WebRTC connection fails to form. Candidate lines contain IP addresses, so only use this for local debugging.
+
+```powershell
+$env:LOBBY_DEBUG = "1"; go run ./cmd/run-server :8765 ws://localhost
+```
+
 ## Protocol
 
 The protocol is JSON based, and uses messages in the form:

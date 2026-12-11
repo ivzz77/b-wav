@@ -1,54 +1,59 @@
 extends Menu
 
+## Create or join a named lobby (optionally with a password).
+## Connecting and errors are shown by the connecting screen, see ConnectingMenu.
+
 @onready var previous_menu: Menu = $"../PlayMenu"
-@onready var search_label: Label = $PanelContainer/VBoxContainer/SearchLabel
-@onready var line_edit: LineEdit = $PanelContainer/VBoxContainer/LineEdit
+@onready var lobby_name_edit: LineEdit = $PanelContainer/VBoxContainer/LineEdit
+@onready var password_edit: LineEdit = $PanelContainer/VBoxContainer/PasswordEdit
+@onready var create_button: Button = $PanelContainer/VBoxContainer/Buttons/CreateButton
+@onready var join_button: Button = $PanelContainer/VBoxContainer/Buttons/JoinButton
 
 
-var searching:bool = false
-var has_attempted_to_search:bool = false 
-var match_found:bool = false
-
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	search_label.set_text("")
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	if searching:
-		search_label.set_text("Searching...")
-	elif match_found:
-		search_label.set_text("Match found!")
-	elif has_attempted_to_search:
-		search_label.set_text("No match found with that code, please try again.")
-	else:
-		search_label.set_text("")
-
-#Probably going to include an image or label above or below the line edit to say if code was incorrect or something like that
-
-
-func mock_search_text_changed_edition(code:String) -> void:
-	pass
-	#has_attempted_to_search = true
-	#Connected on any text change in LineEdit, use whichever mock search matches more
-
-
-func mock_search_enter_edition(code:String) -> void:
-	pass
-	has_attempted_to_search = true
-	#Connected on pressing enter in LineEdit, use whichever mock search matches more
-	
-	#Although my guess is want to use it for press enter, check for a bit if anyone else gave the same code and after set time say it wasn't found
+	_update_buttons()
 
 
 #Overridden switch_to function to deal with a few additional things
 func _switched_to() -> void:
 	visible = true
-	search_label.set_text("")
-	line_edit.clear()
-	has_attempted_to_search = false
-	
+	lobby_name_edit.clear()
+	_update_buttons()
+	lobby_name_edit.grab_focus()
+
+
+func _lobby_name() -> String:
+	return lobby_name_edit.text.strip_edges()
+
+
+#Both need a lobby name (an empty JOIN would be quick play)
+func _update_buttons() -> void:
+	create_button.disabled = _lobby_name() == ""
+	join_button.disabled = _lobby_name() == ""
+
+
+func _request(mode: GameLogic.Mode) -> void:
+	if _lobby_name() == "":
+		return
+	Signals.match_requested.emit(mode, _lobby_name(), password_edit.text)
+
+
+func _on_lobby_name_text_changed(_text: String) -> void:
+	_update_buttons()
+
+
+#Enter in either field joins, the more common case
+func _on_text_submitted(_text: String) -> void:
+	_request(GameLogic.Mode.JOIN)
+
+
+func _on_create_button_pressed() -> void:
+	_request(GameLogic.Mode.CREATE)
+
+
+func _on_join_button_pressed() -> void:
+	_request(GameLogic.Mode.JOIN)
+
 
 func _on_back_button_pressed() -> void:
 	Signals.menu_transition.emit(previous_menu)

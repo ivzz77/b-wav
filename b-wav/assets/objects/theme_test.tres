@@ -1,0 +1,22 @@
+[gd_resource type="Theme" format=3 uid="uid://dqu0whk0cvm53"]
+
+[ext_resource type="Texture2D" uid="uid://hgs70lwtd70e" path="res://assets/sprites/player_frame.svg" id="2_it8yq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw80b"]
+bg_color = Color(0.003921569, 0.003921569, 0.07450981, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_veojm"]
+texture = ExtResource("2_it8yq")
+region_rect = Rect2(-0.5314636, 0.24333191, 442.94424, 155.49503)
+
+[resource]
+Button/constants/h_separation = 4
+Button/fonts/font = null
+Button/styles/normal = SubResource("StyleBoxFlat_tw80b")
+HealthPanelTest/base_type = &"PanelContainer"
+HealthPanelTest/styles/panel = SubResource("StyleBoxTexture_veojm")
+Label/fonts/font = null

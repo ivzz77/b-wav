@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dvcel5q2k4rq1"]
 
+[ext_resource type="Theme" uid="uid://kt0fj7ete51y" path="res://assets/objects/ui_default.tres" id="1_commu"]
 [ext_resource type="Script" uid="uid://brxjdm5l6vy66" path="res://core/game/GameLogic.gd" id="1_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/sprites/kat.png" id="2_kexic"]
 [ext_resource type="Shader" uid="uid://djxlimxu5741i" path="res://assets/shaders/rings.gdshader" id="3_afxy4"]
@@ -13,9 +14,13 @@
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="9_xcqtk"]
 [ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="11_4nbfl"]
 [ext_resource type="PackedScene" uid="uid://c1n08pe72ptiy" path="res://scenes/background.tscn" id="11_4to6y"]
+[ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="11_ai6ho"]
 [ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
-[ext_resource type="Texture2D" uid="uid://mlxvviv13eva" path="res://assets/sprites/eye.png" id="14_eqmqd"]
+[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
+[ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_eypxg"]
+[ext_resource type="PackedScene" uid="uid://cfhwh530s775d" path="res://assets/objects/player_label.tscn" id="20_y3t0m"]
+[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="21_4jc1f"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
 shader = ExtResource("3_afxy4")
@@ -39,7 +44,12 @@ shader_parameter/pad_radius = 50.0
 shader_parameter/position_a = Vector2(-862, 0)
 shader_parameter/position_b = Vector2(0, 0)
 
-[node name="Ingame" type="Node2D" unique_id=1773658380 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+[node name="Ingame" type="Control" unique_id=1530778886 node_paths=PackedStringArray("claw_sprites", "circle_sprite", "heart_sprite", "small_sprite", "wide_sprite", "player_sprites")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+theme = ExtResource("1_commu")
 script = ExtResource("1_eqmqd")
 claw_sprites = [NodePath("Bullets/Claw1"), NodePath("Bullets/Claw1"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw2"), NodePath("Bullets/Claw3")]
 circle_sprite = NodePath("Bullets/Circle")
@@ -187,10 +197,19 @@ zoom = Vector2(0.6, 0.6)
 
 [node name="Border" type="ColorRect" parent="." unique_id=1309550316]
 material = SubResource("ShaderMaterial_7dryt")
+layout_mode = 0
 offset_left = -920.0
 offset_top = -500.0
 offset_right = 920.0
 offset_bottom = 500.0
+
+[node name="BattleMenu" parent="." unique_id=166159243 instance=ExtResource("11_ai6ho")]
+visible = false
+layout_mode = 1
+offset_left = -920.0
+offset_top = -500.0
+offset_right = -920.0
+offset_bottom = -500.0
 
 [node name="Bullets" type="Node2D" parent="." unique_id=2115403234]
 
@@ -198,6 +217,7 @@ offset_bottom = 500.0
 texture = ExtResource("8_infyg")
 
 [node name="Claw1" type="Sprite2D" parent="Bullets" unique_id=163473472]
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("11_4nbfl")
 
 [node name="Claw2" type="Sprite2D" parent="Bullets" unique_id=264361312]
@@ -222,3 +242,71 @@ scale = Vector2(0.7, 0.7)
 texture = ExtResource("8_infyg")
 
 [node name="Background" parent="." unique_id=1592671837 instance=ExtResource("11_4to6y")]
+
+[node name="Fade" type="ColorRect" parent="." unique_id=2054249775]
+modulate = Color(1, 1, 1, 0)
+z_index = 4096
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -3840.0
+offset_top = -2160.0
+offset_right = 3840.0
+offset_bottom = 2160.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("18_eypxg")
+
+[node name="Code" type="RichTextLabel" parent="." unique_id=2145601398]
+layout_mode = 0
+offset_left = -960.0
+offset_top = 440.0
+offset_right = -660.0
+offset_bottom = 540.0
+vertical_alignment = 1
+
+[node name="PlayerLabel" parent="." unique_id=1200019448 instance=ExtResource("20_y3t0m")]
+layout_mode = 0
+offset_left = -1024.0
+offset_top = -560.0
+offset_right = -624.0
+offset_bottom = -390.0
+color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+player_color = Color(0.8627451, 0.43137255, 0.64705884, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel" unique_id=209624702]
+layout_mode = 0
+offset_left = 155.0
+offset_top = -6.0
+offset_right = 455.0
+offset_bottom = 94.0
+theme_override_fonts/normal_font = ExtResource("21_4jc1f")
+theme_override_font_sizes/normal_font_size = 64
+text = "P1"
+vertical_alignment = 1
+
+[node name="PlayerLabel2" parent="." unique_id=213889685 instance=ExtResource("20_y3t0m")]
+layout_mode = 0
+offset_left = 1024.0
+offset_top = -560.0
+offset_right = 1424.0
+offset_bottom = -390.0
+scale = Vector2(-1, 1)
+color = Color(0.6, 0.8, 1, 1)
+player_id = 1
+player_color = Color(0.6, 0.8, 1, 1)
+
+[node name="Code" type="RichTextLabel" parent="PlayerLabel2" unique_id=46509870]
+layout_mode = 0
+offset_left = 455.0
+offset_top = -6.0
+offset_right = 755.0
+offset_bottom = 94.0
+scale = Vector2(-1, 1)
+theme_override_fonts/normal_font = ExtResource("21_4jc1f")
+theme_override_font_sizes/normal_font_size = 64
+text = "P2"
+horizontal_alignment = 2
+vertical_alignment = 1

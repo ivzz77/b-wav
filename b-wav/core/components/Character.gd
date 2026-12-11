@@ -76,19 +76,20 @@ var vy = 0
 var bytes = MAX_HEALTH
 var actions = 0
 var previous_actions = 0
+var max_cooldowns = 0
 var last_attack = -World.NEVER
 
 ## Needs "idle" (looped) and "hurt", plus anything you [method play]
 var animations: Dictionary[String, AnimationData] = {}
 
 # drawing stuff, not simulation
-var _parent: Node2D
+var _parent: Node
 var _offset = Vector2.ZERO
 var _playing = []
 
 ## [param _player] is who's controlling us, starting at [param position] (px)
 func _init(_player: int = 0, position: Vector2 = Vector2.ZERO) -> void:
-	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack", "stocks" ]
+	rollback_fields = [ "x", "y", "vx", "vy", "bytes", "actions", "previous_actions", "last_attack", "stocks", "max_cooldowns" ]
 	player = _player
 	x = roundi(position.x * World.FP)
 	y = roundi(position.y * World.FP)
@@ -143,6 +144,7 @@ func check_hits(t: int) -> bool:
 		entity.free_bullet(n)
 		bytes = set_byte(bytes, HP_BYTE, get_health() - 1)
 		bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES)
+		Signals.health_changed.emit()
 		return true
 	return false
 
@@ -151,6 +153,8 @@ func respawn() -> void:
 	stocks -= 1
 	bytes = MAX_HEALTH
 	bytes = set_byte(bytes, IFRAME_BYTE, IFRAMES * 2)
+	Signals.stocks_changed.emit()
+	Signals.health_changed.emit()
 
 ## Gets the player's current health
 func get_health() -> int: return get_byte(bytes, HP_BYTE)
@@ -162,10 +166,17 @@ func get_iframes() -> int: return get_byte(bytes, IFRAME_BYTE)
 func is_ready(timer: int) -> bool: return get_byte(bytes, timer + 2) == 0
 
 ## Locks timer [param timer] (0..5) for about [param ticks] ticks (rounded up to 4, max is like 1020)
-func set_cooldown(timer: int, ticks: int) -> void: bytes = set_byte(bytes, timer + 2, ceili(ticks / 4.0))
+func set_cooldown(timer: int, ticks: int) -> void:
+	max_cooldowns = set_byte(max_cooldowns, timer, ceili(ticks / 4.0))
+	bytes = set_byte(bytes, timer + 2, ceili(ticks / 4.0))
 
 ## Gets the cooldown for [param timer] in ticks (make sure to use World.TPS to convert to a ratio)
 func get_cooldown(timer: int) -> int: return get_byte(bytes, timer + 2)
+
+## Gets the cooldown alpha from [0..1] as a scalar. Used for UI
+func get_cooldown_scalar(timer: int) -> float:
+	var beta = float(get_byte(bytes, timer + 2)) / float(get_byte(max_cooldowns, timer))
+	return 1.0 - beta
 
 ## Where we are in px
 func get_position() -> Vector2: return Vector2(x, y) / World.FP
@@ -186,7 +197,7 @@ func smooth(delta: Vector2) -> void:
 	_offset += delta
 	if _offset.length() > SNAP_DISTANCE: _offset = Vector2.ZERO
 
-func create(parent: Node2D) -> void:
+func create(parent: Node) -> void:
 	_parent = parent
 
 func destroyed() -> void:
@@ -221,7 +232,7 @@ func render(t: int) -> void:
 	if sprite.has_node("HitVfx"): sprite.get_node("HitVfx").self_modulate.a = vfx
 
 	# i-frames blink once we're moving again
-	var tint = Color.WHITE if player == World.local_id else REMOTE_TINT
+	var tint = Color.WHITE if player == 0 else REMOTE_TINT
 	if hitstop == 0 and get_iframes() != 0: tint /= _invuln_transparency(IFRAMES - get_iframes())
 	sprite.self_modulate = tint
 

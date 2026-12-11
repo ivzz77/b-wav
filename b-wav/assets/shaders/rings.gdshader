@@ -48,5 +48,5 @@ void fragment() {
 	delta = max(delta, deltaRing);
 	
 	vec3 color = mix(vec3(235.0, 235.0, 255.0) / 255.0, outline_color, min(smoothstep(radius, radius + blur, R) * 10.0, 1.0));
-	COLOR = vec4(color, delta);
+	COLOR *= vec4(color, delta);
 }
