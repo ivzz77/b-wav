@@ -7,8 +7,8 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 ## Project Resources
 * [Web Demo, hosted by Colin :)](https://bwav.lightbeam.fun/)
-* [Trailer](https://example.com)
-* [Press Kit](https://example.com)
+* [Trailer](https://www.youtube.com/watch?v=iBdCtYW-vrg)
+* [Press Kit](https://ivzz77.github.io/b-wav/)
 * [Proposal](https://docs.google.com/document/d/1QlwWF9vEB5iqUAO7bLyL4LsDn5sUs6P6E8zsMSWogK8/edit?tab=t.0#heading=h.i3tv2mxf7h7z)
 
 ## Gameplay Explanation
