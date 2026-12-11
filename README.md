@@ -7,8 +7,8 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 ## Project Resources
 * [Web Demo, hosted by Colin :)](https://bwav.lightbeam.fun/)
-* [Trailer](https://example.com)
-* [Press Kit](https://ivzz77.github.io/b-wav/))
+* [Trailer](https://youtu.be/iBdCtYW-vrg)
+* [Press Kit](https://ivzz77.github.io/b-wav/)
 * [Proposal](https://docs.google.com/document/d/1QlwWF9vEB5iqUAO7bLyL4LsDn5sUs6P6E8zsMSWogK8/edit?tab=t.0#heading=h.i3tv2mxf7h7z)
 
 ## Gameplay Explanation
@@ -140,21 +140,21 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 * Attempted to merge the menu managers that Brentt and I both did, unfortunately git stash did not retain them when attempting to do a git pull.
 
 ### Claim 1 Interaction Design, Mastery
-* Focus on clarity over anything flashy with the UI, especially with initially implementing it. While having flashy graphics and the like is great, it doesn't mean much when it is unable to clearly portray the information it is meant to. The whole point of UI is that it makes puts part of the game's information in a visual or legible format, so other options that messed with visual clarity weren't ones that we felt were a good starting point. This can be seen in earlier iterations of the game such as in [this commit] and [this commit]. 
+* Focus on clarity over anything flashy with the UI, especially with initially implementing it. While having flashy graphics and the like is great, it doesn't mean much when it is unable to clearly portray the information it is meant to. The whole point of UI is that it makes puts part of the game's information in a visual or legible format, so other options that messed with visual clarity weren't ones that we felt were a good starting point. This can be seen in earlier iterations of the game such as in [this commit] and [this commit].
 * I also played out with placements of where exactly in the Menu Tree that the Tutorial button should be places. Initially in [an older commit] I had it so that the local game modes were on the left side of the UI, with the multiplayer modes on the right. However, it then occurred to me that a Tutorial was not quite on the same level in terms of other games modes, and then modified the UI in [this commit] so that it there would be some visual separation from the other game modes, along with having the three "main" modes all grouped up together instead. But then once again, while there was separation between the Tutorial and the other game modes, the question then became if it should still be under the Play Menu or instead have it's own dedicated button on the Main Menu. That would make it easier for new players to find it and get oriented with the game, along with not claiming it is the same as the other games modes. So when Brentt and I worked on another iteration of the Main Menu, while parallel programming, I brought up this idea to him, and he implemented the transition from the Main Menu to the Tutorial via a button on the Main Menu seen in the final submission.
-* While the rhythm session wasn't able to be implemented on time, since it was one of the core parts of the initial plan, Jimmy and I spent a lot of time brainstorming what the UI could have looked like. 
+* While the rhythm session wasn't able to be implemented on time, since it was one of the core parts of the initial plan, Jimmy and I spent a lot of time brainstorming what the UI could have looked like.
 * [UI Development Sketch 1]
 * One of the possibilities I was heavily considering was the one where the auto-aim line would also serve as the indicator for what time a player should attack for a buffed attack with the notes approaching in from both sides. It wouldn't be as cluttered as other options, and would be in the same area as the player was at all times, dealing with the issue of player attention that happened with indicators in static areas. However, a concern I had with it was in cases where the opponent would move around a lot and become likely to mess with a player's timing. Jimmy had brainstormed some possible UI of his own, one of which was the whole screen having the backdrop of incoming notes approaching the border of the screen. While we both agreed it couldn't be used due to how busy it could make the screen, we did like the idea of how it handled notes approaching, and combine that idea with my auto aim as the indicator idea, to instead have the circle around the player serve as an indicator. We felt like this both would deal with the main concern of players having to split their attention between different UIs, and also dealt with the drawback of the auto aim as the indicator.
 
 ### Claim 2 Evaluation and Iteration, Mastery
-* Since the start of development, there were a lot of different ideas given by the team of what the game should be like, some of which contrasted or conflicted with each other. I did try to account for that by initially focusing on having the bare essentials necessary in terms of how the UI functions, since I didn't want to have all these fancy assets and stuff in while working and have them changed or deleted part way through, destroying the time that could have been spent elsewhere. I focused on establishing the logic behind the UI, which in my mind, should not be as susceptible to changing when it comes to changing assets. For the main menus, this was transitioning between them, and for the Battle UI, depicting the needed information to players. This was the current health, stocks, and ability cooldowns for the bare minimum. Which can be seen in the [prototype]. 
-* Some assets were initially drawn for the Ability Cooldown Bars, as at the time they used the TextureProgressBar node and could not be seen to play test their logic otherwise. These original assets were done with a parallelogram for cohesion with the rest of the game, as the art direction back then leaned more into the angular side compared to the smoother side. When the art direction and change to the main menu was done, Brentt and I would do voice chats to discuss the look of the current UI and how to transfer over it's prototype logic into it. For this, we found out that the current function being used for the ability cooldown didn't actually give the correct values on the timing, informing us that it was something that need to be modified. The change over to having the Health switched over to being represented by heart assets instead of via text did result in having to rewrite the logic behind the Health indicator, but since it was now similar to the logic behind the Stocks indicator, it could be combined into both and also reduce the amount of signals, since a stock change always happened at the same time as a health change. 
+* Since the start of development, there were a lot of different ideas given by the team of what the game should be like, some of which contrasted or conflicted with each other. I did try to account for that by initially focusing on having the bare essentials necessary in terms of how the UI functions, since I didn't want to have all these fancy assets and stuff in while working and have them changed or deleted part way through, destroying the time that could have been spent elsewhere. I focused on establishing the logic behind the UI, which in my mind, should not be as susceptible to changing when it comes to changing assets. For the main menus, this was transitioning between them, and for the Battle UI, depicting the needed information to players. This was the current health, stocks, and ability cooldowns for the bare minimum. Which can be seen in the [prototype].
+* Some assets were initially drawn for the Ability Cooldown Bars, as at the time they used the TextureProgressBar node and could not be seen to play test their logic otherwise. These original assets were done with a parallelogram for cohesion with the rest of the game, as the art direction back then leaned more into the angular side compared to the smoother side. When the art direction and change to the main menu was done, Brentt and I would do voice chats to discuss the look of the current UI and how to transfer over it's prototype logic into it. For this, we found out that the current function being used for the ability cooldown didn't actually give the correct values on the timing, informing us that it was something that need to be modified. The change over to having the Health switched over to being represented by heart assets instead of via text did result in having to rewrite the logic behind the Health indicator, but since it was now similar to the logic behind the Stocks indicator, it could be combined into both and also reduce the amount of signals, since a stock change always happened at the same time as a health change.
 * We also had to change the stocks, as in the prototype it made clear sense to us, but would not be for someone going in blind. We considered having the character icon serve as stock images, similar to Super Smash Bros. but that relied on familiarity with the franchise, and we wanted to have the character icon show up on the Battle UI bigger to the side, and didn't want to have the so much character icons close together. So we settled with cards, which functionally had the same purpose as the prototype but we felt as if there is no universal symbol for stocks, and could as least claim the cards could serve as a pun for "card stock".
 
 ### Claim 3 Interaction Loops, Mastery
-- In regards to how the players would navigate through the menu screens, Jimmy and I also spent a fair amount of time brainstorming possible engines behind it. One of our first ideas was to have all the menus initiated in a single tree, with a camera traveling between the menus to serve as an easy way to include some visual interest while transitioning. 
+- In regards to how the players would navigate through the menu screens, Jimmy and I also spent a fair amount of time brainstorming possible engines behind it. One of our first ideas was to have all the menus initiated in a single tree, with a camera traveling between the menus to serve as an easy way to include some visual interest while transitioning.
 - [First Menu Iteration Image]
-- However, this idea did have some draw backs, for one it did require all the menus to be active at once, which wasn't the most efficient. But it also limited how many menus could be traveled to from another menu, with 4 directions to go in, 8 if we wanted to include diagonal directions. This number would then practically have to be decreased by 1 to account for the fact that most menus would have a back button to travel back from the menu they just came from. 
+- However, this idea did have some draw backs, for one it did require all the menus to be active at once, which wasn't the most efficient. But it also limited how many menus could be traveled to from another menu, with 4 directions to go in, 8 if we wanted to include diagonal directions. This number would then practically have to be decreased by 1 to account for the fact that most menus would have a back button to travel back from the menu they just came from.
 - Jimmy and I then found out the Control Nodes in Godot already handled a lot of UI elements and thought about how to implement those. Namely, how they could toggle things visible and invisible, taking with it the button's ability to be triggered. At first, we considered having menus travel directly between each other, with each menu itself signaling to the other that it would transition over to it, and each menu having to deal with the prospect of toggling themselves on and off. However, that for one felt like it could messy and confusing fast with code if any of us happened to misremember the scheme for how the menus should transition, and also meant we would practically have to write the logic for a single transition twice, which would be even more time consuming in the cases of debugging and having to do simple edits like changing which menu transitioned to which one.
 - So then, taking some inspiration from Nick Mueller's presentation over his team's project Unbleached, I made the [Menu Manager], which was initially responsible for handling transitions between menus. It was modified later on by Colin to directly start matches, but that was due to a change in architecture that made it so the game node was not initially created when the game was. But regardless, it was designed with the simple task of telling a Menu to go invisible when it was transitioned out of, and visible when it was transitioned to, using signals from the menus. Since there was the idea of each menu or so having it's own soundtrack, the [Menu] class was created so that toggling it on or off would also be able to switch the music at the same time. This streamlined the process of transitions menus and was used for a majority of it's development, before the current iteration of the Main Menu being incompatible with it due to a miscommunication. I did attempt to merge the logic of both menu managers, and thus both menus, but was unable to complete it in time.
 
@@ -188,7 +188,7 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 * Assistance; None.
 
 ### Claim 2 [System Interrelations], Mastery
-* Evidence: 
+* Evidence:
     * [Suzu sheild and blocked beam](https://github.com/ivzz77/b-wav/commit/fd28e1a607e1f75135e85ece202185fd8a279436)
     * kat 2nd [rewrite to extend SimpleAbility](https://github.com/ivzz77/b-wav/commit/287b5201a4ab5d20d3e9894275622d3845f23480)
     * kat 3rd [rewrite to support 2nd-gen rollback system](https://github.com/ivzz77/b-wav/commit/233e4f8aeedc4364fba4ecf917460618cb65e419)
@@ -314,7 +314,7 @@ connection over school wifi. Logging helped identify the source of
 the issue, and we fixed it by switching the laptop over to a
 phone hotspot. Apparently, the issue was the school's wifi blocking
 some of the network steps in WebRTC, which is what our game uses.
-With this debugging, we were able to successfully show our game at 
+With this debugging, we were able to successfully show our game at
 the showcase with its multiplayer functionality.
 
 #### Assistance
@@ -348,9 +348,9 @@ with component interrelations.
 This project was relatively ambitions given that it was to be an
 online-multiplayer focused game. Online multiplayer games come with
 many challenges. There were several concerns, such as:
-- many teammates didn't have experience working with online 
+- many teammates didn't have experience working with online
 multiplayer games
-- we wanted the ability to fall back to a local-multiplayer only 
+- we wanted the ability to fall back to a local-multiplayer only
 game if time was too limiting
 - since this is essentially a fighting game, we wanted a responsive
 rollback style netcode, and rollback netcodes are notoriously hard
@@ -368,7 +368,7 @@ rollback needs to deal with the problems that comes from
 implementing it.
 
 
-I then wrote the interface contracts between physics engine, game 
+I then wrote the interface contracts between physics engine, game
 logic, interpolator, and communication layer. More details on this
 will be in a following competency claim. Components have a focus
 on using Godot's signals, which use the observer design pattern.
@@ -443,9 +443,9 @@ server and get into the game. The specifications document can be found
 It details everything someone would need to know to integrate the lobby
 service into their code. The lobby service itself connects to the client
 using WebSockets, since it's the best way to relay the WebRTC connection
-messages between clients to get them connected. 
+messages between clients to get them connected.
 
-Finally, I made a small reusable Godot object called `PlatformGate`, which 
+Finally, I made a small reusable Godot object called `PlatformGate`, which
 shows/hides menu controls per platform. Since our WebRTC/WebSocket is only
 supposed to be used by the game built for web, this object modified the
 menu to show only what worked on the web build.
@@ -466,7 +466,7 @@ Additionally, when writing the lobby service, I had AI review my code to
 look for bugs, which it would find quite a lot of. Writing a web server with
 concurrent users, locks, and race-conditions is very hard, even with the
 experience I got from my Programming Languages class, where I learned how
-to write concurrent Go programs. 
+to write concurrent Go programs.
 
 ### Claim 5: Interaction Design, Developed
 #### Evidence
@@ -506,7 +506,7 @@ itself alongside all the regular objects which are built-in.
 Additionally, signals and properties are very clear on what they do, and
 how they should be used. Guarantees are included in the code, so
 implementations could rely on specific behaviors. Warnings are included
-for calls which may be unsafe. 
+for calls which may be unsafe.
 
 Private code uses plain `#` to be left out of the documentation. Code uses
 a strict form of public/private notation with leading `_`, such that
