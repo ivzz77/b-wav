@@ -2,8 +2,8 @@
 
 [ext_resource type="Shader" uid="uid://c078vpybe0a6w" path="res://assets/shaders/player_frame.gdshader" id="1_ew4oi"]
 [ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="2_a00t1"]
-[ext_resource type="Script" uid="uid://ci85k33k0jite" path="res://core/frontend/scripts/player_label.gd" id="2_ep0g8"]
-[ext_resource type="Texture2D" uid="uid://boibnc21yt7em" path="res://assets/sprites/heart_icon.png" id="3_ep0g8"]
+[ext_resource type="Script" uid="uid://ci85k33k0jite" path="res://core/frontend/menu/player_label.gd" id="2_ep0g8"]
+[ext_resource type="Texture2D" uid="uid://b58ud73peejxo" path="res://assets/sprites/heart_icon.png" id="3_ep0g8"]
 [ext_resource type="Shader" uid="uid://bcnov4r68f7so" path="res://assets/shaders/clip_icon.gdshader" id="4_0dnvu"]
 [ext_resource type="Texture2D" uid="uid://bk81ffyvvcqmy" path="res://assets/sprites/kat.png" id="5_adpor"]
 [ext_resource type="Texture2D" uid="uid://bp7axg1j47qui" path="res://assets/sprites/stock.png" id="6_7v4nn"]

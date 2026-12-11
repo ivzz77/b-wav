@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dha31mrimjddk"]
+
+[ext_resource type="Shader" uid="uid://cguugthav8m82" path="res://assets/shaders/wobble.gdshader" id="1_kqess"]
+
+[resource]
+shader = ExtResource("1_kqess")
+shader_parameter/jitter_strength = 3.2250001531875
+shader_parameter/fps = 4.000000142499999
+shader_parameter/noise_scale = 0.102000004845
+shader_parameter/noise_speed = 1.5
+shader_parameter/invert_amount = 1.0
+shader_parameter/tint_color = Color(1, 1, 1, 1)
