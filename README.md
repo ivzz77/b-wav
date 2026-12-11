@@ -116,3 +116,55 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 ### [Debugging and Testing] (I already have this mastery. You can see it if you want to.)
 * With a game that has rollback netcode, we have a new category of errors (coming from undeterministic state, desynchronization, packet loss), which makes it very very important to properly test the networking portion of the game in order to smoothly function.
 * Throughout the development process, I created numerous test suites on rollback, vfx, and main, in order to properly test the networking system ingame. Otherwise, it would have been really hard to properly debug the issues I originally had such as kick desync, bullet position misalignment, packet loss due to programmer error, and such. Furthermore, I expanded my test suite to include proper networking parameters, like jitter, packet loss, and latency, which all attempt to mimick a live game over the wire so I did not push breaking changes that would destroy online play. This helped significantly because this helped smooth out my process porting local play into UDP + WebRTC, and it helped significantly make me quickly push out my code because of this clean test driven development system I created for myself. In doing so, I helped speed up my debugging process (for example, desync crashes I can send multiple hashes simultaneously to debug what was desynced,) and helped me better pinpoint otherwise almost untraceable bugs (as figuring out if your state was undeterministic or your code can cause floating point desync is not a very fun experience.)
+
+---
+
+## Longjie Zhong (kazelink166)
+### Main Role (Bullet Pattern/Character Skill designer -- Level and World Designer in bullet game)
+* Designed and implemented character skill and bullet patterns based on Elly’s initial concept drafts . Throughout this project, I thoroughly reviewed and finalized the details of each character's abilities, refining and enhancing them to better align with their unique traits(Cro’s wind wall and Suzu’s card throw).
+
+* My code is mostly built on the bullet system and character class framework implemented by Brentt and Elly, using bullet spawner to develop various character basic attacks such as Kat’s cat claw (a sequence of nine fires that accelerate in succession to mimic a cat’s swipe) and Cro’s left/right wing attack(allows the player to control the trajectory of nine projectiles via mouse movement). I also implemented specialized systems for unique character abilities when needed, such as Kat’s "cat’s eye" and laser class, Cro’s wind wall (a bullet-blocking mechanic), and Suzu’s empowered card mechanics. I also need to refactor and adjust my code to accommodate the evolution of the game’s architecture since we transitioned from an initial interval-based system to the current tick-based rollback system. This required shifting bullet generation from equation-based logic to calculations centered on specific angles and positions, while also do some small changes to bullet system and the rollback system as needed.
+
+
+### Sub-Role (Technical Artist)
+* In the trailer, I introduce the core gameplay mechanics and input to our gamer, then alongside a visual spectacle featuring hundreds of bullets filling the screen. My goal is to create a striking contrast between the "easy" tutorial and the bullet hell scene(bullet-filled sequences that follow). After that I showcase the spectacular, unique bullet patterns and special abilities of different characters, while providing a brief glimpse into the flow of combat. I hope this sparks both the players' competitive spirit and their overall interest in the game.
+
+* Our press kit serves primarily to provide a general overview of the game and share our core vision with players. I have included several screenshots that highlight key moments, as well as the beginning and end of the game. Additionally, I have outlined the primary roles and responsibilities within our team.
+
+
+### Contributions outside of roles
+* Adding and Adjust UI signals, link UI across different scenes
+* Fix bugs
+
+### Joint contributions
+* Implemented CharacterSkillState system within the 2nd-generation rollback system to handle the rollback of special skills.
+
+### Claim 1 [Versioning and Team Development], Developed
+* Evidence: [character-skills: merge cro impl](https://github.com/ivzz77/b-wav/commit/f8b0f30bfbaf56770e1a1b45b380cfc577845d69), [presskit initialization](https://github.com/ivzz77/b-wav/commit/04fe9ecded7196078f1048669e3ea5dd5a00cd9e), Merge main into character-skills [1](https://github.com/ivzz77/b-wav/commit/c76db57b61decf5b904fdb1e16b31b1d9152c0c8) [2](https://github.com/ivzz77/b-wav/commit/04fe9ecded7196078f1048669e3ea5dd5a00cd9e)
+
+* Contribution: Created `character-skills` and `presskit` branches on GitHub
+
+* Explanations and Evaluation;
+    * I keeping my developing branch synchronized with the progress of our main branch through pull and asynchronous merge operations. I then pushed these to a `merge-test` branch to conduct integration testing, thereby preventing any potential issues from the monolithic codebase from affecting the `main` branch. Additionally, I promptly rolled back versions whenever errors were discovered.
+* Assistance; None.
+
+### Claim 2 [System Interrelations], Mastery
+* Evidence: 
+    * [Suzu sheild and blocked beam](https://github.com/ivzz77/b-wav/commit/fd28e1a607e1f75135e85ece202185fd8a279436)
+    * kat 2nd [rewrite to extend SimpleAbility](https://github.com/ivzz77/b-wav/commit/287b5201a4ab5d20d3e9894275622d3845f23480)
+    * kat 3rd [rewrite to support 2nd-gen rollback system](https://github.com/ivzz77/b-wav/commit/233e4f8aeedc4364fba4ecf917460618cb65e419)
+    * Cro [rewrite to support newest rollback system](https://github.com/ivzz77/b-wav/commit/1a44075bb24bbc24f3024c89316cf7196ab3fcb6)
+    * [adjust ability to prepare support power level system 1 ](https://github.com/ivzz77/b-wav/commit/c883544ce7afe85a9442ea1893c8c9c0419bbc0b) , [2](https://github.com/ivzz77/b-wav/commit/12a503df15b5f420bbad262a85ac1c8468f828a3)
+* Contribution: I have rewritten the character implementation to ensure compatibility with the 2nd and 3rd generation rollback systems, the skill system, and the movement system, while also adjusting the interfaces for the rhythm system.
+* Explanation and Evaluation;
+    * I have extensively refactored my code to accommodate new and modified systems. For instance, in the case of Kat, I categorized her attacks into "standard" and "special" data types, enabling the rollback system to process them separately. Furthermore, I implemented the interaction logic between Kat’s laser and Suzu’s shield within the character skill system. When the laser strikes Suzu’s shield, it identifies the point on the shield closest to the laser’s path, calculates the intersection with the shield’s rectangular boundary, and instructs the rendering system to truncate the laser at that point—thereby facilitating a dynamic interaction between the laser and shield systems.
+* Assistance; none.
+
+### Claim 3 [Evaluation and Iteration], Developed
+* Evidence: [kat laser fade out after hitting](https://github.com/ivzz77/b-wav/commit/013d74e8a4d445a92a6da22017dcd036b4fadf98)
+* Contribution: Force the laser to terminate upon hitting its target, reducing the frustration players feel when struck by the laser multiple times in succession.
+* Explanation and Evaluation; In the initial design, the lasers were limited only by duration. This meant that after hitting a player, a laser could continue to persist, effectively restricting the player’s movement area for an extended period at no cost to the opponent. I felt this was unfair to a player who had already lost a life. In my view, once a player is hit, the match should essentially undergo a "soft reset," returning both players to a fair states to resume the fight. Consequently, I decided that lasers should disappear upon hitting a player, thereby reducing player frustration.
+
+* Assistance; None.
+
+---
