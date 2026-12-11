@@ -102,7 +102,7 @@ func _input(event: InputEvent) -> void:
 	
 	if event.physical_keycode == KEY_ESCAPE: set_page(_current_page[_visible - 1][1])
 	if event.is_action("up") or event.is_action("down"): pan(-1 if event.is_action("up") else 1)
-	if event.is_action("focus"): set_page(_current_page[_cursor][1])
+	if event.is_action("focus") or (event as InputEventKey).keycode == KEY_ENTER: set_page(_current_page[_cursor][1])
 
 # which visible button is at [param point] or just none of em at all
 func _button_at(point: Vector2) -> int:
