@@ -29,7 +29,7 @@ static var _difficulty = Difficulty.HARD
 
 enum Difficulty { EASY, MEDIUM, HARD }
 
-static var hold_timings: PackedInt64Array = [ 60, 30, 15 ]
+static var hold_timings: PackedInt64Array = [ 60, 30, 12 ]
 static var should_steer: PackedByteArray = [ 0, 0, 1 ]
 
 static func init(difficulty: Difficulty) -> void:
@@ -46,8 +46,6 @@ static func think(id: int) -> Vector3i:
 
 	var t = World.tick
 	var to_them = them.get_position() - me.get_position()
-
-	# mid combo? it's scripted until it's done
 	if _combo != "": return _combo_step(me, to_them, t)
 
 	# score everything and choose the best one
@@ -57,7 +55,7 @@ static func think(id: int) -> Vector3i:
 		# (attack slows you down, so not while dodging)
 		Character.Action.ATTACK: 1.2 if me.is_ready(Kat.BASIC_ATTACK_ID) and danger == 0.0 else 0.0,
 		Character.Action.SPECIAL: 1.3 if me.is_ready(Kat.SPECIAL_ATTACK_ID) else 0.0,
-		Character.Action.CLAW: _rng.randf() * 0.7 if me.is_ready(Kat.CLAW_ATTACK_ID) else 0.0,
+		Character.Action.CLAW: 1.4 if me.is_ready(Kat.CLAW_ATTACK_ID) else 0.0,
 		"circle": 0.65 - danger if me.current_eye() == null and not me.brushing(World.game_tick) else 0.0,
 		"beam": 0.9 if me.current_eye() != null and me.firing_beam() == null else 0.0,
 	}
