@@ -11,7 +11,7 @@ const CLAW_SPEEDS = [ 480.0, 545.0, 650.0 ]
 const DEFAULT_POWER = 2
 const POWER_LEVELS = 5
 
-const DRY_COOLDOWN = 5
+const DRY_COOLDOWN = 45
 
 const BASIC_ATTACK_ID = 0
 const SPECIAL_ATTACK_ID = 1
@@ -387,8 +387,8 @@ func apply_input(input: Vector3i) -> void:
 # woah
 func act(t: int) -> void:
 	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 100, Claw)
-	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
-	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
+	elif actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
+	elif actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
 ## Spawns a [param type] aimed at them, if [param timer]'s ready
 func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:

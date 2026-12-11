@@ -14,8 +14,8 @@ extends Rollbackable
 
 enum Kind { CIRCLE, HEART, SMALL, WIDE, CLAW_1, CLAW_2, CLAW_3, CLAW_4, CLAW_5 }
 
-const RADIUS = { Kind.CIRCLE: 15, Kind.HEART: 25, Kind.SMALL: 12, Kind.WIDE: 12,
-	Kind.CLAW_1: 18, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
+const RADIUS = { Kind.CIRCLE: 20, Kind.HEART: 50, Kind.SMALL: 20, Kind.WIDE: 30,
+	Kind.CLAW_1: 24, Kind.CLAW_2: 10, Kind.CLAW_3: 10, Kind.CLAW_4: 10, Kind.CLAW_5: 10 }
 
 const SPAWN_GRACE = 10
 const GLOW = -1
