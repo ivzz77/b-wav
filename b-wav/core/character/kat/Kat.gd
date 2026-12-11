@@ -11,7 +11,7 @@ const CLAW_SPEEDS = [ 480.0, 545.0, 650.0 ]
 const DEFAULT_POWER = 2
 const POWER_LEVELS = 5
 
-const DRY_COOLDOWN = 5
+const DRY_COOLDOWN = 45
 
 const BASIC_ATTACK_ID = 0
 const SPECIAL_ATTACK_ID = 1
@@ -63,8 +63,7 @@ class Claw extends Spawner:
 
 ## aimed attack technology ...
 class Hearts extends Spawner:
-	const ACCEL = 0.03
-	const BRAKE = 1.0
+	const TURN_SPEED = 0.005
 	
 	func _init(by: Character, facing: float) -> void:
 		super(by, facing)
@@ -79,9 +78,12 @@ class Hearts extends Spawner:
 		
 		var tp = target.get_position()
 		for n in range(count()):
-			var delta = (tp - get_position(n)).normalized()
-			var new_vel = (get_velocity(n) * BRAKE) + (delta * ACCEL)
-			set_velocity(n, new_vel)
+			var vel = get_velocity(n)
+			var current_angle = vel.angle()
+			var target_angle = (tp - get_position(n)).angle()
+			var new_angle = rotate_toward(current_angle, target_angle, TURN_SPEED)
+			set_velocity(n, Vector2.from_angle(new_angle) * vel.length())
+
 		if age != 25: return
 		angle = rad_to_deg((target.get_position() - origin).angle())
 		wave(age)
@@ -387,8 +389,8 @@ func apply_input(input: Vector3i) -> void:
 # woah
 func act(t: int) -> void:
 	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 100, Claw)
-	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
-	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
+	elif actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
+	elif actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
 ## Spawns a [param type] aimed at them, if [param timer]'s ready
 func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:

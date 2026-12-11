@@ -35,6 +35,7 @@ const ACTIONS = {
 @export var wide_sprite: Sprite2D
 @export var player_sprites: Array[Sprite2D] = []
 @export var max_audio_drift = 0.1
+@export var hard_resync = 0.25
 
 var mode = Mode.LOCAL
 var running = false
@@ -96,23 +97,25 @@ func _process(delta: float) -> void:
 	_shake *= exp(-8 * delta)
 	$Camera2D.global_position = _shake * Vector2(randf() - 0.5, randf() - 0.5) * 20
 
+
 func _sync_audio() -> void:
+	var player = $AudioStreamPlayer as AudioStreamPlayer
 	var t = World.tick * 0.01
-	if $AudioStreamPlayer.stream and t >= $AudioStreamPlayer.stream.get_length(): return
-	if not $AudioStreamPlayer.playing:
-		$AudioStreamPlayer.play(t)
+	if t < 0.0 or t >= player.stream.get_length(): return
+	if not player.playing:
+		player.play(t)
 		return
+		
+	# resync for rollback (also im not seeking unless absolutely necessary cuz web builds just lag to hell)
+	var drift = player.get_playback_position() + AudioServer.get_time_since_last_mix() - t
+	if absf(drift) > hard_resync:
+		player.seek(t)
+		player.pitch_scale = 1.0
+	elif absf(drift) > max_audio_drift * 0.25:
+		player.pitch_scale = clampf(1.0 - drift * 0.5, 0.98, 1.02)
+	else:
+		player.pitch_scale = 1.0
 
-	# whats teh current audio time
-	var audio_time = (
-		$AudioStreamPlayer.get_playback_position()
-		+ AudioServer.get_time_since_last_mix()
-		- AudioServer.get_output_latency()
-	)
-
-	# resync for rollback
-	if absf(audio_time - t) > max_audio_drift: $AudioStreamPlayer.seek(t)
-	
 ## Called at World.TPS hz, so 60 times per second
 func _physics_process(_delta: float) -> void:
 	if not running: return
