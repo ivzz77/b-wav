@@ -19,6 +19,7 @@ var _lag: float = 0.0
 
 var _code_box: LineEdit
 @onready var _click_sound: AudioStream = load("res://assets/sounds/Simple Click 4.wav")
+@onready var _hover_sound: AudioStream = load("res://assets/sounds/menu-play-hover.wav")
 
 static func tick() -> float: return Time.get_ticks_msec() / 1000.0
 
@@ -48,10 +49,10 @@ var pages = [
 
 func _select_cpu_character(difficulty: CPU.Difficulty) -> void:
 	set_page([
-		[ "Kat", GameLogic.play_cpu.bind(difficulty, Kat) ],
-		[ "Cro", GameLogic.play_cpu.bind(difficulty, Cro) ],
-		[ "Suzu", GameLogic.play_cpu.bind(difficulty, Suzu) ],
-		[ "Back", set_page.bind(_current_page) ],
+		[ "kat", GameLogic.play_cpu.bind(difficulty, Kat) ],
+		[ "cro", GameLogic.play_cpu.bind(difficulty, Cro) ],
+		[ "suzu", GameLogic.play_cpu.bind(difficulty, Suzu) ],
+		[ "back", set_page.bind(_current_page) ],
 	])
 
 func set_page(what: Variant, clicked := false) -> void:
@@ -116,10 +117,15 @@ func _button_at(point: Vector2) -> int:
 
 # k just process now
 var _prev_lag = 0.0
+var _prev_cursor = 0
 
 func _process(delta: float) -> void:
 	var alpha = 1.0 - exp(delta * -stiffness)
 	var current = buttons[_cursor]
+	
+	if _cursor != _prev_cursor:
+		GameLogic.play_sfx(_hover_sound, 0.2, 0.8)
+		_prev_cursor = _cursor
 	
 	selection.scale.y = smoothstep(0.0, 1.0, min((tick() - _last_select) / select_time, 1.0))
 	selection.position.y = current.position.y + 48

@@ -42,7 +42,7 @@ var _player_one_type: GDScript = Kat
 var running = false
 var _shake = 0.0
 var _last_sounded_hit_tick := -1
-@onready var _hit_sound: AudioStream = load("res://assets/sounds/B-Wav - Classic Hit 1.wav")
+@onready var _hit_sound: AudioStream = load("res://assets/sounds/hit-snd.wav")
 var _match_started = false
 var _match_ended = false
 var _left = false
@@ -100,18 +100,20 @@ func _exit_tree() -> void:
 	stop()
 	NetworkWorld.disconnect_all()
 
-static func play_sfx(stream: AudioStream) -> void:
-	var player := AudioStreamPlayer.new()
+static func play_sfx(stream: AudioStream, volume: float = 1.0, pitch: float = 1.0, start: float = 0.0) -> void:
+	var player = AudioStreamPlayer.new()
+	player.volume_linear = volume
+	player.pitch_scale = pitch
 	player.stream = stream
 	player.bus = &"SFX"
 	(Engine.get_main_loop() as SceneTree).root.add_child(player)
 	player.finished.connect(player.queue_free)
-	player.play()
+	player.play(start)
 
 func _process(delta: float) -> void:
 	var hit_tick: int = World.tick - World.ticks_since_hitstop() - World.HITSTOP_TICKS
 	if hit_tick > _last_sounded_hit_tick and (mode == Mode.LOCAL or hit_tick <= NetworkWorld.confirmed_tick()):
-		play_sfx(_hit_sound)
+		play_sfx(_hit_sound, 0.5, 0.8, 0.5)
 		_last_sounded_hit_tick = hit_tick
 
 	# everything draws itself
@@ -154,8 +156,8 @@ func _physics_process(_delta: float) -> void:
 
 	# it's on once we're through to them (straight away for local)
 	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started): _match_started = true
-	_sync_audio()
-	
+	if _match_started:  _sync_audio()
+
 	# game over? show it for a bit, then back to the menu
 	var current = Round.current()
 	if not _match_ended and current != null and current.is_over():
