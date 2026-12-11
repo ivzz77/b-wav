@@ -11,9 +11,12 @@ const CLAW_SPEEDS = [ 480.0, 545.0, 650.0 ]
 const DEFAULT_POWER = 2
 const POWER_LEVELS = 5
 
+const DRY_COOLDOWN = 5
+
 const BASIC_ATTACK_ID = 0
 const SPECIAL_ATTACK_ID = 1
 const CLAW_ATTACK_ID = 2
+const MAGIC_ATTACK_ID = 3
 
 const BRUSH_TICKS = 1 * World.TPS
 const BRUSH_SPEED_MULTIPLIER = 1.5
@@ -384,18 +387,16 @@ func apply_input(input: Vector3i) -> void:
 # woah
 func act(t: int) -> void:
 	if actions & Action.ATTACK: _attack(t, BASIC_ATTACK_ID, 100, Claw)
-	elif actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
-	elif actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
-	else: return
-	
-	# ok apply cooldowns if needed
-	for i in range(6):
-		var r = get_cooldown(i)
-		if r < 5: set_cooldown(i, 5)
+	if actions & Action.SPECIAL: _attack(t, SPECIAL_ATTACK_ID, 320, Hearts)
+	if actions & Action.CLAW: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
 
 ## Spawns a [param type] aimed at them, if [param timer]'s ready
 func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
 	if not is_ready(timer): return
+	for i in range(6):
+		if i == timer: continue
+		if get_cooldown(i) < DRY_COOLDOWN: set_cooldown(i, DRY_COOLDOWN)
+
 	set_cooldown(timer, cooldown)
 	World.spawn(type.new(self, aim()))
 	play("attack")
@@ -415,14 +416,15 @@ func tick(t: int) -> void:
 			loop_closed = false
 
 		# no eye? then it's just a claw
-		if pressed & Action.BEAM and beam == null:
-			if eye == null: _attack(t, CLAW_ATTACK_ID, CLAW_COOLDOWN_TICKS, Primary)
-			else:
-				eye.shots_left -= 1
-				beam = Beam.new(self, eye.position, opponent().get_position())
-				World.spawn(beam)
+		if pressed & Action.BEAM and beam == null and eye != null:
+			if not is_ready(MAGIC_ATTACK_ID): return
+			set_cooldown(MAGIC_ATTACK_ID, 240)
+			eye.shots_left -= 1
+			beam = Beam.new(self, eye.position, opponent().get_position())
+			World.spawn(beam)
 
-	if beam != null and ((actions & Action.BEAM) == 0 or eye == null): beam.stop(t)
+	var remove_beam = is_ready(MAGIC_ATTACK_ID) or ((actions & Action.BEAM) == 0 and get_cooldown(MAGIC_ATTACK_ID) < 30)
+	if beam != null and remove_beam: beam.stop(t)
 
 	_brush(t, beam, eye)
 

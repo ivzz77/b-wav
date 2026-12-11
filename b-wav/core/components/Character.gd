@@ -26,6 +26,7 @@ const VFX_FADE_TICKS = 20.0
 
 ## How a character that isn't you gets tinted
 const REMOTE_TINT = Color(0.6, 0.8, 1.0)
+const HOST_TINT = Color(0.863, 0.431, 0.647, 1.0)
 const TOTAL_BLINKS = 7.5
 
 class AnimationData:
@@ -175,7 +176,8 @@ func get_cooldown(timer: int) -> int: return get_byte(bytes, timer + 2)
 
 ## Gets the cooldown alpha from [0..1] as a scalar. Used for UI
 func get_cooldown_scalar(timer: int) -> float:
-	var beta = float(get_byte(bytes, timer + 2)) / float(get_byte(max_cooldowns, timer))
+	var byte = get_byte(max_cooldowns, timer)
+	var beta = float(get_byte(bytes, timer + 2)) / float(maxi(byte, 1))
 	return 1.0 - beta
 
 ## Where we are in px

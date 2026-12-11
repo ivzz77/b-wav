@@ -14,13 +14,12 @@
 [ext_resource type="Texture2D" uid="uid://d1andv5lo5crh" path="res://assets/sprites/claw_1.png" id="12_sbw1o"]
 [ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="13_06rsu"]
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="14_4gq6d"]
-[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="15_mjrbb"]
+[ext_resource type="Texture2D" uid="uid://mlxvviv13eva" path="res://assets/sprites/eye.png" id="15_mjrbb"]
 [ext_resource type="Texture2D" uid="uid://7w52w87f2331" path="res://assets/sprites/heart.png" id="16_7kfc1"]
 [ext_resource type="Shader" uid="uid://c70wweihwv1ou" path="res://assets/shaders/frame_jitter.gdshader" id="18_cmspm"]
 [ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_nr1vm"]
 [ext_resource type="AudioStream" uid="uid://dp6xuob44ekra" path="res://assets/sounds/xnor.mp3" id="19_ikfo1"]
-[ext_resource type="PackedScene" uid="uid://cfhwh530s775d" path="res://assets/objects/player_label.tscn" id="20_dwom6"]
-[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="21_bl2xa"]
+[ext_resource type="PackedScene" uid="uid://dxitb4s3yhtok" path="res://scenes/battle_ui.tscn" id="20_dwom6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vrdqu"]
 shader = ExtResource("4_bl2xa")
@@ -375,18 +374,18 @@ process_material = SubResource("ParticleProcessMaterial_15kfc")
 z_index = 2
 material = SubResource("ShaderMaterial_ikfo1")
 layout_mode = 0
-offset_left = -1026.0
-offset_top = 512.0
-offset_right = -576.0
-offset_bottom = 577.0
+offset_left = -1024.0
+offset_top = 322.0
+offset_right = -574.0
+offset_bottom = 387.0
 pivot_offset = Vector2(0, 32)
 
 [node name="dbg" type="RichTextLabel" parent="." unique_id=2091103025]
 layout_mode = 0
-offset_left = -1011.0
-offset_top = 455.0
-offset_right = 489.0
-offset_bottom = 653.0
+offset_left = -1009.0
+offset_top = 265.0
+offset_right = 491.0
+offset_bottom = 463.0
 scale = Vector2(1, 1.2)
 theme_override_font_sizes/normal_font_size = 64
 text = "attack: press J"
@@ -395,46 +394,5 @@ text = "attack: press J"
 stream = ExtResource("19_ikfo1")
 autoplay = true
 
-[node name="PlayerLabel" parent="." unique_id=1200019448 instance=ExtResource("20_dwom6")]
+[node name="BattleUI" parent="." unique_id=610484696 instance=ExtResource("20_dwom6")]
 layout_mode = 0
-offset_left = -1024.0
-offset_top = -560.0
-offset_right = -624.0
-offset_bottom = -390.0
-color = Color(0.8627451, 0.43137255, 0.64705884, 1)
-player_color = Color(0.8627451, 0.43137255, 0.64705884, 1)
-
-[node name="Code" type="RichTextLabel" parent="PlayerLabel" unique_id=310990328]
-layout_mode = 0
-offset_left = 155.0
-offset_top = -6.0
-offset_right = 455.0
-offset_bottom = 94.0
-theme_override_fonts/normal_font = ExtResource("21_bl2xa")
-theme_override_font_sizes/normal_font_size = 64
-text = "P1"
-vertical_alignment = 1
-
-[node name="PlayerLabel2" parent="." unique_id=1891808699 instance=ExtResource("20_dwom6")]
-layout_mode = 0
-offset_left = 1024.0
-offset_top = -560.0
-offset_right = 1424.0
-offset_bottom = -390.0
-scale = Vector2(-1, 1)
-color = Color(0.6, 0.8, 1, 1)
-player_id = 1
-player_color = Color(0.6, 0.8, 1, 1)
-
-[node name="Code" type="RichTextLabel" parent="PlayerLabel2" unique_id=247426533]
-layout_mode = 0
-offset_left = 455.0
-offset_top = -6.0
-offset_right = 755.0
-offset_bottom = 94.0
-scale = Vector2(-1, 1)
-theme_override_fonts/normal_font = ExtResource("21_bl2xa")
-theme_override_font_sizes/normal_font_size = 64
-text = "P2"
-horizontal_alignment = 2
-vertical_alignment = 1
