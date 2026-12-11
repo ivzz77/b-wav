@@ -131,6 +131,9 @@ func get_position(n: int) -> Vector2: return Vector2(bullets[n * STRIDE], bullet
 ## Get teh velocity of bullet n
 func get_velocity(n: int) -> Vector2: return Vector2(bullets[n * STRIDE + 2], bullets[n * STRIDE + 3]) / World.FP
 
+## Get the age of bullet n
+func get_age(n: int) -> int: return World.game_tick - bullets[n * STRIDE + 5]
+
 ## Sets bullet [param n]'s velocity in pixels per tick (not rotated).
 ## Does nothing to bullets on a fixed path.
 func set_velocity(n: int, velocity: Vector2) -> void:
