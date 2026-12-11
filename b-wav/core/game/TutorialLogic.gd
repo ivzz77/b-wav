@@ -1,6 +1,9 @@
 class_name TutorialLogic
 extends GameLogic
 
+func _create_player_one(position: Vector2) -> Character:
+	return Kat.new(0, position)
+
 func is_action_down(what: Character.Action) -> bool:
 	return Round.is_fighting() and (World.player(0).actions & what) != 0
 

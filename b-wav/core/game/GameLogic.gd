@@ -143,6 +143,9 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and (event as InputEventKey).physical_keycode == KEY_ESCAPE: leave()
 
+func _create_player_one(position: Vector2) -> Character:
+	return Kat.new(0, position)
+
 ## [param lobby] and [param password] are only for CREATE / JOIN
 func start(how: Mode, lobby: String = "", password: String = "") -> void:
 	stop()
@@ -150,7 +153,7 @@ func start(how: Mode, lobby: String = "", password: String = "") -> void:
 	running = true
 	_match_started = false
 	_match_ended = false
-	World.spawn(Kat.new(0, Vector2(-862.0, 0)))
+	World.spawn(_create_player_one(Vector2(-862.0, 0)))
 	World.spawn(Kat.new(1, Vector2(862.0, 0)))
 	World.spawn(Round.new())
 	NetworkWorld.input_delay = input_delay
