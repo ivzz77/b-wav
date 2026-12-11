@@ -167,7 +167,7 @@ func act(t: int) -> void:
 	if aim_offset == Vector2.ZERO:
 		return
 
-	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
 	if left:
 		World.spawn(Wing.new(self, aim_offset, WingSide.LEFT))
 		set_cooldown(LEFT_WING_SLOT, WING_COOLDOWN_TICKS)

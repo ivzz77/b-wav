@@ -401,7 +401,7 @@ func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
 		if i == timer: continue
 		if get_cooldown(i) < DRY_COOLDOWN: set_cooldown(i, DRY_COOLDOWN)
 
-	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
 	
 	set_cooldown(timer, cooldown)
 	World.spawn(type.new(self, aim()))

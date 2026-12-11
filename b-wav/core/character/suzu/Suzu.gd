@@ -84,15 +84,15 @@ func tick(t: int) -> void:
 		return
 	var pressed: int = actions & ~previous_actions
 	if pressed & Action.BEAM and not hand.is_empty():
-		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
 		charge_started = t
 		return
 	if pressed & Action.BRUSH and is_ready(WALL_SLOT):
-		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
 		World.spawn(Wall.new(self, aim(), _rng.randi_range(1, TILE_TEXTURES.size() - 1)))
 		set_cooldown(WALL_SLOT, WALL_COOLDOWN)
 	if pressed & Action.CLAW and not hand.is_empty() and is_ready(GROUP_SLOT):
-		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)])
+		GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
 		_fire_hand(t, false)
 
 func _fire_hand(t: int, riichi: bool) -> void:
