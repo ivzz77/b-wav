@@ -138,9 +138,6 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 - Jimmy and I then found out the Control Nodes in Godot already handled a lot of UI elements and thought about how to implement those. Namely, how they could toggle things visible and invisible, taking with it the button's ability to be triggered. At first, we considered having menus travel directly between each other, with each menu itself signaling to the other that it would transition over to it, and each menu having to deal with the prospect of toggling themselves on and off. However, that for one felt like it could messy and confusing fast with code if any of us happened to misremember the scheme for how the menus should transition, and also meant we would practically have to write the logic for a single transition twice, which would be even more time consuming in the cases of debugging and having to do simple edits like changing which menu transitioned to which one.
 - So then, taking some inspiration from Nick Mueller's presentation over his team's project Unbleached, I made the [Menu Manager], which was initially responsible for handling transitions between menus. It was modified later on by Colin to directly start matches, but that was due to a change in architecture that made it so the game node was not initially created when the game was. But regardless, it was designed with the simple task of telling a Menu to go invisible when it was transitioned out of, and visible when it was transitioned to, using signals from the menus. Since there was the idea of each menu or so having it's own soundtrack, the [Menu] class was created so that toggling it on or off would also be able to switch the music at the same time. This streamlined the process of transitions menus and was used for a majority of it's development, before the current iteration of the Main Menu being incompatible with it due to a miscommunication. I did attempt to merge the logic of both menu managers, and thus both menus, but was unable to complete it in time.
 
-
----
-
 ## Longjie Zhong (kazelink166)
 ### Main Role (Bullet Pattern/Character Skill designer -- Level and World Designer in bullet game)
 * Designed and implemented character skill and bullet patterns based on Elly’s initial concept drafts . Throughout this project, I thoroughly reviewed and finalized the details of each character's abilities, refining and enhancing them to better align with their unique traits(Cro’s wind wall and Suzu’s card throw).
@@ -196,4 +193,263 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 * Assistance; None.
 
----
+## Colin Rodriguez (L1ghtBeam)
+### Main Role
+
+todo
+
+### Sub-Role
+
+todo
+
+### Claim 1: Debugging and Testing, Mastery
+#### Evidence
+- [`19d3a5a`](https://github.com/ivzz77/b-wav/commit/19d3a5a4b77e4c151952e1779b521e1ee010bc95) protocol subpackage
+- [`ac75dfc`](https://github.com/ivzz77/b-wav/commit/ac75dfc361aaab0b39f9a91623d4d6d54259250f) lobby tests
+- [`45a10e8`](https://github.com/ivzz77/b-wav/commit/45a10e89bbd672b36a823dd4849be98c34fae58e) quick play with tests
+- [`7756f99`](https://github.com/ivzz77/b-wav/commit/7756f999945820e6eeabd244f99bed9bcd374eb4) debug logging
+
+
+#### Explanation
+
+Being an online networked game, a lot more can (and did) go wrong.
+I created the entire [lobby service](https://github.com/ivzz77/b-wav/blob/main/lobby-service/README.md), which matches players
+together online (which I will continue to talk about later).
+Since this has a lot of inherent complexity, beyond a regular
+game project, writing an extensive set of tests was required.
+
+There are two forms of tests which identify possible issues
+in the lobby service at two critical points which errors could
+occur. The first is through the protocol and communication with
+the client. I did not want malformed messages to crash the lobby
+service or cause some undefined behavior which would be hard to
+catch. Thus, that justified creating a large amount of tests
+and error checking to catch those early. The `protocol`
+subpackage of the lobby service deals with all encoding and
+decoding of json messages, using golang's `json.Marshal` and
+`Unmarshal`, but adding a lot more verification to ensure fields
+were all as expected (the lobby service is written in go/golang).
+
+The second tests were end-to-end tests. I created a simulated client
+inside of Go's tests, which would send all the messages a real
+client would, from beginning to end. This covers the entire flow
+to ensure that players would always be able to get into matches,
+since if there was an error anywhere, the entire network of the
+game would fail to work. It tests many more edge-cases too, such
+as lobby's being full, hosts leaving for some reason before the
+game could start, quick-play lobby handling, lobby cleanup,
+and authentication checks. Finding these issues early helped us
+to not have to deal with them later.
+
+Additionally, I added logging to almost every step inside the
+lobby service. Although tests are great, it doesn't prevent
+every issue, including some of the ones we actually had. On the
+day of the game showcase, we were having issues with our game not
+connection over school wifi. Logging helped identify the source of
+the issue, and we fixed it by switching the laptop over to a
+phone hotspot. Apparently, the issue was the school's wifi blocking
+some of the network steps in WebRTC, which is what our game uses.
+With this debugging, we were able to successfully show our game at 
+the showcase with its multiplayer functionality.
+
+#### Assistance
+
+Some testing code used AI assistance to help write them. The files
+`helpers_test.go` and `protocol/messages_test.go` use some AI
+generation with guidance, since I was not an expert on Go's
+testing framework (I had used Go in a previous class, but we were
+not expected to create tests ourselves). The main tester
+`server_test.go` is my design. I wanted top level tests to
+show every step of the connection process, and also show
+what message responses they expected at every step. Thus, the
+tests are designed the way that they are to accomplish this, and you
+can easily follow an entire test just by reading the top-level
+test in `server_test.go`
+
+### Claim 2: System Interrelations, Mastery
+#### Evidence
+- [docs/Back‐end-Structural-Overview.md](https://github.com/ivzz77/b-wav/wiki/Back%E2%80%90end-Structural-Overview) Back-end Structural Overview Document
+- [`270557d`](https://github.com/ivzz77/b-wav/commit/270557d28b5897efed737c606bfe85316e337631) CommunicationLayer ABC
+- [`dd0beb0`](https://github.com/ivzz77/b-wav/commit/dd0beb06d076b589ab15b29b9e7e1f4bb2dbf8b8) GameLogic ABC
+- [`81f8905`](https://github.com/ivzz77/b-wav/commit/81f890586e94714c70f88f12d3eaf2698f3cb3f2) PhysicsEngine ABC
+- [`053b462`](https://github.com/ivzz77/b-wav/commit/053b4627758976a5e4043503ce94bfd28e7fd1e6) Interpolator ABC
+- [`b329a69`](https://github.com/ivzz77/b-wav/commit/b329a69da4ba3e387553822e3d8a98ab973c3b4e) backend refactor
+
+Some of this evidence is reused for multiple claims, focus on the
+document itself for this claim, as it discusses the specifics
+with component interrelations.
+
+#### Explanation
+This project was relatively ambitions given that it was to be an
+online-multiplayer focused game. Online multiplayer games come with
+many challenges. There were several concerns, such as:
+- many teammates didn't have experience working with online 
+multiplayer games
+- we wanted the ability to fall back to a local-multiplayer only 
+game if time was too limiting
+- since this is essentially a fighting game, we wanted a responsive
+rollback style netcode, and rollback netcodes are notoriously hard
+to get right
+
+To create a solution to address these problems, I wrote the [backend
+structural overview](https://github.com/ivzz77/b-wav/wiki/Back%E2%80%90end-Structural-Overview) as a proposal to all the solutions above. This architecture solves all of our issues above:
+- enforces a separation of concerns, components did not have to
+know about the entire state of the system
+- all components (except few specialized ones) are written independent of if they are being used over a network or not. If we had to switch to a non-networked version of the game, all the components already made would still work, without change.
+- components are decoupled from a specific network implementation,
+meaning incorporating rollback netcode wouldn't have to rewrite
+entire systems. Only the component responsible for implemented
+rollback needs to deal with the problems that comes from
+implementing it.
+
+
+I then wrote the interface contracts between physics engine, game 
+logic, interpolator, and communication layer. More details on this
+will be in a following competency claim. Components have a focus
+on using Godot's signals, which use the observer design pattern.
+Components don't care what other components are listening to the
+events they give out, implementing the decoupling that I talked
+about earlier.
+
+### Claim 3: Versioning and Team Development, Mastered
+
+#### Evidence
+- [docs/Back‐end-Structural-Overview.md](https://github.com/ivzz77/b-wav/wiki/Back%E2%80%90end-Structural-Overview) Back-end Structural Overview Document
+- Teammate code initially built from interfaces (in evidence of the above claim):
+    - [PhysicsIMPL](https://github.com/ivzz77/b-wav/blob/47b74e50cbbaa3c4d5b4e91e9a141e0deb63f4e1/b-wav/core/physics_IMPL.gd#L1-L2)
+    - [LocalPVPLogic](https://github.com/ivzz77/b-wav/blob/47b74e50cbbaa3c4d5b4e91e9a141e0deb63f4e1/b-wav/core/local_pvp_logic_IMPL.gd#L1-L2)
+    - [interpolator_IMPL](https://github.com/ivzz77/b-wav/blob/47b74e50cbbaa3c4d5b4e91e9a141e0deb63f4e1/b-wav/render/interpolator_IMPL.gd#L1)
+- Branches used in the project ([current branches](https://github.com/ivzz77/b-wav/branches) here, more used during development).
+
+The back-end design document, discussed above, was our main source of planning
+during the beginning stages. I made the plan early and brought it up in one
+of our several team meetings after class, in which everyone approved it. The
+back-end design document guided everyone in how their code would be integrated
+into the final project, making team development more smooth with some clear
+goals.
+
+To work off each others code, we made use of many branches to build
+different features concurrently. Our plan initially was to not to push to main
+right away unless a feature was considered done.
+
+Additionally, branches would branch off from other branches to extend the
+design and work together before a feature was done. Of the interfaces I
+designed, teammates pulled those in and implemented them, guiding their
+design.
+
+We did have some bumps along the way. We were a little to hesitant to
+merge commits into main, meaning we accumulated a messy commit graph
+which had to be "untangled" to merge back into main. Additionally, near the
+end as we got more time pressured, more and more commits went straight into
+main, since we were a lot quicker to accept changes.
+
+### Claim 4 Design Context, Mastered
+#### Evidence
+- [`1e48593`](https://github.com/ivzz77/b-wav/commit/1e4859345bba9d7537c77a0248904c35241661b1) lobby connection flow and protocol
+- [`61124bd`](https://github.com/ivzz77/b-wav/commit/61124bd57da88b1331a956355f0a788c6802b5aa) main menu connections to online
+- [`3d4904b`](https://github.com/ivzz77/b-wav/commit/3d4904b22c7775a950db3b4e6d96ba387385d693) hosted lobby server
+
+This project required a lot of planning to reach the goals that we had.
+We wanted a multiplayer game with low latency and responsive controls.
+However, since the game had to be built for web, that placed some strong
+constraints on us. Web builds do not have support for usual UDP connections,
+which is what pretty much all games run on. Thus, we had to do research on
+our options.
+
+After a lot of research, I planned the network architecture for our group.
+The game would use WebRTC protocol, which is a newer protocol designed by
+Google for use in web browsers. The only other alternative was WebSocket
+(which is somewhat used as described later), which is much simpler but
+wouldn't be low latency enough for our type of game. Thus, we opted for
+WebRTC, using it as intended for P2P connections.
+
+WebRTC is pretty complex. One issue from using it is it required use of a
+signaling/matchmaking server to connect the P2P players together. Even though
+we weren't using game servers, we needed a server anyway. Instead of using
+a library, I decided to custom make a server for our needs. I built the
+server using golang, since it was designed for webservers and I learned
+it in a recent class I took. The code for it is entirely contained in
+the subdirectory [`lobby-service/`](https://github.com/ivzz77/b-wav/tree/main/lobby-service). It follows the conventions for a golang library, so other
+games in the future could easily import it as a library in their own code.
+
+Next, I had to design a specification such that the client could talk to the
+server and get into the game. The specifications document can be found
+[here, in the README.md of `lobby-service/`](https://github.com/ivzz77/b-wav/blob/main/lobby-service/README.md).
+It details everything someone would need to know to integrate the lobby
+service into their code. The lobby service itself connects to the client
+using WebSockets, since it's the best way to relay the WebRTC connection
+messages between clients to get them connected. 
+
+Finally, I made a small reusable Godot object called `PlatformGate`, which 
+shows/hides menu controls per platform. Since our WebRTC/WebSocket is only
+supposed to be used by the game built for web, this object modified the
+menu to show only what worked on the web build.
+
+#### Assistance
+
+The lobby server took a lot of inspiration from
+[Godot's WebRTC signaling example project](https://github.com/godotengine/godot-demo-projects/tree/master/networking/webrtc_signaling).
+Specifically, the lobby service is like the Node.js server at `server_node/`
+in this repository (but written in a different language).
+
+I used some AI assistance in the development of the specification docs.
+The flow is entirely written by me, but for some of the routine work in the
+protocol section, I had some writing help to match the json format to the
+flow specifications.
+
+Additionally, when writing the lobby service, I had AI review my code to
+look for bugs, which it would find quite a lot of. Writing a web server with
+concurrent users, locks, and race-conditions is very hard, even with the
+experience I got from my Programming Languages class, where I learned how
+to write concurrent Go programs. 
+
+### Claim 5: Interaction Design, Developed
+#### Evidence
+[`61124bd`](https://github.com/ivzz77/b-wav/commit/61124bd57da88b1331a956355f0a788c6802b5aa) main menu lobby connections
+
+#### Reasoning
+
+To get our game working for showcase day, I had to integrate the connections
+into the main menu. Before this, the main menu only had mock menus for
+connecting to the server.
+
+I replaced the existing mock menus with real methods to connect to the
+lobby server, integrating with already existing code to connect over WebRTC.
+I made sure that searching was clear, so players weren't in the dark about
+what was going on. Failure results in the user being notified, instead of
+just sitting on the waiting lobby forever.
+
+### Claim 6: Code Standards and Review, Mastery
+#### Evidence
+- [docs/Back‐end-Structural-Overview.md](https://github.com/ivzz77/b-wav/wiki/Back%E2%80%90end-Structural-Overview) Back-end Structural Overview Document
+- [`270557d`](https://github.com/ivzz77/b-wav/commit/270557d28b5897efed737c606bfe85316e337631) CommunicationLayer ABC
+- [`dd0beb0`](https://github.com/ivzz77/b-wav/commit/dd0beb06d076b589ab15b29b9e7e1f4bb2dbf8b8) GameLogic ABC
+- [`81f8905`](https://github.com/ivzz77/b-wav/commit/81f890586e94714c70f88f12d3eaf2698f3cb3f2) PhysicsEngine ABC
+- [`053b462`](https://github.com/ivzz77/b-wav/commit/053b4627758976a5e4043503ce94bfd28e7fd1e6) Interpolator ABC
+- [`0df5e47`](https://github.com/ivzz77/b-wav/commit/0df5e47c5cd806d5d4c1c235abfcac4148675b72) PhysicsEngine proxy
+- [`b329a69`](https://github.com/ivzz77/b-wav/commit/b329a69da4ba3e387553822e3d8a98ab973c3b4e) backend refactor
+
+Same evidence as a prior claim, this one focuses on the ABCs themselves.
+
+#### Explanation
+When writing all of my abstract base classes, I included heavy amounts of
+documentation. Each abstract class includes official Godot docstrings,
+follow best practices of documentation, and refer to other classes in the
+Godot object hierarchy. These documentations can be viewed inside Godot
+itself alongside all the regular objects which are built-in.
+
+Additionally, signals and properties are very clear on what they do, and
+how they should be used. Guarantees are included in the code, so
+implementations could rely on specific behaviors. Warnings are included
+for calls which may be unsafe. 
+
+Private code uses plain `#` to be left out of the documentation. Code uses
+a strict form of public/private notation with leading `_`, such that
+external code would be less likely to break anything.
+
+Finally, proxy classes are used to help enforce separation of ability. A
+class might be passed a proxy object instead of a real object, so code
+which is doing something it's not supposed to would be caught early and
+easily, with a clear message on what is going wrong. As with the abstract
+classes, these classes are clearly documented on what they do, and follow
+the same code standards.
