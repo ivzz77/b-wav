@@ -214,13 +214,58 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 * Assistance; None.
 
 ## Colin Rodriguez (L1ghtBeam)
-### Main Role
+### Main Role: Technical Producer
 
-todo
+As the technical producer, I did two main tasks with this project:
+- Conducted research on how to make this game online-multiplayer, deciding on core
+technologies like WebRTC, and the GGPO-style rollback netcode.
+- I created the inital back-end design document to coordinate group action (link
+below in my competency claim which mentions it). My design document was designed
+to be compatable with my research, and make it as easy as possible for all team
+members to write code for this game without knowledge of all the intricacies of
+networking.
+- I hosted the game project on a domain that I own https://bwav.lightbeam.fun
+(might not be there forever, but was there during project showcase).
 
-### Sub-Role
+For the hosting of the game during the showcase, I used a server that I built
+some time ago and hosted the game on there. The server is set up with a wired
+connection in my home, and runs an nginx reverse proxy to allow access to
+multiple websites I have running off of it. I cloned the repository to it and
+make a basic script which would check for changes in the main branch and
+automatically push those to the server, so the website always stays up to date.
 
-todo
+Unfortunately, the hosting of the website itself is not specified in this repository.
+I only learned about Docker and continuous integration and deployment pipelines
+at the end of a class I'm taking concurrently with this one (Software
+Engineering), so I did not know how to write it with best practices beforehand.
+If I were to do it again, I'd package the game website in a docker container
+with the lobby service. On it's own, the lobby service should be easy to run, it
+uses all of Go's conventions for writing a module and a command line
+program, so anyone with an up-to-date Go installation should be able to easily
+run it with all dependencies.
+
+### Sub-Role: Analytics and Instrumentation
+
+My subrole was analyitics and instrumentation. Initially I had larger plans
+for this role. If we were to get online working sooner, I would have built a
+service for collection telemetry. However, we were so close to the deadline
+that we didn't end up with this soluation.
+
+Instead, we observed players during the game showcase, and conducted some
+individual playtests to gather some data. One case in which things changed was
+on the local bot opponent which you can fight. During the showcase, we had only
+the initial version of this opponent, which was way too hard for anyone to ever
+be able to beat. That version of it got nerfed, but it's still very challenging.
+
+For other analytics, the lobby service has logging built in, at different
+levels. With logging at the INFO level, you can see lobby get created and
+joined, users join quick play, and the reason for lobby's getting destroyed
+(either the game starting normally, a player leaving, or some error).
+We didn't have enough players to make collecting this data worth it
+(the playtests and the showcase is the only time it's really being played, which
+be observe manually), but if you wished, you can
+easily pipe the logging output and collect data about how many matches are being
+played online, and how many times match formation is successful.
 
 ### Claim 1: Debugging and Testing, Mastery
 #### Evidence
