@@ -18,6 +18,7 @@ var _cursor: int = 0
 var _lag: float = 0.0
 
 var _code_box: LineEdit
+@onready var _click_sound: AudioStream = load("res://assets/sounds/Simple Click 4.wav")
 
 static func tick() -> float: return Time.get_ticks_msec() / 1000.0
 
@@ -42,7 +43,7 @@ var pages = [
 
 	[ "tutorial", func() -> void: TutorialLogic.play(TutorialLogic.Mode.LOCAL) ],
 	[ "options", func() -> void: pass ],
-	[ "quit", func() -> void: get_tree().quit() ]
+	[ "quit", func() -> void: get_tree().create_timer(_click_sound.get_length()).timeout.connect(get_tree().quit) ]
 ]
 
 func _select_cpu_character(difficulty: CPU.Difficulty) -> void:
@@ -53,7 +54,8 @@ func _select_cpu_character(difficulty: CPU.Difficulty) -> void:
 		[ "Back", set_page.bind(_current_page) ],
 	])
 
-func set_page(what: Variant) -> void:
+func set_page(what: Variant, clicked := false) -> void:
+	if clicked: GameLogic.play_sfx(_click_sound)
 	if what is Callable: return what.call()
 
 	_lag = switch_lag
@@ -90,7 +92,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var under = _button_at(event.position)
-		if under >= 0: set_page(_current_page[under][1])
+		if under >= 0: set_page(_current_page[under][1], true)
 		return
 	if event is InputEventMouseMotion:
 		var under = _button_at(event.position)
@@ -102,9 +104,9 @@ func _input(event: InputEvent) -> void:
 	if event is not InputEventKey: return
 	if not event.is_pressed(): return
 	
-	if event.physical_keycode == KEY_ESCAPE: set_page(_current_page[_visible - 1][1])
+	if event.physical_keycode == KEY_ESCAPE: set_page(_current_page[_visible - 1][1], true)
 	if event.is_action("up") or event.is_action("down"): pan(-1 if event.is_action("up") else 1)
-	if event.is_action("focus") or (event as InputEventKey).keycode == KEY_ENTER: set_page(_current_page[_cursor][1])
+	if event.is_action("focus") or (event as InputEventKey).keycode == KEY_ENTER: set_page(_current_page[_cursor][1], true)
 
 # which visible button is at [param point] or just none of em at all
 func _button_at(point: Vector2) -> int:
@@ -161,6 +163,7 @@ func _ask_code(why: String) -> void:
 	_code_box.grab_focus()
 
 func _close_code() -> void:
+	GameLogic.play_sfx(_click_sound)
 	if _code_box: _code_box.queue_free()
 	_code_box = null
 

@@ -75,6 +75,9 @@ static func set_local_input(input: Vector3i) -> void:
 static func _packed(player: int, t: int) -> int:
 	return _state.inputs[player][mini(t, _state.latest[player]) % SIZE]
 
+static func confirmed_tick() -> int:
+	return mini(World.tick, _state.latest[remote_id])
+
 ## Reads what they sent, checks hashes, steps (unless we're too far ahead) and sends
 static func update() -> void:
 	_state.frame += 1

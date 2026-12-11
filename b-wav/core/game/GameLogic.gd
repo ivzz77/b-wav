@@ -41,6 +41,8 @@ var mode = Mode.LOCAL
 var _player_one_type: GDScript = Kat
 var running = false
 var _shake = 0.0
+var _last_sounded_hit_tick := -1
+@onready var _hit_sound: AudioStream = load("res://assets/sounds/B-Wav - Classic Hit 1.wav")
 var _match_started = false
 var _match_ended = false
 var _left = false
@@ -98,7 +100,20 @@ func _exit_tree() -> void:
 	stop()
 	NetworkWorld.disconnect_all()
 
+static func play_sfx(stream: AudioStream) -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = &"SFX"
+	(Engine.get_main_loop() as SceneTree).root.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
 func _process(delta: float) -> void:
+	var hit_tick: int = World.tick - World.ticks_since_hitstop() - World.HITSTOP_TICKS
+	if hit_tick > _last_sounded_hit_tick and (mode == Mode.LOCAL or hit_tick <= NetworkWorld.confirmed_tick()):
+		play_sfx(_hit_sound)
+		_last_sounded_hit_tick = hit_tick
+
 	# everything draws itself
 	for entity in World.entities: entity.draw(self, World.game_tick)
 
@@ -163,6 +178,7 @@ func start(how: Mode, lobby: String = "", password: String = "") -> void:
 	stop()
 	mode = how
 	running = true
+	_last_sounded_hit_tick = -1
 	_match_started = false
 	_match_ended = false
 	World.spawn(_create_player_one(Vector2(-862.0, 0)))
