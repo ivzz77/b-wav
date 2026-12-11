@@ -14,9 +14,13 @@ const RETREAT_COOLDOWN := 120
 const RETREAT_TICKS := 8
 const RETREAT_DISTANCE := 320.0
 
+const BASIC_ATTACK_ID := LEFT_WING_SLOT
+const SPECIAL_ATTACK_ID := RETREAT_SLOT
+const CLAW_ATTACK_ID := RIGHT_WING_SLOT
+
 var retreat_until := -1
 var retreat_step := Vector2i.ZERO
-var _wingbeat: Node
+var _wingbeat: Node2D
 var _game: GameLogic
 var _unlisten_aim: Callable
 var _last_sampled := -1
@@ -121,7 +125,7 @@ func respawn() -> void:
 
 func create(parent: Node) -> void:
 	super(parent)
-	_wingbeat = own(parent, Node.new())
+	_wingbeat = own(parent, Node2D.new())
 	_wingbeat.z_index = 100
 	for side in [-1.0, 1.0]:
 		var wing := Polygon2D.new()
@@ -176,7 +180,7 @@ class WindCurrent extends Rollbackable:
 	var player: int
 	var origin: Vector2
 	var forward: Vector2
-	var _streaks: Node
+	var _streaks: Node2D
 
 	func _init(by: Cro, direction: Vector2) -> void:
 		player = by.player
@@ -216,7 +220,7 @@ class WindCurrent extends Rollbackable:
 		return [player, origin, forward, spawned_at]
 
 	func create(parent: Node) -> void:
-		_streaks = own(parent, Node.new())
+		_streaks = own(parent, Node2D.new())
 		_streaks.rotation = forward.angle()
 		_streaks.z_index = 4
 		for i in range(-1, 2):
