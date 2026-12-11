@@ -34,6 +34,7 @@ const ACTIONS = {
 @export var small_sprite: Sprite2D
 @export var wide_sprite: Sprite2D
 @export var player_sprites: Array[Sprite2D] = []
+@export var max_audio_drift = 0.1
 
 var mode = Mode.LOCAL
 var running = false
@@ -62,6 +63,7 @@ static func play(how: Mode, lobby: String = "", password: String = "") -> GameLo
 func _ready() -> void:
 	Character.sprites = player_sprites
 	Spawner.init_pools(self)
+	
 	var pools = { Spawner.Kind.CIRCLE: circle_sprite, Spawner.Kind.HEART: heart_sprite, Spawner.Kind.SMALL: small_sprite, Spawner.Kind.WIDE: wide_sprite }
 	for i in claw_sprites.size(): pools[Spawner.Kind.CLAW_1 + i] = claw_sprites[i]
 	for kind in pools: Spawner.add_bullet_pool(kind, pools[kind])
@@ -94,6 +96,23 @@ func _process(delta: float) -> void:
 	_shake *= exp(-8 * delta)
 	$Camera2D.global_position = _shake * Vector2(randf() - 0.5, randf() - 0.5) * 20
 
+func _sync_audio() -> void:
+	var t = World.tick * 0.01
+	if $AudioStreamPlayer.stream and t >= $AudioStreamPlayer.stream.get_length(): return
+	if not $AudioStreamPlayer.playing:
+		$AudioStreamPlayer.play(t)
+		return
+
+	# whats teh current audio time
+	var audio_time = (
+		$AudioStreamPlayer.get_playback_position()
+		+ AudioServer.get_time_since_last_mix()
+		- AudioServer.get_output_latency()
+	)
+
+	# resync for rollback
+	if absf(audio_time - t) > max_audio_drift: $AudioStreamPlayer.seek(t)
+	
 ## Called at World.TPS hz, so 60 times per second
 func _physics_process(_delta: float) -> void:
 	if not running: return
@@ -108,7 +127,8 @@ func _physics_process(_delta: float) -> void:
 
 	# it's on once we're through to them (straight away for local)
 	if not _match_started and (mode == Mode.LOCAL or NetworkWorld.started): _match_started = true
-
+	_sync_audio()
+	
 	# game over? show it for a bit, then back to the menu
 	var current = Round.current()
 	if not _match_ended and current != null and current.is_over():

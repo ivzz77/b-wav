@@ -17,10 +17,11 @@
 [ext_resource type="PackedScene" uid="uid://chhlt1fm65ptv" path="res://core/frontend/scenes/battle_menu.tscn" id="11_ai6ho"]
 [ext_resource type="Texture2D" uid="uid://bqid2clonoy57" path="res://assets/sprites/claw_2.png" id="12_eqmqd"]
 [ext_resource type="Texture2D" uid="uid://c2avqfy3yick3" path="res://assets/sprites/claw_3.png" id="13_commu"]
-[ext_resource type="Texture2D" uid="uid://c57gah234hrw3" path="res://assets/sprites/eye.png" id="14_eqmqd"]
+[ext_resource type="Texture2D" uid="uid://mlxvviv13eva" path="res://assets/sprites/eye.png" id="14_eqmqd"]
 [ext_resource type="Script" uid="uid://c6pmsucwcnb4" path="res://assets/scripts/fade.gd" id="18_eypxg"]
 [ext_resource type="PackedScene" uid="uid://cfhwh530s775d" path="res://assets/objects/player_label.tscn" id="20_y3t0m"]
-[ext_resource type="FontFile" uid="uid://dli5nb4n587cp" path="res://assets/font/playfair_regular.ttf" id="21_4jc1f"]
+[ext_resource type="FontFile" uid="uid://q6pc67ssrjeu" path="res://assets/font/playfair_regular.ttf" id="21_4jc1f"]
+[ext_resource type="AudioStream" uid="uid://e1lbsvgo0fyy" path="res://assets/charts/linne.mp3" id="22_bdv4n"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdfhm"]
 shader = ExtResource("3_afxy4")
@@ -310,3 +311,7 @@ theme_override_font_sizes/normal_font_size = 64
 text = "P2"
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1992969128]
+stream = ExtResource("22_bdv4n")
+volume_db = -21.954
