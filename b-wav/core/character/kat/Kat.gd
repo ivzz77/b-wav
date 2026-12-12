@@ -6,6 +6,7 @@ extends Character
 ## ported to new system :3
 
 static var attack_sfx = [ preload("res://assets/sounds/sound_generic_attack_0.wav"), preload("res://assets/sounds/sound_generic_attack_1.wav") ]
+static var beam_sfx = preload("res://assets/sounds/master-spark.mp3")
 
 const CLAW_COOLDOWN_TICKS = 5 * World.TPS
 const CLAW_LIFETIME_TICKS = 4 * World.TPS
@@ -39,6 +40,7 @@ const STROKE_WIDTH = 32.0
 const Z_INDEX = 8
 
 var power = DEFAULT_POWER
+var sfx: AudioStreamPlayer
 
 # everything below rolls back
 var brush_until = -1
@@ -401,7 +403,7 @@ func _attack(t: int, timer: int, cooldown: int, type: Variant) -> void:
 		if i == timer: continue
 		if get_cooldown(i) < DRY_COOLDOWN: set_cooldown(i, DRY_COOLDOWN)
 
-	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)
+	GameLogic.play_sfx(attack_sfx[randi_range(0, attack_sfx.size() - 1)], 1.3)	
 	
 	set_cooldown(timer, cooldown)
 	World.spawn(type.new(self, aim()))
@@ -424,12 +426,16 @@ func tick(t: int) -> void:
 		# no eye? then it's just a claw
 		if pressed & Action.BEAM and beam == null and eye != null:
 			if not is_ready(MAGIC_ATTACK_ID): return
+			if sfx: sfx.stop()
+			
 			set_cooldown(MAGIC_ATTACK_ID, 240)
+			sfx = GameLogic.play_sfx(beam_sfx, 0.2, 1.0)
 			eye.shots_left -= 1
 			beam = Beam.new(self, eye.position, opponent().get_position())
 			World.spawn(beam)
 
 	var remove_beam = is_ready(MAGIC_ATTACK_ID) or ((actions & Action.BEAM) == 0 and get_cooldown(MAGIC_ATTACK_ID) < 30)
+	if beam == null and sfx and sfx.playing: sfx.stop()
 	if beam != null and remove_beam: beam.stop(t)
 
 	_brush(t, beam, eye)

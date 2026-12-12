@@ -100,7 +100,7 @@ func _exit_tree() -> void:
 	stop()
 	NetworkWorld.disconnect_all()
 
-static func play_sfx(stream: AudioStream, volume: float = 1.0, pitch: float = 1.0, start: float = 0.0) -> void:
+static func play_sfx(stream: AudioStream, volume: float = 1.0, pitch: float = 1.0, start: float = 0.0) -> AudioStreamPlayer:
 	var player = AudioStreamPlayer.new()
 	player.volume_linear = volume
 	player.pitch_scale = pitch
@@ -109,6 +109,7 @@ static func play_sfx(stream: AudioStream, volume: float = 1.0, pitch: float = 1.
 	(Engine.get_main_loop() as SceneTree).root.add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play(start)
+	return player
 
 func _process(delta: float) -> void:
 	var hit_tick: int = World.tick - World.ticks_since_hitstop() - World.HITSTOP_TICKS
