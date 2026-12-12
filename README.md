@@ -771,15 +771,27 @@ Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContaine
 		- Went through multiple drafts and discussion considerations
 		- Ideas based on player attention pool, rhythm sensibilities, screen noise, and readibility
 		- Not enough time to implement since no rhythm system was added to game
-		- [link image doodles here](jointUiDesignDoc, ecs179_ui_design_brainstorm_20261108)
+        - [jointUiDesignDoc](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/jointUiDesignDoc.jpg)
+        - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
 
 	- Worked with Nathalia to brainstorm UI flow for main menu
 		- Most of it was scrapped as we ran out of time
-		-[link image doodle here](ui_tree_diagram, MainMenuJuiceDiagram)
+        - [ui_tree_diagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ui_tree_diagram.png)
+        - [MainMenuJuiceDiagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/MainMenuJuiceDiagram.png)
+        - [natCharacterSelect](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/natCharacterSelect.png)
 
 	- Helped brainstorm some battle UI design elements such as ability recharging and health representation
-		- Implmentation was done entired by Brentt and Nathalia
-		- [link image doodles here](natAbilityCooldown, natBattleUI)
+        - Initial mockup done by me and Nathalia
+		- Implmentation and polish was later done entired by Brentt and Nathalia
+        - [BattleMenuStub](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/BattleMenuStub.png)
+        - [natAbilityCooldown](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/natAbilityCooldown.png)
+        - [natJimbattleMenuMockup](https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natJimbattleMenuMockup.png)
+        - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
+
+| Ability UI Iterations |   |   |
+| :------------: |:------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/natPlaceholderAbilityUi.png" alt="ability_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttNatAbilityUiSketch.png" alt="ability_ui_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttAbilityUiTest2.png" alt="ability_ui_v3" width="100%"> |
+| Iteration 1 | Iteration 2 | Iteration 3 | 
 
 ### Subrole (Audio and Accessibility Engineering)
 
@@ -819,33 +831,32 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
 - Worked a lot with Nathalia over brainstorming the Battle HUD and how navigating through Menus should work. We especially spent a lot of time thinking of how to handle the rhythm UI, even if the system for it didn't get implemented in time. We also both worked on how to make the Volume Sliders both change the volume but also change specific volume.
 - I also communicated with Colin over how the menu flow and logic worked to try and coordinate an implementation of lobby connection and a potential server browser withn our existing UI menu frameworks.
 
+### Claim 1: Engine Usage, Developed
+- Relevent commits:
+    - [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
+    - [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+    - [Commit 06af1e2: Key rebinding attempt; does not currently work](https://github.com/ivzz77/b-wav/commit/06af1e2eee8e89918aa91e23acf87f8a404671b6)
+    - [Commit 82d30de: Colin's Merge branch of web-menu with main](https://github.com/ivzz77/b-wav/commit/82d30de8880986930bba4618af7283f8cc5897df)
+    - [Commit 13605b7 - Nathalia's index fix for volume sliders](https://github.com/ivzz77/b-wav/commit/13605b779e122bb8c4f9ebaad8b9088387723306)
+
+- **Main contributions**: Save system, audiobusses, window, and resolution settings
+
+- The game settings menu mockup and some skeleton functions in the backend were initially created by me using what I learned from tutorials on Godot's control nodes and editing some basic settings involving Godot's `AudioServer` and `DisplayServer` classes, which allowed me to edit separate audio busses and adjust the games resolution and window mode. Nathalia later helped contribute during a peer programming session where we learned how to properly connect functions to signals from our control nodes. We also fixed some bugs regarding converting our volume slider values into dB values for the `set_bus_volume_db()` functions we implemented. Nathalia also later fixed a bug with the indexing on our audio busses.
+- Sources:
+    - [Godot Control Node (UI) Masterclass](https://www.youtube.com/watch?v=5Hog6a0EYa0) - Used to famliarize the UI team with Godot's various control nodes.
+    - [Godot 4 Settings Menu Tutorial](https://www.youtube.com/watch?v=lDMInA-Bb2k) - Used to implement the basic framework for a game settings menu.
+
+- Later on, I also implemented a save system that made use of Godot's `signal`, `FileAcess`, and `JSON` libraries to parse and save user configurations for persistency across sessions. The implemntaion follows closely with [CoffeeCrow's](https://www.youtube.com/playlist?list=PLhBqFleCVBkXQiE8Nm4Co_1iJJ4L7UIzr) tutorial series on YouTube, with some minor adaptations to fit withn our existing systems for our project. The `SettingsSignalBus.gd` proved to be quite useful in this aspect as hooking up our existing systems to make use of the new save system was as simple as connecting up signals and the implementing the local getter and setter functions with our settings dictionary. The main driver for this system was the need for us to save user settings so that configs didn't need to be reset every single time the game was restarted. This was especially important as I wanted to integrate remappable keybinds for accesibility and QoL reasons, which I expanded on below. This system was later expanded upon by Colin (Beam) to include persistent userID and serverURL, and indenity_key information for web / lobby connections between players.
+    - Sources:
+        - [How To Create An Accessibility Options Menu In Godot!](https://www.youtube.com/watch?v=9H_fN4OxyIE) - Used to create SettingsSignalBus.gd which creates all the signals that different game components can use to access get and set functions.
+        - [How To Create Save Data For Settings In Godot 4](https://www.youtube.com/watch?v=pR3LF04Gq6g) - Used to create SettingsDataContainer.gd, SaveManager.gd. Implented many of the data setter functions for the SettingsDataContainer which uses a storage dictionary to load and store data while the game is running.
+        - [ How To Load Settings Data In Godot 4 ](https://www.youtube.com/watch?v=ikj71xno2R4) - Implements file loading and parsing withn SaveManager.gd, as well as the relevent signal connections to for other scripts to communitcate with it. Also implements Godot resource files for creating default values on getter functions.
+
+- An attempt was also made by me to integrate a rebindable key system as seen in the commented out code in the `SettingsDataContainer.gd`, but I couldn't get a satisfactory implementation for the actual rebinding logic done in time before the deadline. Most of the tutorials I saw online made use of a combined scenes and hard-coding input varibles for connecting to Godot's input map which I didn't like, and I wanted to take bits and pieces from the tutorials I saw to create my own rebinding system. Ideally though, I was hoping that by enabling user access to Godot's `InputMap` class, we could not only have the ability to customize keyboard controls for any individual's comfort, we could also have controller and mobile support using the InputMap's built-in functionality paired with Elly's work on the `InputLayer.gd` and `CharacterController.gd` abstractions for the `InputMap`. As she put it the `InputLayer` would "bind specific named `InputEvents` (such as player 1 events) from godot to one unified input format for the game logic to use."
+    - [How To Create And Rebind Controls In Godot!](https://www.youtube.com/watch?v=vNQBFn0faws)
+    - [Easy Input Settings Menu | Let's Godot](https://www.youtube.com/watch?v=ZDPM45cHHlI)
+
 ### Claim X: Competency Area
-
-- **Engine Usage: Developed**
-	- Relevent commits:
-		- [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
-		- [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
-		- [Commit 06af1e2: Key rebinding attempt; does not currently work](https://github.com/ivzz77/b-wav/commit/06af1e2eee8e89918aa91e23acf87f8a404671b6)
-		- [Commit 82d30de: Colin's Merge branch of web-menu with main](https://github.com/ivzz77/b-wav/commit/82d30de8880986930bba4618af7283f8cc5897df)
-		- [Commit 13605b7 - Nathalia's index fix for volume sliders](https://github.com/ivzz77/b-wav/commit/13605b779e122bb8c4f9ebaad8b9088387723306)
-	
-	- Main contributions: Save system, audiobusses, window, and resolution settings
-
-	- The game settings menu mockup and some skeleton functions in the backend were initially created by me using what I learned from tutorials on Godot's control nodes and editing some basic settings involving Godot's `AudioServer` and `DisplayServer` classes, which allowed me to edit separate audio busses and adjust the games resolution and window mode. Nathalia later helped contribute during a peer programming session where we learned how to properly connect functions to signals from our control nodes. We also fixed some bugs regarding converting our volume slider values into dB values for the `set_bus_volume_db()` functions we implemented. Nathalia also later fixed a bug with the indexing on our audio busses.
-	- Sources:
-		- [Godot Control Node (UI) Masterclass](https://www.youtube.com/watch?v=5Hog6a0EYa0) - Used to famliarize the UI team with Godot's various control nodes.
-		- [Godot 4 Settings Menu Tutorial](https://www.youtube.com/watch?v=lDMInA-Bb2k) - Used to implement the basic framework for a game settings menu.
-
-	- Later on, I also implemented a save system that made use of Godot's `signal`, `FileAcess`, and `JSON` libraries to parse and save user configurations for persistency across sessions. The implemntaion follows closely with [CoffeeCrow's](https://www.youtube.com/playlist?list=PLhBqFleCVBkXQiE8Nm4Co_1iJJ4L7UIzr) tutorial series on YouTube, with some minor adaptations to fit withn our existing systems for our project. The `SettingsSignalBus.gd` proved to be quite useful in this aspect as hooking up our existing systems to make use of the new save system was as simple as connecting up signals and the implementing the local getter and setter functions with our settings dictionary. The main driver for this system was the need for us to save user settings so that configs didn't need to be reset every single time the game was restarted. This was especially important as I wanted to integrate remappable keybinds for accesibility and QoL reasons, which I expanded on below. This system was later expanded upon by Colin (Beam) to include persistent userID and serverURL, and indenity_key information for web / lobby connections between players.
-		- Sources:
-			- [How To Create An Accessibility Options Menu In Godot!](https://www.youtube.com/watch?v=9H_fN4OxyIE) - Used to create SettingsSignalBus.gd which creates all the signals that different game components can use to access get and set functions.
-			- [How To Create Save Data For Settings In Godot 4](https://www.youtube.com/watch?v=pR3LF04Gq6g) - Used to create SettingsDataContainer.gd, SaveManager.gd. Implented many of the data setter functions for the SettingsDataContainer which uses a storage dictionary to load and store data while the game is running.
-			- [ How To Load Settings Data In Godot 4 ](https://www.youtube.com/watch?v=ikj71xno2R4) - Implements file loading and parsing withn SaveManager.gd, as well as the relevent signal connections to for other scripts to communitcate with it. Also implements Godot resource files for creating default values on getter functions.
-
-	- An attempt was also made by me to integrate a rebindable key system as seen in the commented out code in the `SettingsDataContainer.gd`, but I couldn't get a satisfactory implementation for the actual rebinding logic done in time before the deadline. Most of the tutorials I saw online made use of a combined scenes and hard-coding input varibles for connecting to Godot's input map which I didn't like, and I wanted to take bits and pieces from the tutorials I saw to create my own rebinding system. Ideally though, I was hoping that by enabling user access to Godot's `InputMap` class, we could not only have the ability to customize keyboard controls for any individual's comfort, we could also have controller and mobile support using the InputMap's built-in functionality paired with Elly's work on the `InputLayer.gd` and `CharacterController.gd` abstractions for the `InputMap`. As she put it the `InputLayer` would "bind specific named `InputEvents` (such as player 1 events) from godot to one unified input format for the game logic to use."
-		- [How To Create And Rebind Controls In Godot!](https://www.youtube.com/watch?v=vNQBFn0faws)
-		- [Easy Input Settings Menu | Let's Godot](https://www.youtube.com/watch?v=ZDPM45cHHlI)
-
 
 - **Debugging and Testing: Unlocked**
 	- [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
