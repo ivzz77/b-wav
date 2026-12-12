@@ -749,14 +749,15 @@ classes, these classes are clearly documented on what they do, and follow
 the same code standards.
 
 ## Jimmu Hsu (Jimbyyy)
+
 ### Main Role (UI)
 
-Frontend:
-- Added main menu skeleton
-- Added game settings menu skeleton
-- Added keybinding menu skeleton
+Frontend: main_menu_mockup.tscn (includes main menu, settings menu(video, sound, and keybinding options)) 
+- Added main menu ui skeleton
+- Added game settings menu ui skeleton
+- Added keybinding menu ui skeleton
 
-Backend:
+Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContainer.gd, SettingsSignalBus.gd 
 - Added save system for loading data
 	- Used for saving settings
 	- Used for saving user IDs for multiplayer
@@ -770,16 +771,30 @@ Backend:
 		- Went through multiple drafts and discussion considerations
 		- Ideas based on player attention pool, rhythm sensibilities, screen noise, and readibility
 		- Not enough time to implement since no rhythm system was added to game
-		- [link image doodles here here]
+		- [link image doodles here](jointUiDesignDoc, ecs179_ui_design_brainstorm_20261108)
 
 	- Worked with Nathalia to brainstorm UI flow for main menu
 		- Most of it was scrapped as we ran out of time
+		-[link image doodle here](ui_tree_diagram, MainMenuJuiceDiagram)
 
 	- Helped brainstorm some battle UI design elements such as ability recharging and health representation
 		- Implmentation was done entired by Brentt and Nathalia
-		- [link image doodles here]
+		- [link image doodles here](natAbilityCooldown, natBattleUI)
 
-### Sub-Role (Audio)
+### Subrole (Audio and Accessibility Engineering)
+
+DAW - REAPER:
+- Over the course of the project, slowly learned how to use DAW software to arrange music and sound for the game:
+	- Progress can be tracked in folder [179 Exports](https://drive.google.com/drive/u/1/folders/1IzlBjFzmG07r2n05N-eDTIl7yfZaNti7)
+	- Learned how to chart midi and connect virtual instruments (testMix.mp3, testBass.mp3)
+	- Learned how to read midi chart to parse basic rhythmns on the piano roll (sleepy.mp3)
+		- Also learned how to manually apply extraneous effects like fadeout and echo
+	- Applied lessons learned from sleepy to create ambient, liminal-esq main menu theme featuring some more advanced rhythms and effects (ambi2.mp3)
+	- Did some further experiments following lessons learned from ambi2 to apply heavier syncopation into battle music (royalCastanettes.mp3, castaBas.mp3)
+		- Learned sample importation, clipping and mixing when trying to experiment with the use realistic drum sample imports from virtualdrumming.com (castaBasD.mp3)
+		- Ultimitely song unused due to being too short / not enough time to extend
+	- Finally applied previous learned sampling lessons to create and mix punchy hit SFX for game juice (hitSfx2.wav / hit_snd.wav)
+
 Music:
 - Arranged main menu music theme
 	- Given prompt by team members
@@ -789,10 +804,61 @@ Music:
 SFX:
 - Mixed the hit sound used in-game
 	- Done by combining multiple layers of bass, middle, and treble percussive sounds
-	- Also overlayed with further virtual effects like reverb to emphasize hit-sound and dimentionality of play space
+	- Also overlayed with further virtual effects like reverb to emphasize hit-sound
+- Brainstormed UI juice elements with Brentt and Nathalia for features such as hit sfx, button sfx, and UI animations.
 
+Implementation of music and SFX into game systems was thanks to the work of Brentt and Kazelink
 
 ### Contributions outside of roles
-* Frequent member of team meetings to provide ideas and suggestions over how things could be implemented for other members and the game loop.
+
+- Frequent member of team meetings to provide ideas and suggestions over how things could be implemented for other members and the game loop and for art assets.
+- Assemblage of team's assets and presskit into creation of itch.io game page with help from Longjie to get the web export working.
 
 ### Joint contributions
+
+- Worked a lot with Nathalia over brainstorming the Battle HUD and how navigating through Menus should work. We especially spent a lot of time thinking of how to handle the rhythm UI, even if the system for it didn't get implemented in time. We also both worked on how to make the Volume Sliders both change the volume but also change specific volume.
+- I also communicated with Colin over how the menu flow and logic worked to try and coordinate an implementation of lobby connection and a potential server browser withn our existing UI menu frameworks.
+
+### Claim X: Competency Area
+
+- **Engine Usage: Developed**
+	- Relevent commits:
+		- [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
+		- [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+		- [Commit 06af1e2: Key rebinding attempt; does not currently work](https://github.com/ivzz77/b-wav/commit/06af1e2eee8e89918aa91e23acf87f8a404671b6)
+		- [Commit 82d30de: Colin's Merge branch of web-menu with main](https://github.com/ivzz77/b-wav/commit/82d30de8880986930bba4618af7283f8cc5897df)
+		- [Commit 13605b7 - Nathalia's index fix for volume sliders](https://github.com/ivzz77/b-wav/commit/13605b779e122bb8c4f9ebaad8b9088387723306)
+	
+	- Main contributions: Save system, audiobusses, window, and resolution settings
+
+	- The game settings menu mockup and some skeleton functions in the backend were initially created by me using what I learned from tutorials on Godot's control nodes and editing some basic settings involving Godot's AudioServer and DisplayServer classes, which allowed me to edit separate audio busses and adjust the games resolution and window mode. Nathalia later helped contribute during a peer programming session where we learned how to properly connect functions to signals from our control nodes. We also fixed some bugs regarding converting our volume slider values into dB values for the set_bus_volume_db() functions we implemented. Nathalia also later fixed a bug with the indexing on our audio busses.
+	- Sources:
+		- [Godot Control Node (UI) Masterclass](https://www.youtube.com/watch?v=5Hog6a0EYa0) - Used to famliarize the UI team with Godot's various control nodes.
+		- [Godot 4 Settings Menu Tutorial](https://www.youtube.com/watch?v=lDMInA-Bb2k) - Used to implement the basic framework for a game settings menu.
+
+	- Later on, I also implemented a save system that made use of godot signals, FileAcess, JSON libraries to parse and save user configurations for persistency across sessions. The implemntaion follows closely with [CoffeeCrow's](https://www.youtube.com/playlist?list=PLhBqFleCVBkXQiE8Nm4Co_1iJJ4L7UIzr) tutorial series on YouTube, with some minor adaptations to fit withn our existing systems for our project. The SettingsSignalBus.gd proved to be quite useful in this aspect as hooking up our existing systems to make use of the new save system was as simple as connecting up signals and the implementing the local getter and setter functions with our settings dictionary. The main driver for this system was the need for us to save user settings so that configs didn't need to be reset every single time the game was restarted. This was especially important as I wanted to integrate remappable keybinds for accesibility and QoL reasons, which I expanded on below. This system was later expanded upon by Colin (Beam) to include persistent userID and serverURL, and indenity_key information for web / lobby connections between players.
+		- Sources:
+			- [How To Create An Accessibility Options Menu In Godot!](https://www.youtube.com/watch?v=9H_fN4OxyIE) - Used to create SettingsSignalBus.gd which creates all the signals that different game components can use to access get and set functions.
+			- [How To Create Save Data For Settings In Godot 4](https://www.youtube.com/watch?v=pR3LF04Gq6g) - Used to create SettingsDataContainer.gd, SaveManager.gd. Implented many of the data setter functions for the SettingsDataContainer which uses a storage dictionary to load and store data while the game is running.
+			- [ How To Load Settings Data In Godot 4 ](https://www.youtube.com/watch?v=ikj71xno2R4) - Implements file loading and parsing withn SaveManager.gd, as well as the relevent signal connections to for other scripts to communitcate with it. Also implements Godot resource files for creating default values on getter functions.
+
+	- An attempt was also made by me to integrate a rebindable key system as seen in the commented out code in the SettingsDataContainer.gd, but I couldn't get a satisfactory implementation done in time before the deadline. Most of the tutorials I saw online made use of a combined scenes and hard-coding input varibles for connecting to Godot's input map which I didn't like, and I wanted to take bits and pieces from the tutorials I saw to create my own rebinding system. Ideally though, I was hoping that by enabling user access to Godot's InputMap class, we could not only have the ability to customize keyboard controls for any individual's comfort, we could also have controller and mobile support using the InputMap's built-in functionality paired with Elly's work on the InputLayer.gd and CharacterController.gd abstractions for the InputMap. As she put it the InputLayer would "bind specific named InputEvents (such as player 1 events) from godot to one unified input format for the game logic to use."
+		- [How To Create And Rebind Controls In Godot!](https://www.youtube.com/watch?v=vNQBFn0faws)
+		- [Easy Input Settings Menu | Let's Godot](https://www.youtube.com/watch?v=ZDPM45cHHlI)
+
+
+- **Debugging and Testing: Unlocked**
+	- [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+	- Rudimentary testing via debug print statements at various points of function and signal execution for the save system
+
+- **Interaction Design: Mastery**
+	- Used implementation history in rhythm games like Osu!, Taiko no Tatsujin, to inform our decisions on designing the rhythm indicator
+	- Applied some basic interaction design when creating hit sfx and brainstorming ways to communicate game state to players via audio and visual cues. Did not implment though.
+	- Spent significant time and effort brainstorming about rhythm indicator.
+	- See Nathalia's post for more info; a lot of redundant, repeated information
+
+- **Versioning and Team Development: Unlocked**
+	- Basic usage of git branches and commit messages to keep changes loosely organized and isolated from rest of team. (Non-existent ui branch and main [commit history](https://github.com/ivzz77/b-wav/commits/main?author=Jimbyyy))
+
+- **Design Patterns: Developed (Maybe?)**
+	- Applied observer design pattern when creating the save system for user configs
