@@ -2,8 +2,13 @@
 pvp danmaku game inspired by maiden &amp; spell with music based elements
 
 ## Summary
-Bullets over Soundwaves is a PVP danmaku game inspired by [Maiden &amp; Spell](https://www.minodevgames.com/home) with music based elements and fast paced gameplay.
-Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
+A PVP danmaku game inspired by [Maiden & Spell](https://www.minodevgames.com/home) with music based elements. It also has rollback netcode :3
+
+A bullet hell between two equals where both must dodge, attack, and use their moves to survive and corner the other. Players must act and abide by the rhythm and character of the background music to make the most of their abilities and gain the advantage
+
+With music itself being dynamic, so too shall the battlefield.
+
+(Note: Music-based elements currently not implemented)
 
 ## Project Resources
 * [Web Demo, hosted by Colin :)](https://bwav.lightbeam.fun/)
