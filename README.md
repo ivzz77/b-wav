@@ -234,11 +234,10 @@ With music itself being dynamic, so too shall the battlefield.
 all the systems of the game that make it function as a playable thing; in practice, this amounted to the base architecture of the entity, rendering, physics, & input processing system which then got rewritten by nerb(Brentt) in the 3rd rewrite
 
 
-### subrole: 
-TODO
 
 ### contributions outside of roles
 ultimately, i ended up doing a lot of project management (elaboration to follow)
+
 
 ### joint contributions
 a lot a lot of discussions with other members about how certain systems should be, what approaches we should use to do things, etc. \
@@ -362,9 +361,11 @@ i didn't rebase until near the very end because the sporadic way our members wor
 
 
 
-#### code standards and review - 
+#### code standards and review - DEVELOPED
+i believe the best standards are those that are followed. with that said, maybe i'm being hypocritical... i used Colin's interfaces as a guide, but didn't completely interface or use them (transmitting information between components was never really made clear to me, so i just used my own `Entity` data type). However, knowing this statement, i did what i could to explain to others exactly what *i* had done, and how it differed from the expected interface. In practice, i think it was a lot more effective than simply looking at the interface's comments.
 
-
+Other than that, i'd made my own organization standard for utility type things and tried to get people to adopt it. `lib/` was to be a sort of `include` directory for static functions, values, etc. within is `lib/singletons.gd` and `lib/consts.gd`, which i'd meant to be the only 2 scripts to be autoloaded so that people would not need to modify the `project.godot` file to add more./
+in practice, that didn't really happen...
 
 
 
@@ -378,6 +379,9 @@ i didn't rebase until near the very end because the sporadic way our members wor
 #### interaction loops - 
 #### evaluation & iteration - 
 
+
+
+---
 
 
 ## Colin Rodriguez (L1ghtBeam)
