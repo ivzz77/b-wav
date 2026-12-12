@@ -206,6 +206,129 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 * Assistance; None.
 
+---
+
+
+## Elly (ivzz77)
+
+### main role: gameplay programming
+all the systems of the game that make it function as a playable thing; in practice, this amounted to the base architecture of the entity, rendering, physics, & input processing system which then got rewritten by nerb(Brentt) in the 3rd rewrite
+
+
+### subrole: 
+TODO
+
+### contributions outside of roles
+ultimately, i ended up doing a lot of project management (elaboration to follow)
+
+### joint contributions
+a lot a lot of discussions with other members about how certain systems should be, what approaches we should use to do things, etc. \
+
+for example, discussing the note playback ui system (which is not implemented yet 🥀) with Jimby and Nathalia, designing the character kits which were implemented by kazelink, etc.\
+
+the core game system was heavily discussed with Brentt. we talked about various ideas for representing bullets, motion, etc & whether they were feasible, flexible enough for our purposes, workable in conjunction with networking, etc. \
+the base abstract interface of the game system was designed by Colin, and i reworked it to better suit our actual needs.
+
+
+
+### claim 1: the base architecture
+this one encompasses quite a lot. the vast majority of the work i did exists on on the [merge-test](https://github.com/ivzz77/b-wav/tree/merge-test) branch, which held the 2nd iteration of our game system before it was rewritten by Brentt. all the following explanations will be referring to things in here.
+
+
+#### engine usage - MASTERED
+the common theme of the work i did is "workarounds to the godot engine". \
+godot ships with a scene and node system, which they kind of package all their out of the box functionality into. however, that does not suit our purposes. 
+
+\
+the game runs on a fixed 100 ticks/second, with `physics_jiggle_fix=0.0`, to hopefully sync game state with the music as much as possible.
+
+the physics engine is integer based and does not use any `deltatime` (we are NOT using godot's default 2D engine), because apparently according to Brentt, different machines can have different results on float operations. since we want a networked pvp game, we absolutely do not want desyncs. Thus, position, velocity, duration, ratios, etc, are all integers. 
+
+for this, i've also defined a few helper data types `intdir` & `intprop` for integer representations of direction & proportion.
+
+\
+then, there's the rendering. godot usually provides convenient rendering with their `canvasItem` types (extended by things like `node2D`, `sprite2D`, etc). however, that is quite wasteful when you need to draw potentially thousands of sprites. each node incurs a processing cost even if they don't do anything.
+
+thus, i used a hybrid rendering approach. \
+for things which do not need to be dynamically created, and for which a fixed number exist (character sprites), i create `sprite2D`s and add them to the scenetree. \
+for dynamically drawn sprites (bullets), i use instanced rendering with godot's `multimesh2D`, pulling data from a `bulletPool`.
+    i say this but i didn't actually fully finish implementing the `multimesh2D` rendering before it got rewritten(3rd rewrite)... the new implementation by Brentt also uses `multimesh2D`, but isn't fully pooled (though that didn't really impact performance)
+
+\
+the game logic system (which was later merged with physics into just one `World` class) has some helper classes defined to translate inputs(`InputLayer`) to some method of controlling characters(`CharacterController`). it abstracts away these things to make use of godot's quite good `InputMap` system while not having to hardcode these things directly in the game logic script itself.
+    these were rewritten(3rd rewrite) & returned to being hardcoded again... i was in the process of rewriting that but didn't finish it
+
+
+\
+another series of annoying problem with using godot involve the loading of resources/values. \
+godot doesn't have true singletons, so i made an autoloaded `singletons.gd` script to initialize and assign to `static var`s (godot also doesn't have true `const` initializers)\
+furthermore, in an attempt to use godot's `@export` system to set exact(magic) values for various things, i wound up needing to make use of `packedScene` loading.
+    it was convenient being able to package all the relevant resources and values associated with a character (like bullet sprites & their offsets) into 1 scene, but the way it actually had to be implemented was somewhat convoluted and not obvious at all.
+
+
+\
+with all said, i've made use of godot's strengths as much as was convenient to me, and made my own thing whenever i needed. such is what masterful use of a game engine should be, i think.
+
+
+
+### design patterns - MASTERED
+mentioned earlier but, using singleton `PhysicsEngine`, `GameLogic`, `CommunicationsLayer`... because we really only need one. \
+i organized things so that the unique singleton `CommunicationsLayer` gets the name `C` for easy access of global state. every other such singleton can access its contents. for these purposes we really don't need to pile on abstractions and adhere to object orientedness... as much as we were pushing around the idea of interchangeable physics or game logics, we really did not need to think that far ahead to simply get something *functional*.
+
+\
+speaking of abstraction, i did add abstraction where necessary. game logic controlling a `Character` entity is a `CharacterController`, which can be `PlayerController` or some (unimplemented) CPU controller. the inputs fed to a `PlayerController` comes from a specific `InputLayer` which binds specific named `InputEvents` (such as player 1 events) from godot to one unified input format for the game logic to use.
+
+
+\
+i also made a `BulletTextureRegistry` for use with the renderer. the renderer needs to know which sprite to draw(+relevant metadata too). the alternative would have been hardcoded checking logic in the renderer and stored an enum in the `Bullet` entity class (something similar to what Brentt did in the 1st iteration of the game, & then later kind of reintroduced in 3rd iteration), or otherwise to pass references to specific `BulletTexture` objects. in that case, there would still ideally need to be some place holding all the `BulletTextures`
+
+with the `BulletTextureRegistry`, i associate each texture with an integer (index into the list), and the specific integer doesn't really matter. every new texture added is assigned a new int. in each character scene, (found in `character/` dir), i initialize pseudo`const`s by pulling from the registry. doing it this way, character scenes can be added without worry, in any order. the renderer would then simply use the integer texture field of a bullet entity to get the `BulletTexture` from the `BulletTextureRegistry`.
+
+this ultimately results in something like an `enum`, but much better (godot doesn't even really have global enums)
+
+
+
+### debugging & testing - DEVELOPED
+in making the core architecture, i didn't exactly make unit tests or anything. to fix bugs, i just ran the game to see if anything crashed or didn't behave as expected (a game is easy to judge by eye, after all). a few well placed print statements helped identify the issue (especially with the problem of `@export` values).
+
+nevertheless, i think this constitutes significant debugging work. after all, when what i need is a complete system that works together, there are problems that unit tests can't cover.
+
+
+
+### game systems - DEVELOPED
+in the end, i didn't manage to make actual gameplay (only managed to implement basic player character movement). however, i'd built up enough of a foundation that it was clear what needed to be implemented, and it was separated enough that people could more or less independently work on different parts. part of this is gradually building up the understanding of what kinds of data the underlying `Entity` (sub)types would need, eventually settling on a fixed ish format.
+
+
+
+
+
+### claim 2: project management
+
+#### versioning and team development - 
+
+
+
+#### code standards and review - 
+
+
+
+
+
+
+### claim 3: game design
+
+#### system interrelations - 
+#### game design reasoning - 
+#### design context - 
+
+#### interaction design - 
+#### interaction loops - 
+#### evaluation & iteration - 
+
+
+
+
+
 ### Claim 4 [Debugging and Testing], Developed
 * Evidence: [bug fix](https://github.com/ivzz77/b-wav/commit/9984c8a78c91015a8f5bb9535d68befb63070032)
 * Contribution: Fixed issues with the Godot editor displaying incorrectly and displaying blurry graph.
