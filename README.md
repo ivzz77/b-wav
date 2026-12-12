@@ -788,6 +788,11 @@ Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContaine
         - [natJimbattleMenuMockup](https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natJimbattleMenuMockup.png)
         - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
 
+| Ability UI Initial Brainstorm |
+| :------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/natAbilityCooldown.png" alt="ability_ui_v1" width="80%">  |
+| Iteration 1 |
+
 | Ability UI Iterations |   |   |
 | :------------: |:------------: |:------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/natPlaceholderAbilityUi.png" alt="ability_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttNatAbilityUiSketch.png" alt="ability_ui_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttAbilityUiTest2.png" alt="ability_ui_v3" width="100%"> |
