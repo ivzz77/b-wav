@@ -230,7 +230,7 @@ With music itself being dynamic, so too shall the battlefield.
 
 ## Elly (ivzz77)
 
-### main role: gameplay programming
+### main role: game logic
 all the systems of the game that make it function as a playable thing; in practice, this amounted to the base architecture of the entity, rendering, physics, & input processing system which then got rewritten by nerb(Brentt) in the 3rd rewrite
 
 
@@ -287,7 +287,6 @@ for dynamically drawn sprites (bullets), i use instanced rendering with godot's 
 the game logic system (which was later merged with physics into just one `World` class) has some helper classes defined to translate inputs(`InputLayer`) to some method of controlling characters(`CharacterController`). it abstracts away these things to make use of godot's quite good `InputMap` system while not having to hardcode these things directly in the game logic script itself.\
     these were rewritten(3rd rewrite) & returned to being hardcoded again... i was in the process of rewriting that but didn't finish it
 
-
 \
 another series of annoying problem with using godot involve the loading of resources/values. \
 godot doesn't have true singletons, so i made an autoloaded `singletons.gd` script to initialize and assign to `static var`s (godot also doesn't have true `const` initializers)\
@@ -303,6 +302,8 @@ with all said, i've made use of godot's strengths as much as was convenient to m
 ### design patterns - MASTERED
 mentioned earlier but, using singleton `PhysicsEngine`, `GameLogic`, `CommunicationsLayer`... because we really only need one. \
 i organized things so that the unique singleton `CommunicationsLayer` gets the name `C` for easy access of global state. every other such singleton can access its contents. for these purposes we really don't need to pile on abstractions and adhere to object orientedness... as much as we were pushing around the idea of interchangeable physics or game logics, we really did not need to think that far ahead to simply get something *functional*.
+* as much as colin meant for people to completely independently work on each individual component, i reject that kind of thinking; the main important interface to get right is that of the networking, but otherwise, it's far more convenient and *sensible* to have shared global state between such components, considering that a `PhysicsEngine` is nothing without a `CommunicationsLayer` (which i've treated as a "game world") in which `Entitiy`s exist. artificially introducing separations and requiring using signals to communicate between local components only makes things harder to reason about.
+
 
 \
 speaking of abstraction, i did add abstraction where necessary. game logic controlling a `Character` entity is a `CharacterController`, which can be `PlayerController` or some (unimplemented) CPU controller. the inputs fed to a `PlayerController` comes from a specific `InputLayer` which binds specific named `InputEvents` (such as player 1 events) from godot to one unified input format for the game logic to use.
@@ -333,12 +334,35 @@ in the end, i didn't manage to make actual gameplay (only managed to implement b
 
 ### claim 2: project management
 
-#### versioning and team development - 
+#### versioning and team development - MASTERED
+despite not exactly outwardly claiming to be a project manager or leader or whatever, i was always doing such in the absence of anyone else's leadership. i guess that's kind of how it is. from thinking up the idea to recruiting members, and then communicating my game idea, discussing systems with people, clarifying ideas about how some things should be,...  i would say what i've done is practical, and to great effect. i wouldn't say i've *personally* been responsible in doing tangible work to my standards, but as far as teamwork goes, i would say i've done my best.
+
+i'd proactively created a discord server for communication, created new channels whenever another topic became relevant, & actively participated in each of them to help people with problems, make design decisions, etc. i also created a separate design document very early on to put ideas/decisions down concretely for people to read. in the early weeks, i'd stay after class to discuss inspirations for the visual design of the game with ui team & Brentt(also the vfx guy), showcase gameplay of maiden & spell & explain how our game will be similar/different, ask if people have any questions about my ideas/need anything from me, & answer questions, etc. i continued to do this on discord as needed.
+* (i could send a discord invite link if you need)
+
+near 3 weeks in, we kind of didn't really have anything playable. Brentt had his 1st iteration in the (now deleted) `vfx` branch, which was a prototype & not very extensible (1st iteration). Colin made his interfaces, and with still vague ideas of whose responsibility it is to make each individual part, i took it upon myself to actually implement the interfaces & build the groundwork for all 3 parts of physics, game logic, and rendering (the 2nd iteration). when i had settled on something functional & more or less fixed, i walked the ui team through the code & explained exactly how to grab the data they need, how the execution flow goes, etc.\
+i frequently took opportunities to discuss with and explain to Brentt (who also ended up doing architecture work), and notified Colin when i needed more from the interfaces, & then made those changes myself.
+
+i was the one to merge the implementation based off of Colin's interface branch (which moved folders around & diverged from `main`)
+* see [`66d9c5f`](https://github.com/ivzz77/b-wav/commit/66d9c5fc324db89118ea123c4f6b27824fd27167), 
+and then merged that with `rollback` branch (in which Brentt nuked everything & then rewrote from scratch causing lots of merge conflicts)
+* see [`7b9ef61`](https://github.com/ivzz77/b-wav/commit/7b9ef611b369abaf4dbb5c3e80d79ebda5451060)
+all into `merge-test` to. yknow. merge things. to sort out redundant & outdated code, & finally make a unified architecture for the game containing all of the others' work.
+
+i actively asked questions about how others implemented their things to better understand & merge them, and actively communicated how i implemented mine & how to work around my code.\
+well... idk what else to say
+
+
+i guess also on the subject of git, i'd become somewhat proficient at git-fu.... merging, stashing, picking changes from past commits, fixing/reverting, etc... 
+enough to help out other team members with some of their problems too...\
+i didn't rebase until near the very end because the sporadic way our members worked & diverged from one unified organization meant that doing so and losing the merge information was kind of scary...\
+    i did do so near the end, after `merge-test` got more or less abandoned by the others so i could work uninhibited by my own hand then
+* see [`47c76cb`](https://github.com/ivzz77/b-wav/commit/47c76cbb8cfc554268f2b71b13973d49aeb98318) (accidental commit to `main` -> revert & rebase on `music-system`)
+* see [`b522e99`](https://github.com/ivzz77/b-wav/commit/b522e9969d2f77fffc9a7e0f774d958add25310d) (cherry pick from old version of `music-system`, to new renamed `music-system` based off of newer version of `main`)
 
 
 
 #### code standards and review - 
-
 
 
 
