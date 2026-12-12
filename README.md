@@ -655,3 +655,52 @@ which is doing something it's not supposed to would be caught early and
 easily, with a clear message on what is going wrong. As with the abstract
 classes, these classes are clearly documented on what they do, and follow
 the same code standards.
+
+## Jimmu Hsu (Jimbyyy)
+### Main Role (UI)
+
+Frontend:
+- Added main menu skeleton
+- Added game settings menu skeleton
+- Added keybinding menu skeleton
+
+Backend:
+- Added save system for loading data
+	- Used for saving settings
+	- Used for saving user IDs for multiplayer
+- Attempted to add rebind functionality for keys
+	- Unfinished: couldn't find a satisfactory way of implementing in time
+	- WIP: made use of the save system to load and save custom keybindings
+[Link cofeeCrow playlist and godot control nodes here]
+
+- Design:
+	- Worked with Nathalia to brainstorm UI design for rhythm indicator
+		- Went through multiple drafts and discussion considerations
+		- Ideas based on player attention pool, rhythm sensibilities, screen noise, and readibility
+		- Not enough time to implement since no rhythm system was added to game
+		- [link image doodles here here]
+
+	- Worked with Nathalia to brainstorm UI flow for main menu
+		- Most of it was scrapped as we ran out of time
+
+	- Helped brainstorm some battle UI design elements such as ability recharging and health representation
+		- Implmentation was done entired by Brentt and Nathalia
+		- [link image doodles here]
+
+### Sub-Role (Audio)
+Music:
+- Arranged main menu music theme
+	- Given prompt by team members
+	- Added polyrhythmic echo effect
+	- Added reverb effects
+
+SFX:
+- Mixed the hit sound used in-game
+	- Done by combining multiple layers of bass, middle, and treble percussive sounds
+	- Also overlayed with further virtual effects like reverb to emphasize hit-sound and dimentionality of play space
+
+
+### Contributions outside of roles
+* Frequent member of team meetings to provide ideas and suggestions over how things could be implemented for other members and the game loop.
+
+### Joint contributions
