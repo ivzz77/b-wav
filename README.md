@@ -786,27 +786,41 @@ Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContaine
 | Joint UI Design Draft (feat. Nathalia, Jimmy) |
 | :------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/jointUiDesignDoc.jpg" alt="ability_ui_v0" width="80%">  |
-| Iteration 0 |
 
 | Ability Character Select Initial Brainstorm (feat. Nathalia, Jimmy) |
 | :------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/natCharacterSelect.png" alt="ability_ui_v0" width="80%">  |
-| Iteration 0 |
 
 | Ability UI Initial Brainstorm (feat. Nathalia, Jimmy) |
 | :------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/natAbilityCooldown.png" alt="ability_ui_v0" width="80%">  |
 | Iteration 0 |
 
-| Ability UI Iterations (feat. Nathalia, Jimmy, Brentt) |   |   |
+| Ability UI Iterations (feat. Nathalia, Jimmy, Brentt)|   |   |
+| :------------: |:------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/natPlaceholderAbilityUi.png" alt="ability_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttNatAbilityUiSketch.png" alt="ability_ui_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttAbilityUiTest2.png" alt="ability_ui_v3" width="100%"> |
+| Iteration 1 | Iteration 2 | Iteration 3 | 
+
+| Battle UI Iterations (feat. Nathalia, Jimmy, Brentt) |   |   |
 | :------------: |:------------: |:------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/BattleMenuStub.png" alt="battle_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natJimbattleMenuMockup.png" alt="battle_ui_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/brenttBattleUiFinal.png" alt="battle_ui_v3" width="100%"> |
 | Iteration 1 | Iteration 2 | Iteration 3 | 
 
-| Battle UI Iterations (feat. Nathalia, Jimmy, Brentt)|   |   |
-| :------------: |:------------: |:------------: |
-|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/natPlaceholderAbilityUi.png" alt="ability_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttNatAbilityUiSketch.png" alt="ability_ui_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/abilityCooldownDesignPics/brenttAbilityUiTest2.png" alt="ability_ui_v3" width="100%"> |
-| Iteration 1 | Iteration 2 | Iteration 3 | 
+| Settings Menu Merge Conflicts (feat. Nathalia, Jimmy, Brentt) |   |
+| :------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/jimSettingsMenu.png" alt="battle_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natBuggyUiMenuMerge.png" alt="battle_ui_v2" width="120%">  |
+| Iteration 1 | Iteration 2 |
+
+| Play Menu Iterations (feat. Nathalia, Jimmy, Brentt) |   |
+| :------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natPlayMenuMockup.png" alt="battle_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/brenttFinalPlayMenu.png" alt="battle_ui_v2" width="120%">  |
+| Iteration 1 | Iteration 2 |
+
+| Main Menu Iterations (feat. Nathalia, Jimmy, Brentt) |   |
+| :------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/jimMainMenuMockup.png" alt="battle_ui_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/brenttFinalMainMenu.png" alt="battle_ui_v2" width="120%">  |
+| Iteration 1 | Iteration 2 |
+
 
 ### Subrole (Audio and Accessibility Engineering)
 
