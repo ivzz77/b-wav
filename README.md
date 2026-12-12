@@ -866,7 +866,13 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
 ## Additional Design Context (only for reference, these are not submitted claims.)
 
 ### Logo Design Iteration
+
+| Logo Brainstorming Drafts |   |   |
+| :------------: |:------------: |:------------: |
+|  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/natLogoSketch1.png" alt="logo_draft1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/natLogoSketch2.png" alt="logo_draft2" width="120%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/ellyLogoSketch3.png" alt="logo_draft2" width="120%">  |
+
 | Logo Iterations |   |   |
 | :------------: |:------------: |:------------: |
 |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/b-wav_-_Logo_1.webp" alt="logo_v1" width="80%">  |  <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/b-wav_-_Logo_2.webp" alt="logo_v2" width="120%">  | <img src="https://github.com/ivzz77/b-wav/blob/main/README-pictures/gameLogoDesignPics/b-wav_-_Logo_3.webp" alt="logo_v3" width="100%"> |
 | Iteration 1 | Iteration 2 | Iteration 3 | 
+
