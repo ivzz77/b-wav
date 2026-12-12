@@ -861,6 +861,7 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
 - I also communicated with Colin over how the menu flow and logic worked to try and coordinate an implementation of lobby connection and a potential server browser withn our existing UI menu frameworks.
 
 ### Claim 1: Engine Usage, Developed
+
 - Relevent commits:
     - [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
     - [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
@@ -885,11 +886,29 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
     - [How To Create And Rebind Controls In Godot!](https://www.youtube.com/watch?v=vNQBFn0faws)
     - [Easy Input Settings Menu | Let's Godot](https://www.youtube.com/watch?v=ZDPM45cHHlI)
 
-### Claim X: Competency Area
+### Claim 2: **Debugging and Testing: Unlocked**
 
-- **Debugging and Testing: Unlocked**
-	- [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
-	- Rudimentary testing via debug print statements at various points of function and signal execution for the save system
+- Relevent commits:
+    - [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
+    - [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+
+- **Main contributions**: Rudimentary testing via debug print statements at various points of function and signal execution for the save system.
+
+- At various points of development, basic rudimentary testing and debugging was done on the functions of the settings menu via some basic print statements at function calls and exits which verfied that functions were called and fully executed properly, as well as emitting signals properly. Function outputs were also printed out for manual verification for various aspects of the save system such as when saving and loading infomration to and from the settings menu via the `SaveManager` and `SettingsDataContainer`.
+
+A basic example in the `SaveManager`:
+```gdscript
+func on_settings_save(data: Dictionary) -> void:
+    print("Attempting to save settings")
+    var save_settings_data_file = FileAccess.open(SETTINGS_SAVE_PATH, FileAccess.WRITE)
+    var json_data_string = JSON.stringify(data)
+    save_settings_data_file.store_line(json_data_string)
+    print("File saved to " + SETTINGS_SAVE_PATH)
+```
+
+- The systems built for the settings menu weren't too complicated and features were often able to be visually or auditorilly debugged such as with the volume sliders, or the game window and resolution settings so robust testing suites were not required to be made, as one could simply see if settings were saved and properly loaded in the settings menu or console. We did have a funny bug initally in our volume sliders where the sliders went from +0dB to +100dB which completely blew out any speakers on our devices which was fixed by using Godot's `linear_to_db()` function.
+
+### Claim X: Competency Area
 
 - **Interaction Design: Mastery**
 	- Used implementation history in rhythm games like Osu!, Taiko no Tatsujin, to inform our decisions on designing the rhythm indicator
