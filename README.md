@@ -752,12 +752,12 @@ the same code standards.
 
 ### Main Role (UI)
 
-Frontend: main_menu_mockup.tscn (includes main menu, settings menu(video, sound, and keybinding options)) 
+**Frontend**: main_menu_mockup.tscn (includes main menu, settings menu(video, sound, and keybinding options)) 
 - Added main menu ui skeleton
 - Added game settings menu ui skeleton
 - Added keybinding menu ui skeleton
 
-Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContainer.gd, SettingsSignalBus.gd 
+**Backend**: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContainer.gd, SettingsSignalBus.gd 
 - Added save system for loading data
 	- Used for saving settings
 	- Used for saving user IDs for multiplayer
@@ -766,22 +766,22 @@ Backend: settings.gd, rebindable_button.gd, SaveManager.gd, SettingsDataContaine
 	- WIP: made use of the save system to load and save custom keybindings
 [Link cofeeCrow playlist and godot control nodes here]
 
-- Design:
-	- Worked with Nathalia to brainstorm UI design for rhythm indicator
-		- Went through multiple drafts and discussion considerations
-		- Ideas based on player attention pool, rhythm sensibilities, screen noise, and readibility
-		- Not enough time to implement since no rhythm system was added to game
-        - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
+**Design**: paintDoodles, collaborative peer design
+- Worked with Nathalia to brainstorm UI design for rhythm indicator
+    - Went through multiple drafts and discussion considerations
+    - Ideas based on player attention pool, rhythm sensibilities, screen noise, and readibility
+    - Not enough time to implement since no rhythm system was added to game
+    - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
 
-	- Worked with Nathalia to brainstorm UI flow for main menu
-		- Most of it was scrapped as we ran out of time
-        - [ui_tree_diagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ui_tree_diagram.png)
-        - [MainMenuJuiceDiagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/MainMenuJuiceDiagram.png)
+- Worked with Nathalia to brainstorm UI flow for main menu
+    - Most of it was scrapped as we ran out of time
+    - [ui_tree_diagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ui_tree_diagram.png)
+    - [MainMenuJuiceDiagram](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/MainMenuJuiceDiagram.png)
 
-	- Helped brainstorm some battle UI design elements such as ability recharging and health representation
-        - Initial mockup done by me and Nathalia
-		- Implmentation and polish was later done entired by Brentt and Nathalia
-        - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
+- Helped brainstorm some battle UI design elements such as ability recharging and health representation
+    - Initial mockup done by me and Nathalia
+    - Implmentation and polish was later done entired by Brentt and Nathalia
+    - [ecs179_ui_design_brainstorm_20261108](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
 
 | Joint UI Design Draft (feat. Nathalia, Jimmy) |
 | :------------: |
