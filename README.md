@@ -206,6 +206,19 @@ Our unique mechanic, the music based attack system, inspired by ... //TODO: elly
 
 * Assistance; None.
 
+
+
+
+
+### Claim 4 [Debugging and Testing], Developed
+* Evidence: [bug fix](https://github.com/ivzz77/b-wav/commit/9984c8a78c91015a8f5bb9535d68befb63070032)
+* Contribution: Fixed issues with the Godot editor displaying incorrectly and displaying blurry graph.
+* During development we discovered the game would not enter full-screen mode properly in the Godot Embedded Editor, but when we exported to the web version it ran normally(switch between full-screen and windowed modes). After investigating, I found that the Godot Embedded Editor does not behave exactly the same way as a standard window. Any attempt to call functions of the `DisplayServer` class in the unsupported Godot Embedded Editor which will cause it fail. Our current solution is to specifically check whether the game is running in the Godot Embedded Editor; if so, we force the resolution to remain unchanged. This allows us to resume using the Godot Embedded Editor to debug the game. Additionally, one of our teammates find that the game’s visuals became unusually blurry after a merge. After performing a binary search through the commit history, we discovered that hiDPI had been disabled in one of the commits and have identified the actual cause of issue.
+
+* Assistance; None.
+
+
+
 ---
 
 
@@ -232,7 +245,16 @@ the base abstract interface of the game system was designed by Colin, and i rewo
 
 
 ### claim 1: the base architecture
-this one encompasses quite a lot. the vast majority of the work i did exists on on the [merge-test](https://github.com/ivzz77/b-wav/tree/merge-test) branch, which held the 2nd iteration of our game system before it was rewritten by Brentt. all the following explanations will be referring to things in here.
+this one encompasses quite a lot. the vast majority of the work i did exists on on the [`merge-test`](https://github.com/ivzz77/b-wav/tree/merge-test) branch, which held the 2nd iteration of our game system before it was rewritten by Brentt. all the following explanations will be referring to things in here.
+this branch was kind of messy, but i kept people's work in their own directories from their own branches at that point. \
+my work encompasses:
+everything in
+`character/`\
+`core/` except for `core/backend,components,shaders,tests,utility` (those were merged in from Brentt's 3rd rewrite)\
+`input/`\
+`lib/`\
+`render/`\
+and some stuff in `main` scene & script
 
 
 #### engine usage - MASTERED
@@ -251,18 +273,19 @@ then, there's the rendering. godot usually provides convenient rendering with th
 
 thus, i used a hybrid rendering approach. \
 for things which do not need to be dynamically created, and for which a fixed number exist (character sprites), i create `sprite2D`s and add them to the scenetree. \
-for dynamically drawn sprites (bullets), i use instanced rendering with godot's `multimesh2D`, pulling data from a `bulletPool`.
-    i say this but i didn't actually fully finish implementing the `multimesh2D` rendering before it got rewritten(3rd rewrite)... the new implementation by Brentt also uses `multimesh2D`, but isn't fully pooled (though that didn't really impact performance)
+for dynamically drawn sprites (bullets), i use instanced rendering with godot's `multimesh2D`, pulling data from a `bulletPool`.\
+    i say this but i didn't actually fully finish implementing the `multimesh2D` rendering before it got rewritten(3rd rewrite)... the new implementation by Brentt also uses `multimesh2D`, but isn't fully pooled (though that didn't really impact performance)\
+* used https://www.youtube.com/watch?v=DwMoEdAhtYQ as reference for how to use multimesh
 
 \
-the game logic system (which was later merged with physics into just one `World` class) has some helper classes defined to translate inputs(`InputLayer`) to some method of controlling characters(`CharacterController`). it abstracts away these things to make use of godot's quite good `InputMap` system while not having to hardcode these things directly in the game logic script itself.
+the game logic system (which was later merged with physics into just one `World` class) has some helper classes defined to translate inputs(`InputLayer`) to some method of controlling characters(`CharacterController`). it abstracts away these things to make use of godot's quite good `InputMap` system while not having to hardcode these things directly in the game logic script itself.\
     these were rewritten(3rd rewrite) & returned to being hardcoded again... i was in the process of rewriting that but didn't finish it
 
 
 \
 another series of annoying problem with using godot involve the loading of resources/values. \
 godot doesn't have true singletons, so i made an autoloaded `singletons.gd` script to initialize and assign to `static var`s (godot also doesn't have true `const` initializers)\
-furthermore, in an attempt to use godot's `@export` system to set exact(magic) values for various things, i wound up needing to make use of `packedScene` loading.
+furthermore, in an attempt to use godot's `@export` system to set exact(magic) values for various things, i wound up needing to make use of `packedScene` loading.\
     it was convenient being able to package all the relevant resources and values associated with a character (like bullet sprites & their offsets) into 1 scene, but the way it actually had to be implemented was somewhat convoluted and not obvious at all.
 
 
@@ -326,15 +349,6 @@ in the end, i didn't manage to make actual gameplay (only managed to implement b
 #### evaluation & iteration - 
 
 
-
-
-
-### Claim 4 [Debugging and Testing], Developed
-* Evidence: [bug fix](https://github.com/ivzz77/b-wav/commit/9984c8a78c91015a8f5bb9535d68befb63070032)
-* Contribution: Fixed issues with the Godot editor displaying incorrectly and displaying blurry graph.
-* During development we discovered the game would not enter full-screen mode properly in the Godot Embedded Editor, but when we exported to the web version it ran normally(switch between full-screen and windowed modes). After investigating, I found that the Godot Embedded Editor does not behave exactly the same way as a standard window. Any attempt to call functions of the `DisplayServer` class in the unsupported Godot Embedded Editor which will cause it fail. Our current solution is to specifically check whether the game is running in the Godot Embedded Editor; if so, we force the resolution to remain unchanged. This allows us to resume using the Godot Embedded Editor to debug the game. Additionally, one of our teammates find that the game’s visuals became unusually blurry after a merge. After performing a binary search through the commit history, we discovered that hiDPI had been disabled in one of the commits and have identified the actual cause of issue.
-
-* Assistance; None.
 
 ## Colin Rodriguez (L1ghtBeam)
 ### Main Role: Technical Producer
