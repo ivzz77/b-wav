@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 	var current = buttons[_cursor]
 	
 	if _cursor != _prev_cursor:
-		GameLogic.play_sfx(_key_presses[randi_range(0, _key_presses.size() - 1)], 0.2, 0.8)
+		GameLogic.play_sfx(_key_presses[randi_range(0, _key_presses.size() - 1)], 0.5, 0.8)
 		_prev_cursor = _cursor
 	
 	selection.scale.y = smoothstep(0.0, 1.0, min((tick() - _last_select) / select_time, 1.0))
