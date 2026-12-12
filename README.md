@@ -318,7 +318,7 @@ this ultimately results in something like an `enum`, but much better (godot does
 
 
 ### debugging & testing - DEVELOPED
-in making the core architecture, i didn't exactly make unit tests or anything. to fix bugs, i just ran the game to see if anything crashed or didn't behave as expected (a game is easy to judge by eye, after all). a few well placed print statements helped identify the issue (especially with the problem of `@export` values).
+in making the core architecture, i didn't exactly make unit tests or anything. to fix bugs, i just ran the game to see if anything crashed or didn't behave as expected (a game is easy to judge by eye). a few well placed print statements helped identify the issue (especially with the problem of `@export` values).
 
 nevertheless, i think this constitutes significant debugging work. after all, when what i need is a complete system that works together, there are problems that unit tests can't cover.
 
@@ -356,8 +356,8 @@ i guess also on the subject of git, i'd become somewhat proficient at git-fu....
 enough to help out other team members with some of their problems too...\
 i didn't rebase until near the very end because the sporadic way our members worked & diverged from one unified organization meant that doing so and losing the merge information was kind of scary...\
     i did do so near the end, after `merge-test` got more or less abandoned by the others so i could work uninhibited by my own hand then
-* see [`47c76cb`](https://github.com/ivzz77/b-wav/commit/47c76cbb8cfc554268f2b71b13973d49aeb98318) (accidental commit to `main` -> revert & rebase on `music-system`)
-* see [`b522e99`](https://github.com/ivzz77/b-wav/commit/b522e9969d2f77fffc9a7e0f774d958add25310d) (cherry pick from old version of `music-system`, to new renamed `music-system` based off of newer version of `main`)
+* see [`47c76cb`](https://github.com/ivzz77/b-wav/commit/47c76cbb8cfc554268f2b71b13973d49aeb98318) (accidental commit to `main` -> revert [`129f182`](https://github.com/ivzz77/b-wav/commit/129f182dd6b4adeb8189f71ed9ef3b46d6349fc0) & rebase on `music-system`)
+* see [`b522e99`](https://github.com/ivzz77/b-wav/commit/b522e9969d2f77fffc9a7e0f774d958add25310d) (cherry pick from old version of `music-system` based off of `merge-test` to new renamed `music-system` based off of `main`)
 
 
 
@@ -370,14 +370,72 @@ in practice, that didn't really happen...
 
 
 ### claim 3: game design
+relevant evidence in [initial plan doc](https://docs.google.com/document/d/1QlwWF9vEB5iqUAO7bLyL4LsDn5sUs6P6E8zsMSWogK8/edit?usp=sharing)
 
-#### system interrelations - 
-#### game design reasoning - 
-#### design context - 
+#### system interrelations - DEVELOPED
+#### game design reasoning - DEVELOPED
+#### design context - MASTERED
+#### evaluation & iteration - DEVELOPED
+#### interaction design - DEVELOPED
+#### interaction loops - DEVELOPED
+all of these competencies to be explained by the following text....
 
-#### interaction design - 
-#### interaction loops - 
-#### evaluation & iteration - 
+knowing the genre of the game, a music based pvp danmaku game...\
+that was the idea, and i'd given it much thought.
+
+being a pvp game, the gameplay would naturally be chaotic, and players would be demonstrating the utmost of their skills. being a symmetric clash of equally powerful abilities. this was tried and tested by Maiden & Spell(m&s), our biggest inspiration. Our forbears demonstrate that such a pvp game cannot be at the scale of traditional bullet hells (in terms of attack patterns & dodging). m&s having **well defined** and **constrained** character kits reduces the variability of such gameplay, going from the conventional "try to survive" gameplay of bullet hells to "corner your opponent", more applicable for a fighting game.
+
+* as an aside, there are other kinds of pvp bullet hells such as touhou Project's Phantasmagoria of Dim. Dream (or the game it was inspired from) featuring a split screen and more or less random waves of bullets that get progressively more intense (a "survive longer" kind of gameplay), or Senko no Ronde/Genso Rondo Bullet Ballet as a more traditional fighting game with healthbars & chip damage. m&s is quite different from these, and is one that i'm more fond of.
+
+/
+our game is heavily based on m&s, but differs in having the rhythm system (or,..... it does in our plans and it would if i actually managed to finish it). simply, attack in time with the music to make them stronger. however, this kind of mechanic also has a history, one which i intend(ed) to break away from./
+games like [NOISZ](https://store.steampowered.com/app/681530/NOISZ/), [super ledgehop: double laser](https://store.steampowered.com/app/787070/Super_Ledgehop_Double_Laser/), [BPM: bullets per minute](https://store.steampowered.com/app/1286350/BPM_BULLETS_PER_MINUTE/), etc, all have a music system in the form of "click accurate to a metronome to boost your attack", with some nuance involving combo & other kinds of actions. This has been done enough; i would instead design the gameplay around matching the rhythm of a music (much like an actual rhythm game). After all, fighting games being a dynamic, chaotic expression of skill, clicking every `x` miliseconds doesn't really feel right.
+
+in this way, players can respect an individual chart of a song of a rhythm game simultaneously as a unique battlefield in a fighting game. the swelling and swaying of the music itself as evolving battlefield conditions (like [weather](https://en.touhouwiki.net/wiki/Scarlet_Weather_Rhapsody/Gameplay/Weather) in [Scarlet Weather Rhapsody](https://en.touhouwiki.net/wiki/Scarlet_Weather_Rhapsody#Gameplay)), with the element of sightreading and memorization of rhythm games.
+* to this end, i'd made a chart of one song we'd planned to use, see [`5f49832`](https://github.com/ivzz77/b-wav/commit/5f498324980f5ca19a56a11af3a8b3bc8c02694c)
+
+
+the whole "boosted attacks" thing needs balancing, however. In m&s, attacks are all the same in that they kill you instantly if you touch them (lose 1 life). To make an attack stronger is not so straightforward in this 0/1 system... the most direct is to make an attack more dense. This adds more bullets on screen for the opponent to potentially die on. Making bullets larger similarly adds more area of death. Making bullets faster is double edged in that the bullets will be more difficult to react to, but will leave the screen (& thus stop becoming a hazard) faster. Instead, i created a "bullet power system", where bullets will vary in size & speed (& visuals) depending on their "power", but more importantly, "health" will be slightly more nuanced. I still wanted the crisp feeling of a 1 hit kill, but now it can only happen if the bullet has sufficient "power". If not, a bullet will build up to/cause a stun, which allows for further opportunity to capitalize. This keeps the bullets feeling quantized and easy to comprehend, while allowing for different *feelings* of strength.
+* see [`power_bullet_type.gd`](https://github.com/ivzz77/b-wav/blob/merge-test/b-wav/backend/power_bullet_type.gd), [`kat_logic.gd`](https://github.com/ivzz77/b-wav/blob/merge-test/b-wav/character/kat/kat_logic.gd), and the claw sprites in `assets/` for places where i've implemented this system/philosophy
+* the sprites progressively get more saturated in color & larger in flare(my term for the visual area around the actual hitbox where it's actually safe); associating bullet power with color is good for *readability* i think. readability is a big part of shmup design, and it very applicable here.
+
+
+A strong beat in the music will power up your bullets more, and said bullet will cause a more devastating effect, but getting hit by a weaker bullet is still bad (but a less decisive loss).
+* this reflects situations i've seen when playing Maiden & Spell for inspiration where Frost will dive in to stun her opponent for a "guaranteed" hit, but instead the opponent has already set up a bullet to hit her during her vulnerable immobile recovery time. Getting hit by a weaker bullet still leaves room for retaliation.
+
+speaking of Maiden & Spell, i'd played it as a valuable source of knowledge on what works for this kind of game. a very key feature from it was the movement speed debuff when attacking; one must weigh offense and defense when choosing to attack, because attacking at the wrong time can mean not having enough speed to dodge. \
+I'd meant for hitting on beat to further reward you with a weaker debuff (& shorter attack cooldown), as a separate way of making a player *feel* more locked in when hitting notes accurately.
+
+\
+All of this is making hitting on beat feel pretty strong (game balance wise as opposed to *somatically* powerful), which raises the question of whether this is much different from the metronome styled games after all (where the best course of action is generally to continue tapping the same beat). \
+there's room to fiddle with the parameters, but knowing these are options at all is surely a good start. One should consider the "chart" of the music a player needs to hit in order to fully take advantage. since it's much more complex than just making a consistent pulse like a heartbeat, it costs significantly more *attention*.
+
+thus, we get to the important topic of *attention*. Jimby raised concerns early on about how Maiden & Spell was already quite fast paced & chaotic, and that adding the "necessity" to hit the notes of a rhythm game as well is too much. We went back and forth a lot on deciding which way to visually display the notes of the chart is best.
+* ultimately, i reckoned having a fixed bar of notes with a moving playhead (much like sheet music) in conjunction with a shrinking/expanding circle (like osu!) around the player is ideal.
+However, *attention* is actually a very important, near *game mechanic* of bullet hells (in my insightful opinion 💡).\
+Bullet patterns are more or less dodgeable not just because of the smaller gaps between bullets, but because of how much *attention* they demand from you; how accurately you can predict your own position and that of the bullets. Bullets with curved paths, acceleration, strange hitboxes/sprites, unpredictible startups, etc all cost attention, and that makes such bullets harder to dodge. Yet, they are also something that can be dealt with; a player grows in skill and becomes better at dodging these and others. One could say a better player is one with more *attention*, and a more *efficient use of attention* (along with better mechanical skill). \
+Having said this, this is actually especially important for such a game as ours. When the rhythm system is so powerful, and yet expensive in attention, between two equally capable *characters*, the more skillful player would more likely overcome the other through paying respect to the rhythm better. Such gameplay which pushes players to the limits of their *attention* capacity... which also feature swings in the flow of gameplay through swings in *attention*, when e.g. one person focused on dodging cannot focus on reading rhythm, but might use a mobility move off cooldown to buy more time for themself to turn things around.
+* hypothetically, i guess. such to justify the design decisions i've put down
+
+
+And then, speaking of attention, we don't simply want to make things cost more attention than they need to. Things like ui elements, background, etc, i've had some influence on the people in charge of those, to make those less distracting.
+
+\
+Then, to go a little more in detail about my decision on the kits of characters; we limit them to 4ish abilities: 1st attack, 2nd, mobility, kinetic. Mobility would provide quite generous amounts of invincibility frames; this is probably needed because our game compared to m&s has more bullet density (even if they are less "powerful"). The kinetic attack is my idea of an attack that really makes you feel the music (i had it bound to movement of the mouse originally; in this way you are physically moving a lot more than you would a key press; i think it would be quite satisfying to do this in sync with the music). then, the other 2 attacks, vaguely corresponding to tap notes & hold notes in rhythm games, and aimed/wide attacks in Maiden & Spell.
+* i was quite fond of the simplicity of the character kits in m&s which still combine for a lot of complexity. 4 abilities is just the right amount, i feel.
+* it's a shame that i didn't get around to putting my hand in balancing the character kit in the final version according to my experience with m&s.
+
+
+anyway, yeah....\
+a lot of history and reasoning behind decisions around game feel, visual communication, player understanding, etc.
+
+
+ultimately, i did not put in enough work to realize these designs and iterate upon them to see how well they really work. however, let it be known that at least thought and architectural work went into this....!!......
+
+
+
+
+
 
 
 
