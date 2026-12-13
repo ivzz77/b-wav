@@ -33,7 +33,7 @@ With music itself being dynamic, so too shall the battlefield.
 * [NodeTunnel](https://github.com/curtjs/nodetunnel/tree/main/addons/nodetunnel) as a way to understand Godot's networking architecture.
 
 ## External structure
-* //TODO: something?
+* None; we made our own structure for this game
 
 # Team Member Contributions
 ## Brentt (magicoal-nerb)
