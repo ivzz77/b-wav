@@ -924,13 +924,47 @@ func on_settings_save(data: Dictionary) -> void:
 
 - One flaw in our system was a lack of formal documentation however. While we communicated the functions of our menues to the team via in-person conversations after class or messages and psuedocode on discord such as Nathalia's [battle UI mockup](https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natBattleUiPsuedoCode.txt), we didn't actually create any formal documentation for our systems which did lead to some integration hiccups when other team members came to modify our systems. One example was when Brentt came in to help overhaul our UI elements for game juice, he also created some of his own custom menu transition scripts initially which did not integrate cleanly into our exisitng `MenuManager` system. Under our time crunch, we couldn't manage to fix the integration issue and so the final game actually has no way of accessing the options menu (oops!). In future, we would spend some more time making clean, formal documentation explaining our systems similar to how Colin created his wonderful [docs](https://github.com/ivzz77/b-wav/tree/main/docs) for his networking systems so that other members don't accidentally break systems on accident.
 
-### Claim X: Competency Area
+### Claim 4: Interaction Design and Design Context, Mastery
 
-- **Interaction Design: Mastery**
-	- Used implementation history in rhythm games like Osu!, Taiko no Tatsujin, to inform our decisions on designing the rhythm indicator
-	- Applied some basic interaction design when creating hit sfx and brainstorming ways to communicate game state to players via audio and visual cues. Did not implment though.
-	- Spent significant time and effort brainstorming about rhythm indicator.
-	- See Nathalia's post for more info; a lot of redundant, repeated information
+- **Relevant Artefacts**:
+    - [Jimmy's UI Brainstorm Doodle Doc](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ecs179_ui_design_brainstorm_20261108.png)
+    - [Nathalia's Mockup UI Doodle](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/bwav_rhythm_UI_Mockup.webp)
+    - [Joint UI Design Doodle](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paperUiDoodles/jointUiDesignDoc.jpg)
+
+- **Main Contribution**: Rhythm Indicator Design
+
+- **Context**: 
+    - Early on in our project meetings, there was a large point of contension between the UI team and our primary game designer on how to approach the task of creating the UI to communicate the rhythm elements of our game to the players. While the implementation of the music system, and thus the rhythm UI, never made it to the final release of the project, I feel like the amount of design time, iteration, and discussion spent on refining our final UI choices deserves a mastery as this was something me, Nathalia, Elly, and Colin, spent significant time debating.
+
+- **The Main Problem**: 
+    - When it was decided early on that the rhythmic aspect of the game would use charted beat maps instead of just relying on a metronome, the issue of the player's **attention economy** quickly became a primary concern to me and Nathalia and was the primary constraint that we kept in mind during our various iterations of the rhythm UI. The main worry was that given the **hectic** nature of the game, players would ignore the rhythm aspect if it was too inconvenient to check. Given that we wanted rhythm to be a major component of our game, that would be very bad. As Nathalia later put in a post:
+
+    > “But for what we're doing, it's a PVP Danmaku game with rhythm elements so players have to be thinking about their own position, their opponent's position, the bullets currently on field, the abilities that they are able to use moment to moment, on top of the rhythm [...] I wouldn't want it to veer into too irritating to check when a charted note is coming in to the point where people just ignore the rhythm aspect entirely” (Nathalia)
+
+- **Solutions:**
+    - So, we did what any designer might do and started throwing ideas at the metaphorical wall to see what stuck. Our first iterations were focused on player convenience, with Nathalia's **rhythm circle** focusing on centering the music on the player character, where we suspected players would look at the most, and my **screen-border** approach focusing on making the music visible from anywhere on the screen to enable periperhal viewing. Both of these had some major flaws however:
+        - The **rhythm circle**, while compact, had some serious issues on **note density**. Given the small circumference of the circle, charts with many notes grouped in quick succesion had a real risk of filling the circle circumference with so many notes as to make reading **infeasible**. While we could have made the circle larger, it would have made the distance the eye travels further, adding to the **reaction cost** of reading the music.
+        - Another issue with the **rhythm circle** was figuring out where the notes should **originate** from. Given that our players switch sides on the game field with their opponents, we were worried about potential advantages players could gain from being on one side of the game field or another if we had our note origin be fixed at either the left or right of the circle. Given we were making a PVP fighting game, we wanted the game field to be as fair as possible to both players for competetivenesses sake.
+
+    - This brings us to my idea: the **screen-border-approach**, where soundwaves originate from the center of the screen to its borders to signal charted notes. 
+        - While this fixed the issue of eye travel and UI asymmetry, it had a major flaw: **screen noise**. With the screen area already being loaded with tens to hundreds of projectiles from players, adding additional soundwaves to the background felt like it would **overwhelm** the players' visual fields, not to mention the difficulty in **distinguising** and **reading** the waves from projectiles.
+
+    - After some brainstorming, we realized that we combine the best of our approaches in a psuedo **approach circle** around the player, similar to Osu! or Octavia's metronome ability in Warframe. We would have a wide circle around the player that could have waves (representing charted notes) expand radially outword to the circle border.
+
+    - This combined apporach solved our two issues; with a **approach circle**, we get the **omni-directionality** of the screen-wave-based approach and the localized, **small size** of the rhytmn circle that was centered on the player character, where we suspected their eyes would be the most often. That way, even under heavy projectile fire, players would still be able to look *somewhere* around the circles perimeter to locate our charted notes while still being able to track their character's position without the entire screen being populated by waves.
+
+    - When we proposed our ideas to the team our game designer, Elly still had concerns about readibility of notes regarding the the ability to read extra dense charting and the look-ahead range for future notes. As she put it:
+
+    > "Hmhm yeah, its why I figured the concentric circle thing is easier for beginners, but the skill ceiling with it is way less bc there's less to see at one time & it demands more attention in the long run [...] when the rhythm becomes more complex than just quarter notes , then you have to know the rhythm to activate ur ..... the kinesthetic procedure to prepare for the upcoming rhythm to hit on time rather than a bit late as u try to react to the shrinking circles like. being completely rhythm agnostic u need at least 100ms to react (humans limit type thing) but knowing the pattern u can keep time for much faster rhythms” (Elly)
+
+    - Elly's solution was a horizontal **approach bar**, similar to a piano roll. This approach has been used in games such as "A Dance of Fire and Ice", "Sound Voltex", and "Taiko no Tatsujin". While it had the benefit of offering excellent readability, note density, and note look-ahead, the issue was that it would've had to been a large, fixed UI element located somewhere on the screen, like the top or sides of the game field in order to maximize these benefits.  
+
+    - The problem is that with **player attention** being such a valuable commodity in our game, me and Nathalia felt like it would be too far from the main action of the game to read in detail. All the games that have implemented approach bars in the past are usually dedicated rhythm games where players can devote their enitre attention span on reading and interpreting the rhythms of a song; however, our game involved a *lot* more moving parts such as startegy, positioning, dodging, and ability management. Players can only really spare a glance during the heat of combat, which we felt like greatly diminished the benefits of the **approach bar**.
+    
+    - Elly had made brought up some valid criticisms of our approach circle design though, and as we continued to discuss and debate as a team over player attention, muscle memory, and sight reading we ulitmitely settled on having **both a bar and the circle on at once**. 
+        - The **circle** lets players get immediate rhythmic info without too much attention cost, while the **bar** has a much higher attention cost at the benefit of potentially better readabilty and look-ahead of charted notes. By compromising and allowing both approaches we'd both give playtesters interesting choices to make during gameplay and have a way to test both systems at once. Had we managed to actually implement these system on time, we would've further tested the robustness of our UI design and iterated upon the feedback and experience from play testers.
+
+### Claim X: Competency Area
 
 - **Design Patterns: Developed (Maybe?)**
 	- Applied observer design pattern when creating the save system for user configs
