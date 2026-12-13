@@ -912,9 +912,9 @@ func on_settings_save(data: Dictionary) -> void:
 ### Claim 3: Versioning and Team Development, Developed
 
 - **Relevent commits**:
-        - [Commit bff546a: Example commit message when peer programming](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
-        - [Commit 6905d40: Example commit message for implementing a new feature](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
-        - [Commit 6e00b6e: Nathalia's lost menu merge](https://github.com/ivzz77/b-wav/commit/6e00b6e121b98adb4a007cd2f4f669d27133419d)
+    - [Commit bff546a: Example commit message when peer programming](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
+    - [Commit 6905d40: Example commit message for implementing a new feature](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+    - [Commit 6e00b6e: Nathalia's lost menu merge](https://github.com/ivzz77/b-wav/commit/6e00b6e121b98adb4a007cd2f4f669d27133419d)
 
 - **Main contributions**: Basic usage of git branches and commit messages to keep changes loosely organized and isolated from rest of team. (Non-existent ui branch and main [commit history](https://github.com/ivzz77/b-wav/commits/main?author=Jimbyyy))
 
