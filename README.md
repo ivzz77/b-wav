@@ -858,11 +858,12 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
 ### Joint contributions
 
 - Worked a lot with Nathalia over brainstorming the Battle HUD and how navigating through Menus should work. We especially spent a lot of time thinking of how to handle the rhythm UI, even if the system for it didn't get implemented in time. We also both worked on how to make the Volume Sliders both change the volume but also change specific volume.
+- Also spent a decent chunk of time brainstorming with Brentt and Nathalia about how to juice up our barebones menu mockups, most of which involved doodling or proving input on their doodles and creations to iteratively scope in our game's visual identity. Elly had some input on the style of the game logo as well with the wavelet designs.
 - I also communicated with Colin over how the menu flow and logic worked to try and coordinate an implementation of lobby connection and a potential server browser withn our existing UI menu frameworks.
 
 ### Claim 1: Engine Usage, Developed
 
-- Relevent commits:
+- **Relevent commits**:
     - [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
     - [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
     - [Commit 06af1e2: Key rebinding attempt; does not currently work](https://github.com/ivzz77/b-wav/commit/06af1e2eee8e89918aa91e23acf87f8a404671b6)
@@ -886,9 +887,9 @@ Implementation of music and SFX into game systems was thanks to the work of Bren
     - [How To Create And Rebind Controls In Godot!](https://www.youtube.com/watch?v=vNQBFn0faws)
     - [Easy Input Settings Menu | Let's Godot](https://www.youtube.com/watch?v=ZDPM45cHHlI)
 
-### Claim 2: **Debugging and Testing: Unlocked**
+### Claim 2: Debugging and Testing, Developed
 
-- Relevent commits:
+- **Relevent commits**:
     - [Commit bff546a: Adding backend functionality to game settings](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
     - [Commit 6905d40: Implementing a save system for configs](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
 
@@ -906,7 +907,22 @@ func on_settings_save(data: Dictionary) -> void:
     print("File saved to " + SETTINGS_SAVE_PATH)
 ```
 
-- The systems built for the settings menu weren't too complicated and features were often able to be visually or auditorilly debugged such as with the volume sliders, or the game window and resolution settings so robust testing suites were not required to be made, as one could simply see if settings were saved and properly loaded in the settings menu or console. We did have a funny bug initally in our volume sliders where the sliders went from +0dB to +100dB which completely blew out any speakers on our devices which was fixed by using Godot's `linear_to_db()` function.
+- The systems built for the settings menu weren't too complicated and features were often able to be visually or auditorilly debugged such as with the volume sliders, or the game window and resolution settings so robust testing suites were not required to be made, as one could simply see if settings were saved and properly loaded in the settings menu or console. We did have a funny bug initally in our volume sliders where the sliders went from +0dB to +100dB which completely blew out any speakers on our devices which was fixed by using Godot's `linear_to_db()` function. If the save system were to be dramatically exapanded upon with many more options and values, then more detailed, automated testing and logging would've been implemented to check function outputs and internal save states on a per component level, such as for keybinds configurations, user game configurations, story save states, networking saved states, and whatever other data gets pushing into the system so that one wouldn't have to read and compared a wall of values.
+
+### Claim 3: Versioning and Team Development, Developed
+
+- **Relevent commits**:
+        - [Commit bff546a: Example commit message when peer programming](https://github.com/ivzz77/b-wav/commit/bff546a90e6966bf658c5f3058e3b343ff741d25)
+        - [Commit 6905d40: Example commit message for implementing a new feature](https://github.com/ivzz77/b-wav/commit/6905d40252db6188cd310c060ef7562e4e8a952f)
+        - [Commit 6e00b6e: Nathalia's lost menu merge](https://github.com/ivzz77/b-wav/commit/6e00b6e121b98adb4a007cd2f4f669d27133419d)
+
+- **Main contributions**: Basic usage of git branches and commit messages to keep changes loosely organized and isolated from rest of team. (Non-existent ui branch and main [commit history](https://github.com/ivzz77/b-wav/commits/main?author=Jimbyyy))
+
+- Pretty earlier on me and Nathalia split off onto our own UI branch in the Github repository to isolate ourselves from the rapid changes from the rest of the team's various feature iterations. To make sure reintegration back into the main codebase was simple, we isolated our working directory into a separate [frontend](https://github.com/ivzz77/b-wav/tree/main/b-wav/core/frontend) directory which made merging our branch back into main relatively simple. 
+
+- For our commit messages, we kept it simple and just labeled what feature was added as well as any additional peer contributors using a `(ft. XXXX)` suffix in our commits for peer review sessions, which was manageable because our iteration / implementation rate was slower than the rest of the team's due to a lot of our work being design and brainstorming, and our scripts were relatively simple compared to say the rollbacking or networking components in our codebase. Early on we also communicated with the team that our UI components would be communicating with the rest of the codebase primarily through signals for non-UI back-end functions such as reading player health or showing lobbies in a server browser, as shown somewhat loosely in our doodles for our [menu flow](https://github.com/ivzz77/b-wav/blob/main/README-pictures/paintUiDoodles/ui_tree_diagram.png). This made team development very simple for us since many of our systems were could be completely isolated from the rest of the codebase which made merges pretty trivial for our work at least.
+
+- One flaw in our system was a lack of formal documentation however. While we communicated the functions of our menues to the team via in-person conversations after class or messages and psuedocode on discord such as Nathalia's [battle UI mockup](https://github.com/ivzz77/b-wav/blob/main/README-pictures/godotUiMockups/natBattleUiPsuedoCode.txt), we didn't actually create any formal documentation for our systems which did lead to some integration hiccups when other team members came to modify our systems. One example was when Brentt came in to help overhaul our UI elements for game juice, he also created some of his own custom menu transition scripts initially which did not integrate cleanly into our exisitng `MenuManager` system. Under our time crunch, we couldn't manage to fix the integration issue and so the final game actually has no way of accessing the options menu (oops!). In future, we would spend some more time making clean, formal documentation explaining our systems similar to how Colin created his wonderful [docs](https://github.com/ivzz77/b-wav/tree/main/docs) for his networking systems so that other members don't accidentally break systems on accident.
 
 ### Claim X: Competency Area
 
@@ -915,9 +931,6 @@ func on_settings_save(data: Dictionary) -> void:
 	- Applied some basic interaction design when creating hit sfx and brainstorming ways to communicate game state to players via audio and visual cues. Did not implment though.
 	- Spent significant time and effort brainstorming about rhythm indicator.
 	- See Nathalia's post for more info; a lot of redundant, repeated information
-
-- **Versioning and Team Development: Unlocked**
-	- Basic usage of git branches and commit messages to keep changes loosely organized and isolated from rest of team. (Non-existent ui branch and main [commit history](https://github.com/ivzz77/b-wav/commits/main?author=Jimbyyy))
 
 - **Design Patterns: Developed (Maybe?)**
 	- Applied observer design pattern when creating the save system for user configs

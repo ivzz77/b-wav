@@ -1,0 +1,128 @@
+Battle UI Logic Skeleton
+-Assumptions:
+-Given both Player Positions
+-Players has it’s own color variables for its abilities and their cooldowns (+ any related assets to that)
+-Given both Player’s Health and Stocks
+-Given scroll speed from settings
+-Given charting of whole song
+-Given current time relative to song (ex: If it is 1:14 in the song, we check notes thinking we are 1:14 into the song)
+-Told whether attack was on or off beat (accuracy, denoted by perfect, good, or miss)
+
+
+#Variables
+var currentSongChart:[charting type] 
+var in_match:bool = false
+
+#Color Variables (So if want to change, only change them here)
+var indicatorColor:[Color] = WHITE #Alternatively can do something similar to Exercise 3 and it’s projectiles where a file holds the color
+var perfectColor:[Color] = GREEN
+var goodColor:[Color] = YELLOW
+var missColor:[Color] = RED
+
+
+
+#Circle Rhythm Indicator Variables
+var circle_indicator_radius:int = 10 #Some arbitrary number as indicator radius
+var center:Vector2 #All rhythm circles will use this as the center, along with autoaim
+
+
+#Bar Rhythm Indicator Variables
+var bar_indicator_length:int = 20 #Some arbitrary number
+var distance_from_player:int = 10 #Some arbitrary number for now, meant to help with calculations to keep consistent distance between bar and player
+var bar_position:Vector2 
+Var bar_threshold:int =10 #Distance from top of screen before bar has to be put on bottom of player (and vice versa)
+
+
+
+_ready()
+	#Health Points/Stocks
+	get asset for HP and stocks, and put them into position (upper left for Player, upper right for Opponent)
+	
+	
+	#Ability UI (Not the SFX for the cooldowns, thinking something similar to Maiden and Spell’s UI at bottom
+	get assets for ability symbols (put them over UI container?)
+	
+
+	#Circle Rhythm Indicator
+	circle_rhythm_indicator()
+	(or not if only want to do it on match start, since assuming there will be a timer beforehand)
+#If doing timer, timer likely is connected to player’s ability to inputs/abilities, in which case just receive timer signal from it when it stops to draw indicator_circle 
+
+#Bar Rhythm Indicator
+bar_rhythm_indicator()
+
+
+in_match = true #Again if timer before match start do it after timer
+
+
+_process()
+	#Circle Rhythm Indicator
+	center = Player.position
+	draw indicator_circle
+	spawnRhythmCircles() #Also checks for circles that need to be despawned 
+	moveRhythmCircles() 
+	CONT
+
+	
+	#Bar Rhythm Indicator 
+	CONT
+
+	moveAutoAim()
+
+	checkAbilityCooldown()
+	
+
+#Circle Rhythm Indicator
+circle_rhythm_indicator()
+	center = Player.position
+	draw indicator_circle based on assets
+
+#Bar Rhythm Indicator
+bar_rhythm_indicator()
+	#Set bar to bottom of Player if too high
+	if Player.postion + distance_from_player + bar_threshold >= screen_top
+		bar_postion = Player.position - distance_from_player
+	
+	#Set bar to top of Player if too low
+	elif Player.postion - (distance_from_player + bar_threshold) >= screen_bottom
+		bar_postion = Player.position + distance_from_player
+	
+	draw bar_indicator based on assets
+		#Assumption made that asset will include rhythm lines
+
+#Ability Cooldown Boxes(?) (Maiden and Spell-like on bottom right)
+checkAbilityCooldown() 
+	for every abilityBox
+		check associated current amount of cooldown for ability of Player
+		if cooldown == 0
+			Set abilityBox.someVariableForColorFill = 1
+		else 
+			var percentOfCooldown = associated current cooldown / max cooldown for ability
+			Set abilityBox.someVariableForColorFill = percentOfCooldown
+
+
+#Ability Cooldown Finish Indicator 
+#Assume we get signal when cooldown finishes
+on_cooldown_signal()
+	#Assuming get specific signal per cooldown (signal tells which player, which character, and which ability just went off cooldown, (maybe which color too))
+	var cooldown_location = player_location #Either that or lock the assets for the animations to player’s location so that it is always lined up even when not visible
+	if character == “Kat”:
+		if ability == tap
+			play Kat tap ability cooldown with signaled color
+		if ability == hold
+			play Kat hold ability cooldown with signaled color
+		if ability == special
+			play Kat special ability cooldown with signaled color
+	etc. etc.
+
+
+#Auto Aim
+moveAutoAim() 
+	set autoAim center to center
+	rotate autoAim 
+		(Try to do it from vector/angle made in between Player and Opponent)
+(Alternative approach is to move autoAim from previous position/rotation to new position/rotation based on where Opponent is located)
+
+
+
+-Perhaps just make one set of UI for players, and then use a copy of it for Player and another for Opponent, since otherwise it would be writing the same thing twice
